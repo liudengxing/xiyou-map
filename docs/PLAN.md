@@ -20,7 +20,7 @@
 | Q11 ✅（第 58 轮） | P4-25 `capture.py --from-dir` | `scripts/papercraft/capture.py` | `--help` 有该参数；给一张现有截图能出并排图 |
 | Q12 ✅（第 59 轮） | 小米交付包按当前代码重打 | `西游记时序图-小米 vibeCoding 大赛/…zip`、`scripts/{pack-delivery.py,check-pack.mjs}` | 27 文件 / 1,155,864 B / sha256 稳定；含 `print.js`、`geo-inline.js`、包内 `README.md`（双击 + 服务两种开法）；`check-all` 5 项通过 |
 | Q13 ✅（第 60 轮） | P6-1 黑风山（16–17 回） | `scenes/heifeng/` | `ready true`、`cards 100–250`、`clips []`、`buildMs < 5000` |
-| Q14 | P6-2 白虎岭（27 回） | `scenes/baihuling/` | 同上 |
+| Q14 ✅（第 61 轮） | P6-2 白虎岭（第 27 回） | scenes/baihu/ | `ready true`、`cards 100–250`、`clips []` |
 | Q15 | P6-3 盘丝洞（72–73 回） | `scenes/pansidong/` | 同上 + 丝网纸片层 |
 | Q16 | P6-4 狮驼岭（74–77 回） | `scenes/shituoling/` | 同上 + 三妖 |
 

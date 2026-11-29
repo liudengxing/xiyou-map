@@ -35,6 +35,8 @@ FILES = [
     'scenes/huoyan/print.js',
     'scenes/heifeng/index.html',
     'scenes/heifeng/scene.js',
+    'scenes/baihu/index.html',
+    'scenes/baihu/scene.js',
     'scenes/shared/dialog.js',
     'scenes/shared/paper-ui.css',
     'scenes/vendor/three.module.js',
@@ -79,7 +81,7 @@ python -m http.server 8123 --bind 127.0.0.1
 - `assets/css/style.css` 样式
 - `assets/js/data.js` 回目/难号/站点/人物数据，`assets/js/app.js` 交互与绘制
 - `assets/vendor/` d3 v7、topojson-client、陆地与省级边界数据（含九段线，均本地）
-- `scenes/huoyan/` 火焰山纸模场景、`scenes/heifeng/` 黑风山纸模场景，`scenes/shared/` 场景共用的纸片对话框
+- `scenes/huoyan/` 火焰山纸模场景、`scenes/heifeng/` 黑风山、`scenes/baihu/` 白虎岭纸模场景，`scenes/shared/` 场景共用的纸片对话框
 - `scenes/vendor/` three.js 与纸模运行时（含 `lib/`）
 
 ## 边界数据说明

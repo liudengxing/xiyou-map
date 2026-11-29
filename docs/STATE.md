@@ -57,6 +57,13 @@
 - 640×360：地图带 215px、浮层重叠 0、可见标签 **9 → 12**；1440 可见 44、390 可见 13，均无出屏。
 - 「可见标签 ≥20」实测不可达（图钉障碍设为 0 时上限 26，真实规则下 12），已登记 `D-07` 待用户拍板。
 
+### 第 61 轮（2026-11-29）：白虎岭纸模场景（Q14 / P6-2）
+
+- 新建 `scenes/baihu/index.html` + `scene.js`：两层远脊、三座尖峰、三座坟冢（土丘 + 碑 + 幡）、枯树 4×3、乱石 21、骨片 32、枯草 20、白骨夫人 6 卡；地面 300 干裂 + 230 骨屑。
+- 实测 `ready true / cards 108 / clips [] / buildMs 2176`；`?test` 下 `openBone()` 与 `closeDialog()` 可开可关；主站 `#s=17` → iframe `scenes/baihu/index.html?embed=1`、子页 `cards 108 / clips []`。
+- `measure.py --compact`：`lumaP50 0.74 / flatPct 67.5 / printDetail 0.023 / localContrast 0.044 / barePct 80.2`，4 WARN。
+- 交付包重打 31 文件 / 4,278,354 B / zip 1,171,132 B / sha256 `6cf5d151…3c3d657b`。
+
 ### 第 55 轮（2026-11-27）：中文排版（Q8）
 
 - 纸片 UI 两处字族把平台楷/宋提到 `"Noto Serif SC"` 之前（新增 `--pd-serif` / `--pd-kai`），对话正文改用楷体、名牌仍用宋体；主站 `--serif` 同步调整，3 处硬写字族改 `var(--serif)`。
