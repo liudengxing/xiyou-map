@@ -57,6 +57,14 @@
 - 640×360：地图带 215px、浮层重叠 0、可见标签 **9 → 12**；1440 可见 44、390 可见 13，均无出屏。
 - 「可见标签 ≥20」实测不可达（图钉障碍设为 0 时上限 26，真实规则下 12），已登记 `D-07` 待用户拍板。
 
+### 第 66 轮（2026-11-29）：五场景排查（标题 / Esc / 回退文案）
+
+- 弹窗标题写死火焰山：新增 `SCENE_TITLE`（五站副题）与 `SCENE_API`（五站钩子名），`openScene()` 填 `.scene-title`、`.scene-sheet[aria-label]`、iframe `title`。
+- Esc 只读 `__huoyan`：改成按 `SCENE_API[S.scene]` 取，非火焰山场景里「先收对话再收场景」恢复。
+- `scenes/{baihu,pansi,shituo}/index.html` 的 `#fallback` 是空 div 且无样式：补齐 `.fallback` 样式与文案。
+- 验收：`#scene=baihu` 标题「白虎岭 · 三打白骨精（27 回）」、aria/title 一致、`__baihuling` 生产 2 键、`ready true`；`check-all` 5 项通过。
+- 版本 `app.js?v=67`；交付包 35 文件 / 4,318,744 B / zip 1,187,033 B / sha256 `241d5274…c5acd61`；README 补五座纸模站与四个深链 id。
+
 ### 第 65 轮（2026-11-29）：四个场景套用主角可见性三件
 
 - 黑风山 / 白虎岭 / 盘丝洞 / 狮驼岭的 `import` 由 `../huoyan/wukong.js?v=3` 抬到 `v=13`（带第 64 轮裁切亮边），

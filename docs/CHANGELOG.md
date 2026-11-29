@@ -71,3 +71,4 @@
 
 | 064 | 2026-11-29 19:10 | 火焰山主角可见性：镜头拉近、纸偶放大 12%、名牌常亮、卡面加浅色裁切边 | `scenes/huoyan/{scene.js,wukong.js,index.html}`、`scenes/shared/paper-ui.css`、`docs/*` | U-064-01/02/03/04 |
 | 065 | 2026-11-29 19:40 | 另四个场景套用主角可见性三件（wukong.js?v=13、纸偶 1.12、常亮名牌） | `scenes/{heifeng,baihu,pansi,shituo}/{scene.js,index.html}`、`docs/*`、交付包 | U-065-01/02/03 |
+| 066 | 2026-11-29 20:20 | 五场景排查：弹窗标题随站名、Esc 按场景取钩子、补三处 fallback 文案、README 补五站 | `assets/js/app.js`、`index.html`、`scenes/{baihu,pansi,shituo}/index.html`、`README.md`、`docs/*` | U-066-01/02/03 |

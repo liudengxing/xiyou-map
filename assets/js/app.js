@@ -1061,6 +1061,15 @@
   // 哪些站「有纸模世界」：点进这几站就把纸模摊开（用户第 5 条后半）。
   var SCENE_STATIONS = { huoyan: "huoyan", heifeng: "heifeng", baihu: "baihu", pansi: "pansi", shituo: "shituo" };
   var SCENE_LABEL = { huoyan: "火焰山", heifeng: "黑风山", baihu: "白虎岭", pansi: "盘丝洞", shituo: "狮驼岭" };
+  // 场景弹窗的标题与各自的对话钩子名：五个场景不是同一个模块，钩子名也不同。
+  var SCENE_TITLE = {
+    huoyan: "火焰山 · 三调芭蕉扇",
+    heifeng: "黑风山 · 袈裟失窃（16–17 回）",
+    baihu: "白虎岭 · 三打白骨精（27 回）",
+    pansi: "盘丝洞 · 濯垢泉（72–73 回）",
+    shituo: "狮驼岭 · 八百里骷髅（74–77 回）"
+  };
+  var SCENE_API = { huoyan: "__huoyan", heifeng: "__heifengshan", baihu: "__baihuling", pansi: "__pansidong", shituo: "__shituo" };
 
   // 进站自动开纸模：只对图钉/键盘激活的站生效，时间轴扫过与前后站翻页不抢地盘。
   function enterSceneFor(n) {
@@ -1106,7 +1115,7 @@
     sceneReturn = fromEl || document.activeElement;
     if (!sceneIframe) {
       sceneIframe = document.createElement("iframe");
-      sceneIframe.setAttribute("title", "火焰山纸模场景");
+      sceneIframe.setAttribute("title", "纸模场景");
       // iframe 里的按键不会冒泡到主站：Esc 靠 load 后再往子文档挂一个。
       // 场景自己开着纸片对话时让它先收（那是它的一层），否则才关整个场景。
       sceneIframe.addEventListener("load", function () {
@@ -1115,7 +1124,7 @@
             if (ev.key !== "Escape") return;
             // 与场景的最小契约：只问「纸片对话开着吗」。场景那边生产入口只暴露这两个函数，
             // 调试用的 people / props 等只在 ?test 下存在（第 53 轮 Q6）。
-            var api = sceneIframe.contentWindow.__huoyan;
+            var api = sceneIframe.contentWindow[SCENE_API[S.scene] || "__huoyan"];
             if (api && typeof api.dialogOpen === "function" && api.dialogOpen()) return;
             closeScene();
           });
@@ -1126,6 +1135,11 @@
       sceneFrame.appendChild(sceneIframe);
     }
     S.scene = id;
+    var titleEl = sceneModal.querySelector(".scene-title");
+    if (titleEl) titleEl.innerHTML = (SCENE_TITLE[id] || SCENE_LABEL[id] || "纸模场景") + "<span>纸模场景 · 示例</span>";
+    var sheetEl = sceneModal.querySelector(".scene-sheet");
+    if (sheetEl) sheetEl.setAttribute("aria-label", (SCENE_LABEL[id] || "纸模") + "纸模场景");
+    if (sceneIframe) sceneIframe.setAttribute("title", (SCENE_LABEL[id] || "纸模") + "纸模场景");
     sceneModal.hidden = false;
     document.body.classList.add("scene-open");
     playSceneEnter();

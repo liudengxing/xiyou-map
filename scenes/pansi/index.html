@@ -20,6 +20,10 @@
     padding: 40px; text-align: center; background: #f3e7cd; color: #2a241c;
     font: 14px/1.9 "Songti SC", "SimSun", serif;
   }
+  .fallback { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; font: 15px/1.7 Georgia, "Noto Serif SC", serif;
+    color: #2a241c; background: #f3e7cd; }
+  .fallback[hidden] { display: none; }
 </style>
 <script type="importmap">
 {
@@ -32,7 +36,7 @@
 </head>
 <body>
 <div id="hint">点蜘蛛精（或按 E）听她说话 · WASD 走动</div>
-<div id="fallback" hidden></div>
+<div class="fallback" id="fallback" hidden>纸模场景需要 WebGL 与本地静态服务：换一个支持 WebGL 的浏览器，或用本地服务器打开这一页。</div>
 <script type="module" src="./scene.js?v=2"></script>
 </body>
 </html>
