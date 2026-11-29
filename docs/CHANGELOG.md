@@ -78,3 +78,4 @@
 | 070 | 2026-11-29 22:20 | 批次 1 三处返工：难簿第 81 格当前态与归途摘要、场景闸门回链与嵌入关闭及 WebGL2 检测、火焰山名牌远景隐去与洞府移入清晰带 | assets/js/data.js、assets/js/app.js、index.html、scenes/shared/boot.js、scenes/shared/paper-ui.css、scenes/huoyan/scene.js、scenes/*/index.html、docs/* | U-070-01/02/03 |
 | 071 | 2026-11-30 00:20 | P1-03b 黑风山：焦点落在主角与洞口之间，洞口进清晰带（focusHeight +18%）；NPC 名牌远距隐去、邻近错位 | scenes/heifeng/scene.js、scenes/heifeng/index.html、docs/* | U-071-01/02/03 |
 | 072 | 2026-11-30 00:40 | P1-03c 白虎岭：焦点落到坟冢一带（dofSpread 6.84→4.88）、土丘加深并加骨色边、名牌远距隐去 | scenes/baihu/scene.js、scenes/baihu/index.html、docs/* | U-072-01/02/03 |
+| 073 | 2026-11-30 01:05 | P1-03d 盘丝洞：蛛丝 0.035→0.058 单位（屏幕 0.8→1.3 px）、名牌远距隐去；焦点改动静默撤回 | scenes/pansi/scene.js、scenes/pansi/index.html、docs/* | U-073-01/02 |

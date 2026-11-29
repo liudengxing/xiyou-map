@@ -132,7 +132,7 @@ try {
   };
   for (let i = 0; i < 17; i++) {
     const a = Math.PI * (0.06 + (i / 16) * 0.88);
-    H.popup(spoke(a, 6.4, 0.035), withPrint((P) => {
+    H.popup(spoke(a, 6.4, 0.058), withPrint((P) => {
       P.fill(C.silk);
       P.innerShade(C.silkD, { alpha: 0.5, blurPx: 3 });
     }, C, 'cloth'), { x: 0, z: webZ + i * 0.02, scale: 1, res: 1.1, order: 9 });
@@ -147,7 +147,7 @@ try {
     }
     for (let i = n; i >= 0; i--) {
       const a = Math.PI * (0.1 + (i / n) * 0.8);
-      pts.push([hub[0] + Math.cos(a) * r, hub[1] + Math.sin(a) * r * 0.78 + Math.sin((i / n) * Math.PI) * sag - 0.05]);
+      pts.push([hub[0] + Math.cos(a) * r, hub[1] + Math.sin(a) * r * 0.78 + Math.sin((i / n) * Math.PI) * sag - 0.075]);
     }
     return pts;
   };
@@ -372,10 +372,13 @@ try {
     tag.style.transform = 'translate(-50%,-100%) translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
     tag.classList.toggle('off', tagV.z >= 1);
     const heroAt = wk.handle.group.position;
+    const dSpider = Math.hypot(SPIDER.x - heroAt.x, SPIDER.z - heroAt.z);
+    tag.classList.toggle('far', dSpider > 8);
     tagV.set(heroAt.x, heroAt.y + 4.7, heroAt.z).project(H.camera);
     const hx = (tagV.x * 0.5 + 0.5) * window.innerWidth;
     const hy = (-tagV.y * 0.5 + 0.5) * window.innerHeight;
-    heroTag.style.transform = 'translate(-50%,-100%) translate(' + hx.toFixed(1) + 'px,' + hy.toFixed(1) + 'px)';
+    const hdx = dSpider < 4.6 ? 64 : 0;
+    heroTag.style.transform = 'translate(-50%,-100%) translate(' + (hx + hdx).toFixed(1) + 'px,' + hy.toFixed(1) + 'px)';
     heroTag.classList.toggle('off', tagV.z >= 1);
     requestAnimationFrame(tick);
   };
