@@ -79,3 +79,4 @@
 | 071 | 2026-11-30 00:20 | P1-03b 黑风山：焦点落在主角与洞口之间，洞口进清晰带（focusHeight +18%）；NPC 名牌远距隐去、邻近错位 | scenes/heifeng/scene.js、scenes/heifeng/index.html、docs/* | U-071-01/02/03 |
 | 072 | 2026-11-30 00:40 | P1-03c 白虎岭：焦点落到坟冢一带（dofSpread 6.84→4.88）、土丘加深并加骨色边、名牌远距隐去 | scenes/baihu/scene.js、scenes/baihu/index.html、docs/* | U-072-01/02/03 |
 | 073 | 2026-11-30 01:05 | P1-03d 盘丝洞：蛛丝 0.035→0.058 单位（屏幕 0.8→1.3 px）、名牌远距隐去；焦点改动静默撤回 | scenes/pansi/scene.js、scenes/pansi/index.html、docs/* | U-073-01/02 |
+| 074 | 2026-11-30 01:15 | P1-03e 狮驼岭：焦点下到骨塔（dofSpread 5.97→4.44）、三层山脊压窄条纸、骷髅加剪影边、名牌远距隐去；含批次 2 五景对照 | scenes/shituo/scene.js、scenes/shituo/index.html、docs/* | U-074-01/02/03/04 |

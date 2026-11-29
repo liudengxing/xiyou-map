@@ -35,6 +35,7 @@ try {
     ground: C.page,
     heroHeight: 3.6,
     view: { pitch: 42, dist: 62, target: [0, 1.8, -8] },
+    focus: [0, 2.2, -14],          // 焦点落在骨塔一带：中景进清晰带、三层远山继续虚
     lens: { fov: 28 },
     bounds: { x0: -52, x1: 52, z0: -44, z1: 30 },
     walkArea: { x0: -13, x1: 13, z0: -15, z1: 8 },
@@ -110,9 +111,23 @@ try {
     [-48, 0], [-40, 18], [-33, 9], [-25, 23], [-17, 11], [-9, 19], [0, 10],
     [8, 22], [17, 10], [25, 17], [33, 8], [41, 14], [48, 0],
   ];
+  // 山脊压一道窄条纸：山与天、山与山的界线靠它，不靠整块换色
+  const crest = (pts, fill, z, order, deep) => {
+    const top = pts.filter((q) => q[1] > 0.5);
+    if (top.length < 2) return;
+    const band = top.concat(top.slice().reverse().map(([x, y]) => [x, y - deep]));
+    H.popup(band, (P) => { P.fill(fill); }, {
+      x: 0, z, scale: 1, res: 0.6, order, solid: 0,
+    });
+  };
+
   ridge(skyPts, C.boneD, -40, 2);
   ridge(skyPts.map((p, i) => [p[0] * 0.82, p[1] * (0.62 + (i % 4) * 0.1)]), C.jadeD, -34, 3);
   ridge(skyPts.map((p, i) => [p[0] * 0.62, p[1] * (0.4 + (i % 3) * 0.12)]), C.ochreD, -27, 4);
+
+  crest(skyPts, C.bone, -39.98, 5, 1.1);
+  crest(skyPts.map((p, i) => [p[0] * 0.82, p[1] * (0.62 + (i % 4) * 0.1)]), C.jade, -33.98, 5, 0.9);
+  crest(skyPts.map((p, i) => [p[0] * 0.62, p[1] * (0.4 + (i % 3) * 0.12)]), C.ochre, -26.98, 5, 0.8);
 
   // ---- 岭上的骨塔：骷髅若岭，骸骨如林 ----------------------------------------
   const skullPts = [[-0.34, 0], [-0.4, 0.42], [-0.22, 0.66], [0.22, 0.66], [0.4, 0.42], [0.34, 0]];
@@ -126,6 +141,7 @@ try {
         H.popup(skullPts, withPrint((P) => {
           P.fill(s % 3 === 0 ? C.bone : C.boneD);
           P.innerShade(C.ink, { alpha: 0.4, blurPx: 5 });
+          P.outline(C.ink, { widthPx: 1.8, misregPx: [0.5, -0.6], alpha: 0.34 });
           P.g.fillStyle = 'rgba(42,36,28,0.75)';
           P.g.fillRect(P.box.x0 + P.box.w * 0.3, P.box.y0 + P.box.h * 0.45, 3, 3);
           P.g.fillRect(P.box.x0 + P.box.w * 0.6, P.box.y0 + P.box.h * 0.45, 3, 3);
@@ -380,10 +396,13 @@ try {
     tag.style.transform = 'translate(-50%,-100%) translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
     tag.classList.toggle('off', tagV.z >= 1);
     const heroAt = wk.handle.group.position;
+    const dLion = Math.hypot(LION.x - heroAt.x, LION.z - heroAt.z);
+    tag.classList.toggle('far', dLion > 8);
     tagV.set(heroAt.x, heroAt.y + 4.7, heroAt.z).project(H.camera);
     const hx = (tagV.x * 0.5 + 0.5) * window.innerWidth;
     const hy = (-tagV.y * 0.5 + 0.5) * window.innerHeight;
-    heroTag.style.transform = 'translate(-50%,-100%) translate(' + hx.toFixed(1) + 'px,' + hy.toFixed(1) + 'px)';
+    const hdx = dLion < 4.6 ? 64 : 0;
+    heroTag.style.transform = 'translate(-50%,-100%) translate(' + (hx + hdx).toFixed(1) + 'px,' + hy.toFixed(1) + 'px)';
     heroTag.classList.toggle('off', tagV.z >= 1);
     requestAnimationFrame(tick);
   };
