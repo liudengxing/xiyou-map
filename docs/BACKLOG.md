@@ -282,6 +282,9 @@
 - [x] **P6-2 白虎岭（第 61 轮）**：`scenes/baihu/`，`cards 108 / clips [] / buildMs 2176`，主站 `#s=17` 可进入
 - [x] **P6-3 盘丝洞（第 62 轮）**：`scenes/pansi/`，`cards 100 / clips [] / buildMs 2207`，主站 `#s=35` 可进入
 - [x] **P6-4 狮驼岭（第 63 轮）**：`scenes/shituo/`，`cards 180 / clips [] / buildMs 723`，主站 `#s=37` 可进入
+- [x] **火焰山「看不到主角」（第 64 轮）**：镜头拉近到 56、纸偶 1.12、名牌常亮、卡面加浅色裁切边；主角屏幕高 61 → 81 px，`measure.py` 4 → 3 WARN。
+- [ ] **其余四场景套用主角可见性三件**（黑风山/白虎岭/盘丝洞/狮驼岭仍 import `../huoyan/wukong.js?v=3`）：
+  同步 import 到 `v=13` 并各自确认主角屏幕高 ≥70 px、名牌常亮；验收同第 64 轮（`cards`、`clips []`、`buildMs`、`measure.py` 前后值）。
 
 ### 待推记录
 

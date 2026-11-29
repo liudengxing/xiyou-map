@@ -70,8 +70,15 @@ export function buildWukong(H, { x = 0, z = 3 } = {}) {
     : /head|ruff/.test(name) ? 'hide'
       : /pauldron|skirt/.test(name) ? 'cloth' : 'cloth');
 
+  // 卡纸的裁切边：沿轮廓补一道浅纸色的错位描边。火焰山地面与火墙都是赭红，
+  // 主角一身也是赭红，没有这道亮边，人就和地面糊成一块（用户实测「没看到主角」）。
+  const lit = (paint) => (P) => {
+    paint(P);
+    P.outline(C.paperL, { widthPx: 2.4, misregPx: [0.7, -0.9], alpha: 0.52 });
+  };
+
   const card = (name, pts, paint, dz, parent = body, folds = ['top']) => {
-    const m = makeCard(pts, { ...opts(), paint: withPrint(paint, C, STYLE_OF(name)), folds });
+    const m = makeCard(pts, { ...opts(), paint: withPrint(lit(paint), C, STYLE_OF(name)), folds });
     m.name = name;
     m.position.z = dz;
     m.castShadow = true;

@@ -154,5 +154,18 @@
 .pd-tag.near::after { border-color: rgba(176, 58, 46, 0.75); }
 /* 对话开着：别人退成淡淡的影，主角的名牌也收起来（是主角在说话，不必标） */
 .pd-tag.off { opacity: 0.18; }
-.pd-tag.hero { background: transparent; border: none; box-shadow: none; }
-.pd-tag.hero::after { display: none; }
+/* 主角的名牌不藏起来：纸人身上全是赭红，站在赭红戈壁上分不出来，
+   头顶留一张常亮的小纸签，是第一眼找到人的唯一线索。 */
+.pd-tag.hero {
+  background: rgba(251, 243, 223, 0.86);
+  border: 1px solid rgba(140, 43, 34, 0.62);
+  color: rgba(140, 43, 34, 0.95);
+  letter-spacing: 0.18em;
+  padding: 1px 8px 2px;
+}
+.pd-tag.hero::after {
+  background: rgba(251, 243, 223, 0.86);
+  border-right: 1px solid rgba(140, 43, 34, 0.62);
+  border-bottom: 1px solid rgba(140, 43, 34, 0.62);
+  display: block;
+}

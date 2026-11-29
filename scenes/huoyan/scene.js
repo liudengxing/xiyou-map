@@ -3,7 +3,7 @@
 // 后续按 docs/PAPERCRAFT-IMPLEMENTATION.md 第 9 节排期逐轮加：P5-2 测试卡、P5-3 地面与八百里火墙、芭蕉洞、
 // P5-4 T 型悟空与走动寻路、P5-5 三名人物与纸片对话。占位立牌在 P5-4 会被真正的纸模替掉。
 import { createHarness } from '../vendor/papercraft/harness.js';
-import { buildWukong, HERO_H } from './wukong.js?v=12';
+import { buildWukong, HERO_H } from './wukong.js?v=13';
 import { buildPeople } from './people.js?v=4';
 import { buildProps } from './props.js?v=2';
 import { withPrint } from './print.js?v=5';
@@ -36,7 +36,7 @@ try {
   const H = createHarness({
     ground: C.page,
     heroHeight: 3.6,
-    view: { pitch: 46, dist: 66, target: [0, 1.5, -6] },
+    view: { pitch: 44, dist: 56, target: [0, 1.2, -4.5] },
     lens: { fov: 28 },
     bounds: { x0: -56, x1: 56, z0: -46, z1: 34 },
     walkArea: { x0: -14, x1: 14, z0: -16, z1: 8 },
@@ -220,6 +220,7 @@ try {
 
   // ---- P5-4 主角：T 型纸偶孙悟空（16 张卡，配色依设定图，见 wukong.js） ----------------
   const wk = buildWukong(H, { x: 0, z: 3 });
+  wk.handle.pivot.scale.setScalar(1.12);
   H.scene.add(wk.handle.pivot);
   H.setHero(wk.handle, { stride: wk.stride });
 
@@ -295,7 +296,6 @@ try {
   };
   people.forEach((p) => addTag(p.id, p.name, 'npc'));
   const heroTag = addTag('hero', '孙悟空', 'hero');
-  if (heroTag) heroTag.classList.add('off');   // 主角自己的名牌常暗：视线中央，不用喊
 
   const tagV = new THREE.Vector3();
   // 人物头顶高度：纸人总高约 6 个 scale 单位，名牌挂在 5.8 处再留一点缝。
@@ -314,7 +314,7 @@ try {
   const armed = new Set(people.map((p) => p.id));
   H.onStep(() => {
     const at = wk.handle.group.position;
-    placeTag(at.x, at.y + 4.15, at.z, heroTag);
+    placeTag(at.x, at.y + 4.7, at.z, heroTag);
     people.forEach((p) => {
       const el = tagOf.get(p.id);
       const d = Math.hypot(p.x - at.x, p.z - at.z);
@@ -329,7 +329,6 @@ try {
         openPerson(p.id);
       }
     });
-    if (heroTag) heroTag.classList.toggle('off', true);
   });
 
   // ---- P5-4 点击地面寻路 ---------------------------------------------------------

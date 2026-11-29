@@ -68,3 +68,5 @@
 | 061 | 2026-11-29 18:25 | 白虎岭纸模场景（Q14）：三座坟冢 + 白骨夫人六卡，主站详情卡可进入 | scenes/baihu/index.html、scenes/baihu/scene.js、assets/js/app.js、index.html、scripts/pack-delivery.py、docs/* | U-061-01/02/03/04 |
 | 062 | 2026-11-29 18:34 | 盘丝洞纸模场景（Q15）：蛛网 23 卡 + 濯垢泉 + 蜘蛛精六卡 | scenes/pansi/index.html、scenes/pansi/scene.js、assets/js/app.js、index.html、scripts/pack-delivery.py、docs/* | U-062-01/02/03/04 |
 | 063 | 2026-11-29 18:50 | 狮驼岭纸模场景（Q16）：三层远山 + 三处骨堆 + 三面妖旗 + 青毛狮子怪六卡 | scenes/shituo/index.html、scenes/shituo/scene.js、assets/js/app.js、index.html、scripts/pack-delivery.py、docs/* | U-063-01/02/03/04 |
+
+| 064 | 2026-11-29 19:10 | 火焰山主角可见性：镜头拉近、纸偶放大 12%、名牌常亮、卡面加浅色裁切边 | `scenes/huoyan/{scene.js,wukong.js,index.html}`、`scenes/shared/paper-ui.css`、`docs/*` | U-064-01/02/03/04 |
