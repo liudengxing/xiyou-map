@@ -26,6 +26,7 @@
 - 实测：`ready true / cards 111 / clips [] / buildMs 640`、`walkPath 3/3`、`?test` 对话开合正常（徽标「据第16–17回改写，非原文」）；主站 `#s=12&scene=heifeng` → iframe `ready true / cards 111`。
 - `measure.py` 4 WARN（`printDetail 0.028 / localContrast 0.053 / barePct 87.3`）。
 - 决策收口：D-01 悟空保持现状、D-04 顺序照默认、D-07 放宽为 ≥12（Q9 标 ✅）。
+- 推送：`090c312` 已提交；`git push` 报 `Recv failure: Connection was reset` → **待推**（下轮末尾再试一次）。
 
 ### 第 59 轮（2026-11-27）：小米交付包按当前代码重打（Q12）
 
