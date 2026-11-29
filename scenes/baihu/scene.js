@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { createHarness } from 'papercraft/harness.js';
 import { withPrint } from '../huoyan/print.js?v=5';
-import { buildWukong } from '../huoyan/wukong.js?v=3';
+import { buildWukong } from '../huoyan/wukong.js?v=13';
 import { createDialog } from '../shared/dialog.js?v=2';
 
 const C = {
@@ -317,6 +317,7 @@ try {
   // ---- 主角 ------------------------------------------------------------------
   const wk = buildWukong(H, { x: 0, z: 3 });
   H.setHero(wk.handle, { stride: wk.stride });
+  wk.handle.pivot.scale.setScalar(1.12);   // 同火焰山：纸偶略放大，远看才认得出
 
   // ---- 对话 ------------------------------------------------------------------
   let frozen = false;
@@ -366,6 +367,11 @@ try {
   tag.className = 'pd-tag npc';
   tag.textContent = BONE.name;
   tagLayer.appendChild(tag);
+  // 主角名牌：与火焰山同口径（纸色底 + 朱砂细框），是画面里第一眼锚点
+  const heroTag = document.createElement('span');
+  heroTag.className = 'pd-tag hero';
+  heroTag.textContent = '孙悟空';
+  tagLayer.appendChild(heroTag);
   const tagV = new THREE.Vector3();
   const HEAD_Y = 2.58 * BONE.scale;
 
@@ -377,6 +383,12 @@ try {
     const sy = (-tagV.y * 0.5 + 0.5) * window.innerHeight;
     tag.style.transform = 'translate(-50%,-100%) translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
     tag.classList.toggle('off', tagV.z >= 1);
+    const heroAt = wk.handle.group.position;
+    tagV.set(heroAt.x, heroAt.y + 4.7, heroAt.z).project(H.camera);
+    const hx = (tagV.x * 0.5 + 0.5) * window.innerWidth;
+    const hy = (-tagV.y * 0.5 + 0.5) * window.innerHeight;
+    heroTag.style.transform = 'translate(-50%,-100%) translate(' + hx.toFixed(1) + 'px,' + hy.toFixed(1) + 'px)';
+    heroTag.classList.toggle('off', tagV.z >= 1);
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);

@@ -70,3 +70,4 @@
 | 063 | 2026-11-29 18:50 | 狮驼岭纸模场景（Q16）：三层远山 + 三处骨堆 + 三面妖旗 + 青毛狮子怪六卡 | scenes/shituo/index.html、scenes/shituo/scene.js、assets/js/app.js、index.html、scripts/pack-delivery.py、docs/* | U-063-01/02/03/04 |
 
 | 064 | 2026-11-29 19:10 | 火焰山主角可见性：镜头拉近、纸偶放大 12%、名牌常亮、卡面加浅色裁切边 | `scenes/huoyan/{scene.js,wukong.js,index.html}`、`scenes/shared/paper-ui.css`、`docs/*` | U-064-01/02/03/04 |
+| 065 | 2026-11-29 19:40 | 另四个场景套用主角可见性三件（wukong.js?v=13、纸偶 1.12、常亮名牌） | `scenes/{heifeng,baihu,pansi,shituo}/{scene.js,index.html}`、`docs/*`、交付包 | U-065-01/02/03 |
