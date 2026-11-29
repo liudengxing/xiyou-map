@@ -39,6 +39,8 @@ FILES = [
     'scenes/baihu/scene.js',
     'scenes/pansi/index.html',
     'scenes/pansi/scene.js',
+    'scenes/shituo/index.html',
+    'scenes/shituo/scene.js',
     'scenes/shared/dialog.js',
     'scenes/shared/paper-ui.css',
     'scenes/vendor/three.module.js',

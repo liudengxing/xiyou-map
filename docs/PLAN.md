@@ -22,7 +22,7 @@
 | Q13 ✅（第 60 轮） | P6-1 黑风山（16–17 回） | `scenes/heifeng/` | `ready true`、`cards 100–250`、`clips []`、`buildMs < 5000` |
 | Q14 ✅（第 61 轮） | P6-2 白虎岭（第 27 回） | scenes/baihu/ | `ready true`、`cards 100–250`、`clips []` |
 | Q15 ✅（第 62 轮） | P6-3 盘丝洞（第 72–73 回） | scenes/pansi/ | `ready true`、`cards 100–250`、`clips []` |
-| Q16 | P6-4 狮驼岭（74–77 回） | `scenes/shituoling/` | 同上 + 三妖 |
+| Q16 ✅（第 63 轮） | P6-4 狮驼岭（第 74–77 回） | scenes/shituo/ | `ready true`、`cards 100–250`、`clips []` |
 
 - 每轮末尾试一次 `git push`；失败只记「待推」。
 - 被决策阻塞的项（见 `docs/DECISIONS-PENDING.md`）：P5-4c/P5-4d（D-01）、真实地理对齐（D-02）、周边注记（D-03）、P6 场景选择若换站（D-04）。
