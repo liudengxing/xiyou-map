@@ -275,7 +275,11 @@ try {
     if (ev.key === 'e' || ev.key === 'E') {
       if (dialog.isOpen()) return;
       const id = nearestPerson();
-      if (id) { ev.preventDefault(); openPerson(id); }
+      if (id) { ev.preventDefault(); openPerson(id); return; }
+      const at = wk.handle.group.position;
+      if (fanHinge && Math.hypot(fanHinge.x - at.x, fanHinge.z - at.z) < 3.6) {
+        ev.preventDefault(); openFan();
+      }
     }
   });
 
@@ -296,6 +300,7 @@ try {
   };
   people.forEach((p) => addTag(p.id, p.name, 'npc'));
   const heroTag = addTag('hero', '孙悟空', 'hero');
+  const fanTag = addTag('fan', '芭蕉扇', 'npc');
 
   const tagV = new THREE.Vector3();
   // 人物头顶高度：纸人总高约 6 个 scale 单位，名牌挂在 5.8 处再留一点缝。
@@ -330,6 +335,13 @@ try {
         openPerson(p.id);
       }
     });
+    if (fanHinge) {
+      const fd = Math.hypot(fanHinge.x - at.x, fanHinge.z - at.z);
+      placeTag(fanHinge.x, 2.75, fanHinge.z + 0.12, fanTag);
+      fanTag.classList.toggle('near', fd < 3.4);
+      fanTag.classList.toggle('far', fd > 9);
+      fanTag.classList.toggle('off', frozen);
+    }
   });
 
   // ---- P5-4 点击地面寻路 ---------------------------------------------------------
@@ -356,6 +368,7 @@ try {
     if (frozen) return;                       // 对话开着：点击只用来翻页（由 dialog 自己处理）
     const who = pickPerson(ev);
     if (who) { openPerson(who); return; }     // 点到人 → 说话，不走路
+    if (pickFan(ev)) { openFan(); return; }   // 点到芭蕉扇 → 读一段三调
     const r = canvas.getBoundingClientRect();
     pointer.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(pointer, H.camera);
@@ -446,6 +459,79 @@ try {
   // 全摆在 sharp band（z -16…8）里，组间留空。它们只填空地，不挡走道，故不设 solid。
   const props = buildProps(H, C);
 
+  // ---- P3-01 芭蕉扇线索：找到扇子，读完三调 ----------------------------------------
+  // 一柄立在洞口的芭蕉扇。点它（或走到跟前按 E）读第一段，再点读第二段、第三段；读满三段给完成反馈。
+  // 文案是据第 59–61 回改写的摘要，不是原文，所以对话框抬头写明「据第 59–61 回改写」。
+  // 完成状态只活在本页：reload 就回 0 / 3，不写 localStorage —— 探索是「这一场」的事。
+  const fanPts = [[-1.55, 0.06], [-1.44, 1.02], [-1.10, 1.68], [-0.58, 2.02], [0, 2.12],
+    [0.58, 2.02], [1.10, 1.68], [1.44, 1.02], [1.55, 0.06], [0.86, 0.30], [0, 0.40], [-0.86, 0.30]];
+  const fanHinge = H.popup(fanPts, (P) => {
+    P.fill(C.ochre);
+    P.innerShade(C.ochreD, { alpha: 0.34, blurPx: 9 });
+    // 扇骨：从扇柄散到扇缘的七根细线，上缘再压一道深色的包边
+    const { g } = P;
+    g.strokeStyle = 'rgba(96,64,34,0.55)';
+    g.lineWidth = 0.055;
+    g.lineCap = 'round';
+    [[-1.44, 1.02], [-1.10, 1.68], [-0.58, 2.02], [0, 2.12], [0.58, 2.02], [1.10, 1.68], [1.44, 1.02]].forEach(([rx, ry]) => {
+      g.beginPath(); g.moveTo(0, 0.42); g.lineTo(rx * 0.97, ry - 0.05); g.stroke();
+    });
+    g.strokeStyle = 'rgba(96,64,34,0.7)';
+    g.lineWidth = 0.08;
+    g.beginPath(); g.moveTo(-0.86, 0.30); g.lineTo(0.86, 0.30); g.stroke();
+  }, { x: CAVE_X - 2.6, z: -0.9, yaw: -0.28, scale: 1.35, order: 18, res: 1.4 });
+  fanHinge.group.name = 'bajiaoshan';
+  fanHinge.group.userData.fan = true;
+  const pickFan = (ev) => {
+    if (!canvas) return false;
+    const r = canvas.getBoundingClientRect();
+    pointer.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(pointer, H.camera);
+    return ray.intersectObject(fanHinge.group, true).length > 0;
+  };
+
+  const FAN_STEPS = [
+    { badge: '据第 59 回改写，非原文',
+      lines: ['悟空到翠云山芭蕉洞借扇。罗刹女记着红孩儿的仇，二话不说一扇把他扇出五万余里，落在小须弥山。',
+        '灵吉菩萨送了他一粒定风丹——就是这一粒，让他第二回能站住脚。'] },
+    { badge: '据第 59–60 回改写，非原文',
+      lines: ['二调：他含了定风丹，变作小虫钻进茶沫里，被罗刹女吞进腹中，折腾得她只好把扇子拿出来。',
+        '可这一把是假的：越扇火越旺，八百里火焰山差点把他也烧了。'] },
+    { badge: '据第 60–61 回改写，非原文',
+      lines: ['三调：牛魔王赴宴未归，悟空变作他的模样，从罗刹女手里骗到了真扇。',
+        '牛魔王回来又变作八戒，把扇子骗了回去；最后还是众神围住，罗刹女献出真扇，火才灭了。'] },
+  ];
+  let fanStep = 0;
+  const quest = document.createElement('div');
+  quest.className = 'pd-quest';
+  document.body.appendChild(quest);
+  const paintQuest = () => {
+    const done = fanStep >= FAN_STEPS.length;
+    quest.classList.toggle('done', done);
+    quest.textContent = done
+      ? '完成 · 三调芭蕉扇已读完（3 / 3）'
+      : '本场目标：找到洞口的芭蕉扇 · 已读 ' + fanStep + ' / 3';
+  };
+  paintQuest();
+  const openFan = () => {
+    if (frozen) return null;
+    const done = fanStep >= FAN_STEPS.length;
+    const idx = done ? FAN_STEPS.length - 1 : fanStep;
+    if (!done) { fanStep += 1; paintQuest(); }
+    frozen = true;
+    steeringTo = null;
+    steer(0, 0);
+    dialog.open({
+      name: '芭蕉扇',
+      role: '翠云山 · 芭蕉洞',
+      badge: FAN_STEPS[idx].badge,
+      lines: done
+        ? FAN_STEPS[idx].lines.concat(['三调已经读完：一调被扇飞、二调骗来假扇、三调才得真扇。火焰山这一段，扇子比棒子更要紧。'])
+        : FAN_STEPS[idx].lines,
+    });
+    return idx + 1;
+  };
+
   // ---- P5-2 测试卡（只在 ?test 下印）------------------------------------------------
   // 三张并排的小方卡（放在 ?test 取景中心 target [3,1.5,-6] 与主角之间），用来在近景里判四件事：厚度（0.08 的侧面是否有纸边）、裁切边（切口白线）、
   // 死哑光（没有高光斑）、暖光阴影（阴影偏赭而不是偏灰）。它们不是场景内容，正式构图不放。
@@ -482,6 +568,9 @@ try {
       dialog,
       isFrozen: () => frozen,
       props,
+      openFan,
+      fanStep: () => fanStep,
+      questText: () => quest.textContent,
     });
   }
 

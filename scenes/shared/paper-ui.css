@@ -193,3 +193,30 @@
   background: rgba(243, 231, 205, 0.85); font: 13px/1 var(--pd-serif, serif); letter-spacing: .06em;
   color: rgba(42, 36, 28, 0.92); cursor: pointer; }
 .scene-gate .sg-back button:hover { border-color: rgba(140, 43, 34, 0.75); color: rgba(140, 43, 34, 0.95); }
+
+/* P3-01 探索目标条：左上角一张小纸签，写着本场目标与已读进度；读满转石青色并改文案。
+   与对话框同族：纸底、双细墨框、衬线字，不圆角、不投影（只有一道纸厚般的硬阴影）。 */
+.pd-quest {
+  position: fixed;
+  left: 14px;
+  top: 14px;
+  z-index: 40;
+  max-width: min(360px, calc(100vw - 28px));
+  padding: 7px 12px 7px 10px;
+  font-family: var(--pd-serif);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--pd-ink);
+  background: var(--pd-page);
+  background-image: var(--pd-fibre);
+  border: 1px solid var(--pd-ink-soft);
+  border-left: 3px solid var(--pd-accent);
+  box-shadow: 2px 2px 0 rgba(42, 36, 28, .14);
+  pointer-events: none;   /* 只报进度，不挡场景点击 */
+}
+.pd-quest.done {
+  border-left-color: #3f6b8a;
+}
+@media (max-width: 480px) {
+  .pd-quest { font-size: 12px; top: 10px; left: 10px; padding: 6px 9px 6px 8px; }
+}

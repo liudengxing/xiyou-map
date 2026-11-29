@@ -4,7 +4,16 @@
 
 ## 迭代记录
 
-_（新的在上；第 83 轮为最新）_
+_（新的在上；第 84 轮为最新）_
+### 第 84 轮（P3-01 火焰山探索试点）
+
+- `scenes/huoyan/scene.js`：芭蕉扇 12 点扇面 + 七根扇骨线，落位洞口左侧；点扇（射线打扇面）/ `E` 键（无人且距 < 3.6）/ 名牌 `芭蕉扇` 三档。
+- `FAN_STEPS` 三段（badge 依次「据第 59 回」「第 59–60 回」「第 60–61 回」改写，非原文）；`.pd-quest` 目标条 `已读 N / 3` → `完成 · 三调芭蕉扇已读完（3 / 3）`；重复触发不计数，刷新回 0。
+- `scenes/shared/paper-ui.css` 加 `.pd-quest`（`pointer-events:none`）；`scenes/huoyan/index.html` 抬 `paper-ui.css?v=8`、`scene.js?v=73`。
+- 主站嵌入修两个真 bug：关场景后焦点被 `about:blank` 的 load 抢走（v88 `if (!S.scene) return;`）；两层 Esc 失效（v89 主文档先问子页 `dialogOpen()`、v90 子文档监听改捕获、v91 `sceneEscAt` 500 ms 窗口）。`index.html` 抬 `app.js?v=91`。
+- 实测：三层读 1/3→3/3、重复不计数、走动 `(0,3)→(2.2,4.6)`、NPC 对话开/关、窄屏 390 嵌入 quest `261×32`、640×360 quest 与 `.hint` 不重叠。
+- 记录：`docs/ITERATIONS/084-p3-01-huoyan-explore.md`。
+
 ### 第 83 轮（2026-11-30）：P2-06 运行包与发布复验
 
 - `scripts/pack-delivery.py`：包内 README 由三景改五景（`huoyan/heifeng/baihu/pansi/shituo` + `scenes/shared/`），启动指引同步。

@@ -1144,6 +1144,10 @@
     shituo: "狮驼岭 · 八百里骷髅（74–77 回）"
   };
   var SCENE_API = { huoyan: "__huoyan", heifeng: "__heifengshan", baihu: "__baihuling", pansi: "__pansidong", shituo: "__shituo" };
+  // iframe 里的 Esc 会同时被主文档收到一份（Chromium 把按键送进聚焦的子文档后，
+  // 同一个 keydown 还会以 iframe 元素为目标冒到主文档）。子文档那一下已经把对话收了，
+  // 主文档这一份再问 dialogOpen() 就是 false，于是顺手把整幕关掉。用一个短窗口挡住第二下。
+  var sceneEscAt = 0;
 
   // 进站自动开纸模：只对图钉/键盘激活的站生效，时间轴扫过与前后站翻页不抢地盘。
   function enterSceneFor(n) {
@@ -1193,15 +1197,21 @@
       // iframe 里的按键不会冒泡到主站：Esc 靠 load 后再往子文档挂一个。
       // 场景自己开着纸片对话时让它先收（那是它的一层），否则才关整个场景。
       sceneIframe.addEventListener("load", function () {
+        // 关闭场景时把 src 置 about:blank 也会再触发一次 load；那时不该再把焦点
+        // 交给空文档（否则关完场景焦点落在 iframe 上，回焦等于没做，第 84 轮实测发现）。
+        if (!S.scene) return;
         try {
+          // 捕获阶段先问一句：对话框自己的 Esc 处理挂在同一个 document 上、注册得更早，
+          // 冒泡阶段问到的往往是「已经关掉」的对话，于是把整幕一起关了（第 84 轮实测）。
           sceneIframe.contentDocument.addEventListener("keydown", function (ev) {
             if (ev.key !== "Escape") return;
+            sceneEscAt = Date.now();
             // 与场景的最小契约：只问「纸片对话开着吗」。场景那边生产入口只暴露这两个函数，
             // 调试用的 people / props 等只在 ?test 下存在（第 53 轮 Q6）。
             var api = sceneIframe.contentWindow[SCENE_API[S.scene] || "__huoyan"];
             if (api && typeof api.dialogOpen === "function" && api.dialogOpen()) return;
             closeScene();
-          });
+          }, true);
         } catch (e) { /* 子文档还没就绪：下次 load 再说 */ }
         // file:// 降级时 iframe 是 about:blank：焦点该在闸门的「返回舆图」上，不能交给空文档
         var gateEl2 = sceneModal && sceneModal.querySelector(".scene-gate");
@@ -1971,7 +1981,18 @@
       var tag = (ev.target.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea") return;
       // 纸模场景开着：键盘归它，主站只留 Esc 出路（其余键别在背后换站/播放）
-      if (S.scene) { if (ev.key === "Escape") closeScene(); return; }
+      if (S.scene) {
+        if (ev.key === "Escape") {
+          if (Date.now() - sceneEscAt < 500) return;
+          // 两层 Esc 的第一层由场景自己收：焦点未必在 iframe 里（点过画布、Tab 出来过都可能），
+          // 主站先问一句「纸片对话开着吗」，开着就让这一下只关对话，别把整幕一起关掉（第 84 轮）。
+          var apiIn = null;
+          try { apiIn = sceneIframe && sceneIframe.contentWindow[SCENE_API[S.scene] || "__huoyan"]; } catch (e) { apiIn = null; }
+          if (apiIn && typeof apiIn.dialogOpen === "function" && apiIn.dialogOpen()) return;
+          closeScene();
+        }
+        return;
+      }
       if (ev.key === "ArrowRight" || ev.key === "ArrowDown") { ev.preventDefault(); stop(); select(S.idx + 1); }
       if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") { ev.preventDefault(); stop(); select(S.idx - 1); }
       if (ev.key === " ") { ev.preventDefault(); play(); }
