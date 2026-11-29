@@ -4,7 +4,12 @@
 
 ## 迭代记录
 
-_（新的在上；第 86 轮为最新）_
+_（新的在上；第 87 轮为最新）_
+### 第 87 轮（P3-04 盘丝洞两处发现点）
+
+- `scenes/pansi/scene.js`：辐丝/弧丝入 `webHinges`、泉具名 `poolHinge`；`SPOTS` 两条（网 / 泉，各 3 句、badge「据第72回改写，非原文」）、`spotQuest 2/2`、`openSpot(key)` 首次才计数、`pickSpot` 射线 + **屏幕 36px 兜底**（丝太细打不中）、`E` 键「泉 < 4.2 → 网 < 5.5 → 蜘蛛精」。
+- `scenes/pansi/index.html` 抬 `paper-ui.css?v=8`、`scene.js?v=7`，提示条补「点蛛网或泉水看故事」。
+- 实测：`cards 118`；点网 1/2、点泉 2/2 `done` + 第 4 行收束；重复点仍 2/2；蜘蛛精 E 未回归；嵌入 `#scene=pansi` 两层 Esc 与回焦正常；390 quest `297×32`、`scrollWidth 390`。
 ### 第 86 轮（P3-03 白虎岭三坟）
 
 - `scenes/baihu/scene.js`：`grave()` 返回具名 `mound` 并入 `graveHinges`（`userData.graveIndex`）；新增 `GRAVE_CLUES` 三条（各 2 句、badge「据第27回改写，非原文」）、`graveQuest = createQuest('看完岭下三座坟冢', 3, '完成 · 白骨精三变都看清了（3 / 3）')`、`graveSeen`。

@@ -11,6 +11,7 @@ import { createHarness } from 'papercraft/harness.js';
 import { withPrint } from '../huoyan/print.js?v=5';
 import { buildWukong } from '../huoyan/wukong.js?v=13';
 import { createDialog } from '../shared/dialog.js?v=2';
+import { createQuest } from '../shared/quest.js?v=1';
 
 const C = {
   page: '#f3e7cd', deep: '#e4d8ba', ochre: '#cfb994', ochreD: '#b19672',
@@ -124,6 +125,7 @@ try {
   // ---- 蛛网：一张网挂在洞口前，丝用极细的长卡 ----------------------------------
   const webZ = CAVE_Z + 0.9;
   const hub = [0, 4.6];
+  const webHinges = [];      // 十七根辐丝 + 六圈弧丝：点得到的「蛛网」就是它们的合集
   const spoke = (a, len, w) => {
     const tx = hub[0] + Math.cos(a) * len;
     const ty = hub[1] + Math.sin(a) * len * 0.78;
@@ -132,10 +134,10 @@ try {
   };
   for (let i = 0; i < 17; i++) {
     const a = Math.PI * (0.06 + (i / 16) * 0.88);
-    H.popup(spoke(a, 6.4, 0.058), withPrint((P) => {
+    webHinges.push(H.popup(spoke(a, 6.4, 0.058), withPrint((P) => {
       P.fill(C.silk);
       P.innerShade(C.silkD, { alpha: 0.5, blurPx: 3 });
-    }, C, 'cloth'), { x: 0, z: webZ + i * 0.02, scale: 1, res: 1.1, order: 9 });
+    }, C, 'cloth'), { x: 0, z: webZ + i * 0.02, scale: 1, res: 1.1, order: 9 }));
   }
   // 三层弧丝
   const arcCard = (r, sag) => {
@@ -152,14 +154,14 @@ try {
     return pts;
   };
   [1.2, 2.2, 3.2, 4.2, 5.2, 6.1].forEach((r, i) => {
-    H.popup(arcCard(r, 0.16), (P) => { P.fill(C.silk); }, {
+    webHinges.push(H.popup(arcCard(r, 0.16), (P) => { P.fill(C.silk); }, {
       x: 0, z: webZ + 0.3 + i * 0.02, scale: 1, res: 1.1, order: 10,
-    });
+    }));
   });
 
   // ---- 濯垢泉：一泓石青的水，边上压两圈涟漪 ------------------------------------
   const poolPts = [[-7.2, 0], [-6.4, 1.9], [-3.2, 3.1], [1.2, 3.3], [5.4, 2.4], [7.0, 0.9], [6.6, -0.4], [-5.8, -0.6]];
-  H.popup(poolPts, withPrint((P) => {
+  const poolHinge = H.popup(poolPts, withPrint((P) => {
     P.fill(C.azurite);
     P.innerShade(C.ink, { alpha: 0.22, blurPx: 8 });
     P.g.strokeStyle = 'rgba(239,233,220,0.55)';
@@ -176,6 +178,33 @@ try {
       P.fill('rgba(239,233,220,0.42)');
     }, { x, z, scale: 1, res: 0.7, order: 15, solid: 0 });
   });
+
+  // ---- P3-04：蛛网与濯垢泉两处发现点（第 72 回） ------------------------------
+  // 两处互相独立、任意顺序；集齐才转完成。文案按第 72 回改写，不是原文。
+  const SPOTS = {
+    web: {
+      name: '洞口的蛛网',
+      role: '盘丝洞 · 七仙姑的丝',
+      badge: '据第72回改写，非原文',
+      lines: [
+        '洞口的这张网不是一日织成：七个蜘蛛精把丝从洞里一直挂到门外，密密地拦着路。',
+        '孙行者把毫毛变作七样物件引她们出洞，八戒却被丝缠住，躺在地上动不得。（第72回）',
+        '后来毗蓝婆菩萨取出一根绣花针，破了金光，才把这一洞丝收拾干净。（第73回）',
+      ],
+    },
+    spring: {
+      name: '濯垢泉',
+      role: '盘丝洞 · 濯垢泉',
+      badge: '据第72回改写，非原文',
+      lines: [
+        '这泉水原是天上的七仙姑洗澡的地方，被蜘蛛精占了，日日在这里濯洗。',
+        '八戒变作一条鲇鱼下水，被她们围住；行者变作老鹰，把岸边的衣裳一路叼走。（第72回）',
+        '泉还是这泓泉：青得发暗，水面上浮着几片洗下来的丝。',
+      ],
+    },
+  };
+  const spotQuest = createQuest('看过洞口的蛛网和濯垢泉', 2, '完成 · 蛛丝与泉水都看过了（2 / 2）');
+  const spotSeen = { web: false, spring: false };
 
   // ---- 石、树、草 -------------------------------------------------------------
   const rockPts = (w, h) => [[-w, 0], [-w * 0.78, h * 0.55], [-w * 0.2, h], [w * 0.42, h * 0.86], [w, h * 0.44], [w * 0.8, 0]];
@@ -319,6 +348,57 @@ try {
     return SPIDER;
   };
 
+  const openSpot = (key) => {
+    if (frozen) return null;
+    const entry = SPOTS[key];
+    if (!entry) return null;
+    frozen = true;
+    if (!spotSeen[key]) {
+      spotSeen[key] = true;
+      spotQuest.read();
+    }
+    // 两处都看过以后，最后打开的那一处补一句收束
+    const out = spotQuest.done
+      ? Object.assign({}, entry, { lines: entry.lines.concat('丝和泉都在这里：洞是她们的，路是师父的——这一场还没完。') })
+      : entry;
+    dialog.open(out);
+    return out;
+  };
+
+  // 点击：蛛网（合集）与泉各打一次射线，取先命中的那一处。
+  const pickSpot = (ev) => {
+    const canvas = H.scene.userData.canvas || document.querySelector('canvas');
+    if (!canvas) return null;
+    const r = canvas.getBoundingClientRect();
+    const p = new THREE.Vector2(
+      ((ev.clientX - r.left) / r.width) * 2 - 1,
+      -((ev.clientY - r.top) / r.height) * 2 + 1
+    );
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(p, H.camera);
+    if (ray.intersectObjects(webHinges.map((h) => h.group), true).length) return 'web';
+    if (ray.intersectObjects([poolHinge.group], true).length) return 'spring';
+    // 丝是极细的长卡，正对交叉点也常打不中；以锚点在屏幕上的位置兜底（36 px 内算点到）。
+    const near = (ax, ay, az) => {
+      const v = new THREE.Vector3(ax, ay, az).project(H.camera);
+      if (v.z >= 1) return false;
+      const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+      const sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
+      return Math.hypot(ev.clientX - sx, ev.clientY - sy) < 36;
+    };
+    if (near(0, hub[1], CAVE_Z + 0.9)) return 'web';
+    if (near(0, 1.6, 2.2)) return 'spring';
+    return null;
+  };
+  document.addEventListener('pointerdown', (ev) => {
+    if (dialog.isOpen()) return;
+    const key = pickSpot(ev);
+    if (key) {
+      ev.preventDefault();
+      openSpot(key);
+    }
+  }, true);
+
   const pickPerson = (ev) => {
     const canvas = H.scene.userData.canvas || document.querySelector('canvas');
     if (!canvas) return null;
@@ -341,7 +421,16 @@ try {
   document.addEventListener('keydown', (ev) => {
     if ((ev.key === 'e' || ev.key === 'E') && !dialog.isOpen()) {
       const at = wk.handle.group.position;
-      if (Math.hypot(SPIDER.x - at.x, SPIDER.z - at.z) < 6.5) {
+      // 站在网前或泉边时 E 先读那两处；离得远才轮到蜘蛛精说话。
+      const dWeb = Math.hypot(0 - at.x, CAVE_Z + 0.9 - at.z);
+      const dSpring = Math.hypot(0 - at.x, 2.2 - at.z);
+      if (dSpring < 4.2) {
+        ev.preventDefault();
+        openSpot('spring');
+      } else if (dWeb < 5.5) {
+        ev.preventDefault();
+        openSpot('web');
+      } else if (Math.hypot(SPIDER.x - at.x, SPIDER.z - at.z) < 6.5) {
         ev.preventDefault();
         openSpider();
       }
@@ -396,6 +485,9 @@ try {
     api.dialog = dialog;
     api.isFrozen = () => frozen;
     api.pickAt = pickPerson;
+    api.spots = { web: { x: 0, z: CAVE_Z + 0.9, cards: webHinges.length }, spring: { x: 0, z: 2.2 } };
+    api.openSpot = openSpot;
+    api.spotQuest = () => ({ web: spotSeen.web, spring: spotSeen.spring, count: spotQuest.count, done: spotQuest.done });
   }
   window.__pansidong = api;
 } catch (err) {
