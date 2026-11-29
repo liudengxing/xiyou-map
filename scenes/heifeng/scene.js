@@ -38,6 +38,7 @@ try {
     ground: C.page,
     heroHeight: 3.6,
     view: { pitch: 44, dist: 62, target: [0, 1.6, -8] },
+    focus: [0, 2.4, -12],          // 焦点落在主角与黑风洞之间，两边同时进清晰带
     lens: { fov: 28 },
     bounds: { x0: -52, x1: 52, z0: -44, z1: 32 },
     walkArea: { x0: -13, x1: 13, z0: -14, z1: 8 },
@@ -444,12 +445,17 @@ try {
     const sx = (tagV.x * 0.5 + 0.5) * window.innerWidth;
     const sy = (-tagV.y * 0.5 + 0.5) * window.innerHeight;
     const inFront = tagV.z < 1;
-    tag.style.transform = 'translate(-50%,-100%) translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
     const heroAt = wk.handle.group.position;
+    const dBear = Math.hypot(BEAR.x - heroAt.x, BEAR.z - heroAt.z);
+    const farNpc = dBear > 8;
+    tag.classList.toggle('far', farNpc);
+    tag.style.transform = 'translate(-50%,-100%) translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
     tagV.set(heroAt.x, heroAt.y + 4.7, heroAt.z).project(H.camera);
     const hx = (tagV.x * 0.5 + 0.5) * window.innerWidth;
     const hy = (-tagV.y * 0.5 + 0.5) * window.innerHeight;
-    heroTag.style.transform = 'translate(-50%,-100%) translate(' + hx.toFixed(1) + 'px,' + hy.toFixed(1) + 'px)';
+    // 走到熊罴怪身边时两张名牌会叠在一起：把主角名往右挪开，两个都还认得出
+    const dx = !farNpc && dBear < 4.6 ? 52 : 0;
+    heroTag.style.transform = 'translate(-50%,-100%) translate(' + (hx + dx).toFixed(1) + 'px,' + hy.toFixed(1) + 'px)';
     heroTag.classList.toggle('off', tagV.z >= 1);
     requestAnimationFrame(clock);
   };
