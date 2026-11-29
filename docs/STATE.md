@@ -4,7 +4,13 @@
 
 ## 迭代记录
 
-_（新的在上；第 85 轮为最新）_
+_（新的在上；第 86 轮为最新）_
+### 第 86 轮（P3-03 白虎岭三坟）
+
+- `scenes/baihu/scene.js`：`grave()` 返回具名 `mound` 并入 `graveHinges`（`userData.graveIndex`）；新增 `GRAVE_CLUES` 三条（各 2 句、badge「据第27回改写，非原文」）、`graveQuest = createQuest('看完岭下三座坟冢', 3, '完成 · 白骨精三变都看清了（3 / 3）')`、`graveSeen`。
+- `openGrave(i)` 首次才计数（重复不重复计），集齐补收束句；`pickGrave` 射线打土丘 + `pointerdown` 捕获；`E` 键先开 3.6 内最近的坟，否则回原「白骨夫人」。
+- `scenes/baihu/index.html` 抬 `paper-ui.css?v=8`、`scene.js?v=6`，提示条补「点坟冢看白骨精三变」。
+- 实测：`cards 126`，左→右→中乱序 1/3→2/3→3/3、`hop 3/3` 有收束句、重复点仍 3/3、白骨夫人对话未回归；嵌入 `#scene=baihu` 两层 Esc 与回焦正常；390 quest `261×32`、640×360 与 `.hint` 不重叠。
 ### 第 85 轮（P3-02 黑风山袈裟）
 
 - 新增 `scenes/shared/quest.js`（v1）：五景共用的「本场目标」条，`createQuest(goal, total?, doneText?)` → `{el,count,done,read(),reset()}`；单步「本场目标：…」，多步「… · 已读 N / N」，满了转 `doneText` 并加 `.done`。

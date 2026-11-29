@@ -82,6 +82,7 @@
 | 074 | 2026-11-30 01:15 | P1-03e 狮驼岭：焦点下到骨塔（dofSpread 5.97→4.44）、三层山脊压窄条纸、骷髅加剪影边、名牌远距隐去；含批次 2 五景对照 | scenes/shituo/scene.js、scenes/shituo/index.html、docs/* | U-074-01/02/03/04 |
 | 075 | 2026-11-30 02:00 | 批次 2 返工：四景补挂主角（少了 H.scene.add 纸偶只在画布外）、黑风洞供台与袈裟提到洞底卡前方、黑风山近距名牌右移 60px 并抬高 16px | scenes/heifeng/scene.js、scenes/baihu/scene.js、scenes/pansi/scene.js、scenes/shituo/scene.js、四个 index.html、docs/* | U-075-01/02/03 |
 | 077 | 2026-11-30 03:05 | P2-01 地图标签密度三档：按缩放分档 + 当前站/搜索/行迹优先 + 矮屏全参与避让 | assets/js/app.js、assets/css/style.css、index.html、docs/* | U-077-01/02/03/04 |
+| 086 | 2026-11-30 06:05 | P3-03 白虎岭三坟：三座坟各承载白骨精一变，任意顺序可发现、集齐转完成并补收束句；复用 `quest.js`，抬 `paper-ui.css?v=8`/`scene.js?v=6` | `scenes/baihu/scene.js`、`scenes/baihu/index.html`、`docs/ITERATIONS/086-p3-03-baihu-graves.md` | U-086-01/02/03 |
 | 085 | 2026-11-30 05:40 | P3-02 黑风山袈裟：共用目标条 `quest.js`，点袈裟 / 洞口按 E 触发四句故事，完成反馈 1 / 1，重复不计数 | scenes/shared/quest.js（新增）、scenes/heifeng/scene.js、scenes/heifeng/index.html | U-085-01/02/03 |
 | 084 | 2026-11-30 05:20 | P3-01 火焰山探索试点：芭蕉扇线索、三调故事提示、完成反馈；修两层 Esc 与关场景焦点 | `scenes/huoyan/scene.js` `scenes/huoyan/index.html` `scenes/shared/paper-ui.css` `assets/js/app.js` `index.html` | U-084-01 ~ U-084-04 |
 | 083 | 2026-11-30 04:25 | P2-06 运行包：包内 README 改五景、重打并解压到干净目录验双击与 HTTP 五景、校验摘要同步新 SHA-256 | scripts/pack-delivery.py、西游记时序图-小米 vibeCoding 大赛/校验摘要.md、docs/* | U-083-01/02 |

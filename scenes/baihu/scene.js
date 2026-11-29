@@ -11,6 +11,7 @@ import { createHarness } from 'papercraft/harness.js';
 import { withPrint } from '../huoyan/print.js?v=5';
 import { buildWukong } from '../huoyan/wukong.js?v=13';
 import { createDialog } from '../shared/dialog.js?v=2';
+import { createQuest } from '../shared/quest.js?v=1';
 
 const C = {
   page: '#f3e7cd', deep: '#e6d6b6', ochre: '#cfb994', ochreD: '#b19672',
@@ -135,12 +136,15 @@ try {
   const stonePts = [[-0.42, 0], [-0.36, 1.25], [0.34, 1.3], [0.42, 0]];
   const flagPts = [[0, 0], [0, 2.5], [0.06, 2.5], [0.06, 0]];
   const bannerPts = [[0.06, 2.5], [0.9, 2.36], [1.0, 1.9], [0.06, 2.02]];
+  const graveHinges = [];
   const grave = (x, z, s, order) => {
-    H.popup(moundPts, withPrint((P) => {
+    const mound = H.popup(moundPts, withPrint((P) => {
       P.fill(C.ochre);
       P.innerShade(C.ink, { alpha: 0.44, blurPx: 8 });
       P.outline(C.bone, { widthPx: 2.0, misregPx: [0.6, -0.8], alpha: 0.42 });
     }, C, 'wall'), { x, z, scale: s, res: 0.65, order });
+    mound.group.userData.graveIndex = graveHinges.length;
+    graveHinges.push(mound);
     H.popup(stonePts, withPrint((P) => {
       P.fill(C.boneD);
       P.innerShade(C.ink, { alpha: 0.3, blurPx: 5 });
@@ -167,6 +171,40 @@ try {
   grave(-5.6, -9.2, 1.0, 10);
   grave(2.4, -11.0, 1.15, 14);
   grave(8.8, -7.4, 0.9, 18);
+
+  // ---- P3-03：三座坟冢各承载白骨精的一次变化（第 27 回） ----------------------
+  // 任意顺序可发现；每座只记一次，集齐三座转完成。文案按第 27 回改写，不是原文。
+  const GRAVE_CLUES = [
+    {
+      name: '坟一 · 送饭的女子',
+      role: '白虎岭 · 白骨精一变',
+      badge: '据第27回改写，非原文',
+      lines: [
+        '第一变是个月貌花容的女儿，提着一罐子素饭，说是给师父送斋。',
+        '孙悟空一眼看穿，举棒便打；她丢下一具假尸首，真身先走了。（第27回）',
+      ],
+    },
+    {
+      name: '坟二 · 寻女的老妇',
+      role: '白虎岭 · 白骨精二变',
+      badge: '据第27回改写，非原文',
+      lines: [
+        '第二变是个年满八旬的老妇人，一步一声哭，说是来寻女儿的。',
+        '又是一棒下去，坟头多了一具老婆婆的尸首，真身还是走了。（第27回）',
+      ],
+    },
+    {
+      name: '坟三 · 寻妻女的老翁',
+      role: '白虎岭 · 白骨精三变',
+      badge: '据第27回改写，非原文',
+      lines: [
+        '第三变是个白头老翁，拄着拐杖念经，说来找妻子和女儿。',
+        '第三棒落下，这回她不装了，脱了皮囊就走。（第27回）',
+      ],
+    },
+  ];
+  const graveQuest = createQuest('看完岭下三座坟冢', GRAVE_CLUES.length, '完成 · 白骨精三变都看清了（3 / 3）');
+  const graveSeen = GRAVE_CLUES.map(() => false);
 
   // ---- 枯树、乱石、骨片 ---------------------------------------------------------
   const trunkPts = [[-0.3, 0], [-0.22, 2.2], [-0.05, 3.1], [0.1, 3.0], [0.2, 2.0], [0.28, 0]];
@@ -333,6 +371,51 @@ try {
     return BONE;
   };
 
+  const openGrave = (i) => {
+    if (frozen) return null;
+    const clue = GRAVE_CLUES[i];
+    if (!clue) return null;
+    frozen = true;
+    if (!graveSeen[i]) {
+      graveSeen[i] = true;
+      graveQuest.read();
+    }
+    // 集齐三座时，最后打开的那座补一句总收束，免得「完成」只停在计数上。
+    const entry = graveQuest.done
+      ? Object.assign({}, clue, { lines: clue.lines.concat('三座坟里都是假尸首：她每回丢下一具，真身早已走了。白虎岭上从此三冢并立。') })
+      : clue;
+    dialog.open(entry);
+    return entry;
+  };
+
+  // 点到哪座坟就开哪座：射线只打三座坟的土丘。
+  const pickGrave = (ev) => {
+    const canvas = H.scene.userData.canvas || document.querySelector('canvas');
+    if (!canvas) return -1;
+    const r = canvas.getBoundingClientRect();
+    const p = new THREE.Vector2(
+      ((ev.clientX - r.left) / r.width) * 2 - 1,
+      -((ev.clientY - r.top) / r.height) * 2 + 1
+    );
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(p, H.camera);
+    const hits = ray.intersectObjects(graveHinges.map((h) => h.group), true);
+    for (const hit of hits) {
+      let o = hit.object;
+      while (o && o.userData.graveIndex === undefined) o = o.parent;
+      if (o && o.userData.graveIndex !== undefined) return o.userData.graveIndex;
+    }
+    return -1;
+  };
+  document.addEventListener('pointerdown', (ev) => {
+    if (dialog.isOpen()) return;
+    const gi = pickGrave(ev);
+    if (gi >= 0) {
+      ev.preventDefault();
+      openGrave(gi);
+    }
+  }, true);
+
   const pickPerson = (ev) => {
     const canvas = H.scene.userData.canvas || document.querySelector('canvas');
     if (!canvas) return null;
@@ -355,7 +438,16 @@ try {
   document.addEventListener('keydown', (ev) => {
     if ((ev.key === 'e' || ev.key === 'E') && !dialog.isOpen()) {
       const at = wk.handle.group.position;
-      if (Math.hypot(BONE.x - at.x, BONE.z - at.z) < 6.5) {
+      // 站到哪座坟前就开哪座；离坟都远时才轮到白骨夫人说话。
+      let near = -1, nearD = 3.6;
+      graveHinges.forEach((h, i) => {
+        const d = Math.hypot(h.x - at.x, h.z - at.z);
+        if (d < nearD) { nearD = d; near = i; }
+      });
+      if (near >= 0) {
+        ev.preventDefault();
+        openGrave(near);
+      } else if (Math.hypot(BONE.x - at.x, BONE.z - at.z) < 6.5) {
         ev.preventDefault();
         openBone();
       }
@@ -410,6 +502,9 @@ try {
     api.dialog = dialog;
     api.isFrozen = () => frozen;
     api.pickAt = pickPerson;
+    api.graves = graveHinges.map((h, i) => ({ i, x: h.x, z: h.z, name: GRAVE_CLUES[i].name }));
+    api.openGrave = openGrave;
+    api.graveQuest = () => ({ count: graveQuest.count, done: graveQuest.done });
   }
   window.__baihuling = api;
 } catch (err) {
