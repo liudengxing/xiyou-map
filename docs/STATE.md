@@ -4,7 +4,14 @@
 
 ## 迭代记录
 
-_（新的在上；第 81 轮为最新）_
+_（新的在上；第 83 轮为最新）_
+### 第 83 轮（2026-11-30）：P2-06 运行包与发布复验
+
+- `scripts/pack-delivery.py`：包内 README 由三景改五景（`huoyan/heifeng/baihu/pansi/shituo` + `scenes/shared/`），启动指引同步。
+- 重打：36 文件 / 4,351,352 B 解压 / 1,198,455 B ZIP / SHA-256 `fdd5cb6a…`；解压到 `.tmp/release-check/` 逐文件 0 处不一致。
+- 干净目录复验：`file://` 双击主站 48 图钉 + 内联地理可用；HTTP 五景全部 `ready true / clips [] / wukong-torso 在场景树`；主站 `#scene=huoyan`、`#scene=shituo` 弹窗与标题一致。
+- `西游记时序图-小米 vibeCoding 大赛/校验摘要.md`：体积、SHA-256、五项自检、五景依赖链同步，并追加复验小节。
+- 验收：`check-all` 5 项通过，干净包 `check-pack` 通过。未验证：小米真机安装、iOS `file://`、旧 Android WebView 的 WebGL2。
 ### 第 82 轮（2026-11-30）：P2-05 根文档与实际状态一致
 
 - `README.md`：`check-all` 由「三条」改「五条」并新增「交付包」条目；文件结构补 `check-china.mjs`/`check-pack.mjs`/`pack-delivery.py` 与 `scenes/`、`docs/`、`pic/`。
