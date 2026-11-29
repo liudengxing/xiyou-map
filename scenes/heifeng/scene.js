@@ -130,11 +130,12 @@ try {
   const CAVE_X = 0, CAVE_Z = -21;
 
   // 洞里：袈裟供台（先立，会被立面挡住一半，只从洞里露出来）
-  H.popup([[-2.2, 0], [2.2, 0], [2.2, 0.5], [-2.2, 0.5]], withPrint((P) => {
+  H.popup([[-1.95, 0], [1.95, 0], [1.95, 0.46], [-1.95, 0.46]], withPrint((P) => {
     P.fill(C.ochreD);
     P.innerShade(C.ink, { alpha: 0.34, blurPx: 8 });
-  }, C, 'wall'), { x: CAVE_X, z: CAVE_Z - 3.4, scale: 1, res: 0.7, order: 6, solid: 0 });
-  H.popup([[-1.1, 0.5], [1.1, 0.5], [0.9, 3.3], [-0.9, 3.3]], withPrint((P) => {
+    P.outline(C.gold, { widthPx: 1.8, misregPx: [0.5, -0.6], alpha: 0.4 });
+  }, C, 'wall'), { x: CAVE_X, z: CAVE_Z - 0.74, scale: 1, res: 0.9, order: 15, solid: 0 });
+  H.popup([[-0.95, 0.46], [0.95, 0.46], [0.78, 3.05], [-0.78, 3.05]], withPrint((P) => {
     P.fill(C.gold);
     P.g.globalAlpha = 0.5;
     P.g.strokeStyle = C.ember;
@@ -147,7 +148,7 @@ try {
     }
     P.g.globalAlpha = 1;
     P.innerShade(C.burnt, { alpha: 0.28, blurPx: 6 });
-  }, C, 'cloth'), { x: CAVE_X, z: CAVE_Z - 3.2, scale: 1, res: 0.8, order: 7, solid: 0 });
+  }, C, 'cloth'), { x: CAVE_X, z: CAVE_Z - 0.66, scale: 1, res: 0.9, order: 16, solid: 0 });
 
   // 洞里收口：hole 传空数组会让 makeCard 的 Path 崩（Path.setFromPoints 读 undefined.x），
   // 所以「实心那块」走 noHoles 分支。
@@ -378,6 +379,7 @@ try {
 
   // ---- 主角 ------------------------------------------------------------------
   const wk = buildWukong(H, { x: 0, z: 3 });
+  H.scene.add(wk.handle.pivot);      // 少了这行纸偶只是画在画布外，屏幕上只剩名牌
   H.setHero(wk.handle, { stride: wk.stride });
   wk.handle.pivot.scale.setScalar(1.12);   // 同火焰山：纸偶略放大，远看才认得出
 
@@ -453,9 +455,11 @@ try {
     tagV.set(heroAt.x, heroAt.y + 4.7, heroAt.z).project(H.camera);
     const hx = (tagV.x * 0.5 + 0.5) * window.innerWidth;
     const hy = (-tagV.y * 0.5 + 0.5) * window.innerHeight;
-    // 走到熊罴怪身边时两张名牌会叠在一起：把主角名往右挪开，两个都还认得出
-    const dx = !farNpc && dBear < 4.6 ? 52 : 0;
-    heroTag.style.transform = 'translate(-50%,-100%) translate(' + (hx + dx).toFixed(1) + 'px,' + hy.toFixed(1) + 'px)';
+    // 走到熊罴怪身边时两张名牌会挤在一起：主角名往右挪开、并抬高一行，两块字互不压边
+    const near = !farNpc && dBear < 4.6;
+    const dx = near ? 60 : 0;
+    const dy = near ? -16 : 0;
+    heroTag.style.transform = 'translate(-50%,-100%) translate(' + (hx + dx).toFixed(1) + 'px,' + (hy + dy).toFixed(1) + 'px)';
     heroTag.classList.toggle('off', tagV.z >= 1);
     requestAnimationFrame(clock);
   };

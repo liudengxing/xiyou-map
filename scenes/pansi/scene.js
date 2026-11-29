@@ -304,6 +304,7 @@ try {
 
   // ---- 主角 ------------------------------------------------------------------
   const wk = buildWukong(H, { x: 0, z: 3 });
+  H.scene.add(wk.handle.pivot);      // 少了这行纸偶只是画在画布外，屏幕上只剩名牌
   H.setHero(wk.handle, { stride: wk.stride });
   wk.handle.pivot.scale.setScalar(1.12);   // 同火焰山：纸偶略放大，远看才认得出
 
