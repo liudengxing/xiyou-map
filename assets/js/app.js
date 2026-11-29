@@ -1200,6 +1200,18 @@
     if (body) body.setAttribute("data-scene", label);
     gate.hidden = false;
   }
+  // 嵌在主站里的场景自检失败时，闸门上的「关闭场景」会 postMessage 过来（第 70 轮 P1-02 返工）：
+  // 子页不能跳 404，也不能把主站导航走，只能让这一层卡片收起。
+  function initSceneGateChannel() {
+    window.addEventListener("message", function (ev) {
+      if (ev.origin !== location.origin) return;
+      var d = ev.data;
+      if (!d || d.type !== "xy-scene-close") return;
+      if (!sceneIframe || ev.source !== sceneIframe.contentWindow) return;
+      if (sceneModal && !sceneModal.hidden) closeScene();
+    });
+  }
+
   function closeScene() {
     if (!S.scene) return;
     S.scene = null;
@@ -1279,10 +1291,14 @@
     var tripLine = hit.returnTrip
       ? '<div class="r">取经归途 · 事发通天河（去程第 47–49 回）· 地图锚点' + (anchor ? anchor.name : "灵山") + "（第 " + hit.ch + " 回）</div>"
       : "";
+    document.querySelectorAll(".nan-cell").forEach(function (el) {
+      var on = parseInt(el.getAttribute("data-nan"), 10) === hit.n;
+      el.classList.toggle("cur", on);
+    });
     box.innerHTML = '<div class="t">第 ' + hit.n + " 难 · " + hit.name + "</div>" +
       '<div class="m">' + "第 " + hit.ch + " 回" + (hit.returnTrip ? " · 取经归途" : "") + (station ? " · " + station.name : "") + "</div>" +
       tripLine +
-      '<div class="b">' + (station ? station.summary.slice(0, 70) + "…" : "") + "</div>";
+      '<div class="b">' + (hit.note ? hit.note : (station ? station.summary.slice(0, 70) + "…" : "")) + "</div>";
   }
 
   function openNanDrawer(active) {
@@ -1894,7 +1910,8 @@
     readHash();
     buildTimeline();
     buildTripDrawer();
-    buildNanDrawer();
+    initSceneGateChannel();
+  buildNanDrawer();
     buildChars();
     bind();
 
