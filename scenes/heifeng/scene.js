@@ -14,6 +14,7 @@ import { createHarness } from 'papercraft/harness.js';
 import { withPrint } from '../huoyan/print.js?v=5';
 import { buildWukong } from '../huoyan/wukong.js?v=13';
 import { createDialog } from '../shared/dialog.js?v=2';
+import { createQuest } from '../shared/quest.js?v=1';
 
 const C = {
   page: '#f3e7cd', deep: '#ead8b6', ochre: '#d7bd93', ochreD: '#bfa072',
@@ -135,7 +136,7 @@ try {
     P.innerShade(C.ink, { alpha: 0.34, blurPx: 8 });
     P.outline(C.gold, { widthPx: 1.8, misregPx: [0.5, -0.6], alpha: 0.4 });
   }, C, 'wall'), { x: CAVE_X, z: CAVE_Z - 0.74, scale: 1, res: 0.9, order: 15, solid: 0 });
-  H.popup([[-0.95, 0.46], [0.95, 0.46], [0.78, 3.05], [-0.78, 3.05]], withPrint((P) => {
+  const cashaHinge = H.popup([[-0.95, 0.46], [0.95, 0.46], [0.78, 3.05], [-0.78, 3.05]], withPrint((P) => {
     P.fill(C.gold);
     P.g.globalAlpha = 0.5;
     P.g.strokeStyle = C.ember;
@@ -149,6 +150,7 @@ try {
     P.g.globalAlpha = 1;
     P.innerShade(C.burnt, { alpha: 0.28, blurPx: 6 });
   }, C, 'cloth'), { x: CAVE_X, z: CAVE_Z - 0.66, scale: 1, res: 0.9, order: 16, solid: 0 });
+  cashaHinge.group.name = 'casha';
 
   // 洞里收口：hole 传空数组会让 makeCard 的 Path 崩（Path.setFromPoints 读 undefined.x），
   // 所以「实心那块」走 noHoles 分支。
@@ -394,6 +396,50 @@ try {
     return BEAR;
   };
 
+  // ---- P3-02：供台上的袈裟（本场探索线索） ---------------------------------------
+  // 文案按第 16–17 回改写，不是原文；badge 与另外四景同一口径。
+  const CASHA = {
+    name: '袈裟',
+    role: '黑风洞 · 供台',
+    badge: '据第16–17回改写，非原文',
+    lines: [
+      '那领袈裟是观音院的宝贝，老院主怕留不住，夜里竟自己放起火来。',
+      '黑熊精看见火光，不救火，趁乱把那领袈裟收了，回洞供在石台上。（第16回）',
+      '后来孙悟空请来观音，才把这位黑风洞主收作守山大神，袈裟原样还了回来。（第17回）',
+      '现在它就在洞里石台上：一块金线绣的方布，边角还带着烟痕。',
+    ],
+  };
+  const quest = createQuest('看清黑风洞里的袈裟');
+
+  const openCasha = () => {
+    if (frozen) return null;
+    frozen = true;
+    quest.read();
+    dialog.open(CASHA);
+    return CASHA;
+  };
+
+  // 点到石台上的袈裟就开对话：射线只打袈裟那一组卡，不误伤人。
+  const pickCasha = (ev) => {
+    const canvas = H.scene.userData.canvas || document.querySelector('canvas');
+    if (!canvas || !cashaHinge) return false;
+    const r = canvas.getBoundingClientRect();
+    const p = new THREE.Vector2(
+      ((ev.clientX - r.left) / r.width) * 2 - 1,
+      -((ev.clientY - r.top) / r.height) * 2 + 1
+    );
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(p, H.camera);
+    return ray.intersectObjects([cashaHinge.group], true).length > 0;
+  };
+  document.addEventListener('pointerdown', (ev) => {
+    if (dialog.isOpen()) return;
+    if (pickCasha(ev)) {
+      ev.preventDefault();
+      openCasha();
+    }
+  }, true);
+
   const pickPerson = (ev) => {
     const canvas = H.scene.userData.canvas || document.querySelector('canvas');
     if (!canvas) return null;
@@ -416,9 +462,16 @@ try {
   document.addEventListener('keydown', (ev) => {
     if ((ev.key === 'e' || ev.key === 'E') && !dialog.isOpen()) {
       const at = wk.handle.group.position;
-      if (Math.hypot(BEAR.x - at.x, BEAR.z - at.z) < 6) {
+      const dBear = Math.hypot(BEAR.x - at.x, BEAR.z - at.z);
+      // 熊罴怪就在洞口边上：贴到他身上时 E 先说话；站在洞门正中（x 在洞口宽度内）时 E 看袈裟。
+      const caveAhead = Math.abs(at.x - CAVE_X) < 3.2 && at.z < -11 &&
+        Math.hypot(CAVE_X - at.x, CAVE_Z + 1.5 - at.z) < 9;
+      if (dBear < 3.2) {
         ev.preventDefault();
         openBear();
+      } else if (caveAhead) {
+        ev.preventDefault();
+        openCasha();
       }
     }
   });
@@ -473,6 +526,10 @@ try {
     api.dialog = dialog;
     api.isFrozen = () => frozen;
     api.pickAt = pickPerson;
+    api.casha = { name: CASHA.name, x: CAVE_X, z: CAVE_Z - 0.66 };
+    api.openCasha = openCasha;
+    api.questCount = () => quest.count;
+    api.questDone = () => quest.done;
   }
   window.__heifengshan = api;
 } catch (err) {

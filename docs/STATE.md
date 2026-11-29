@@ -4,7 +4,13 @@
 
 ## 迭代记录
 
-_（新的在上；第 84 轮为最新）_
+_（新的在上；第 85 轮为最新）_
+### 第 85 轮（P3-02 黑风山袈裟）
+
+- 新增 `scenes/shared/quest.js`（v1）：五景共用的「本场目标」条，`createQuest(goal, total?, doneText?)` → `{el,count,done,read(),reset()}`；单步「本场目标：…」，多步「… · 已读 N / N」，满了转 `doneText` 并加 `.done`。
+- `scenes/heifeng/scene.js`：袈裟卡改具名 `cashaHinge`（`name='casha'`）；新增 `CASHA` 四句（徽标「据第16–17回改写，非原文」）；`openCasha()` + `pickCasha()` 射线 + `pointerdown` 捕获命中；`E` 键分流（熊罴怪 < 3.2 先说话，否则洞口 `|x|<3.2 && z<-11 && 距洞口<9` 看袈裟）；调试钩子加 `openCasha/questCount/questDone`。
+- `scenes/shared/paper-ui.css` 复用第 84 轮的 `.pd-quest`，未新增样式；`scenes/heifeng/index.html` 抬 `paper-ui.css?v=8`、`scene.js?v=10`，提示条补「走近洞口按 E 看袈裟」。
+- 实测：独立页 `cards 129`、E 发现 → 1 / 1 完成、重复不计数、刷新归零；点投影 `(729,163)` 同开；熊罴怪对话未回归；嵌入 `#scene=heifeng` 两层 Esc 与回焦正常；390 quest `189×32`、640×360 与 `.hint` 不重叠。
 ### 第 84 轮（P3-01 火焰山探索试点）
 
 - `scenes/huoyan/scene.js`：芭蕉扇 12 点扇面 + 七根扇骨线，落位洞口左侧；点扇（射线打扇面）/ `E` 键（无人且距 < 3.6）/ 名牌 `芭蕉扇` 三档。
