@@ -19,6 +19,14 @@
 - 不回退：`cards 217`（目标 180–250）、`clips []`、`buildMs 464ms`、`walkPath 3/3`；版本 `props.js?v=2`、`scene.js?v=51`。
 - 仍**无肉眼判读**（`bcdp_screenshot`/`read_image` 只回元数据），未做 A/B 盲评。见 `docs/ITERATIONS/046-foreground-props.md`。
 
+### 第 60 轮（2026-11-29）：P6-1 黑风山纸模场景（Q13）
+
+- 新场景 `scenes/heifeng/`（目录名必须等于站 id，`openScene()` 按 id 拼路径）：林地印花（苔/落叶/碎石）、两层山影、黑风洞三层收口 + 挖出来的墨环、洞里供台与袈裟、熊罴怪六卡（点人 / E 说话，四句据 16–17 回改写）。
+- 主站：`app.js` 的 `SCENE_STATIONS` 加 `heifeng`，新增 `SCENE_LABEL`（火焰山 / 黑风山），详情卡按钮文案随站走；`index.html` 抬 `app.js?v=63`。
+- 实测：`ready true / cards 111 / clips [] / buildMs 640`、`walkPath 3/3`、`?test` 对话开合正常（徽标「据第16–17回改写，非原文」）；主站 `#s=12&scene=heifeng` → iframe `ready true / cards 111`。
+- `measure.py` 4 WARN（`printDetail 0.028 / localContrast 0.053 / barePct 87.3`）。
+- 决策收口：D-01 悟空保持现状、D-04 顺序照默认、D-07 放宽为 ≥12（Q9 标 ✅）。
+
 ### 第 59 轮（2026-11-27）：小米交付包按当前代码重打（Q12）
 
 - 旧包 24 文件、`921,394 B`，缺 `scenes/huoyan/print.js`（第 50 轮）与 `assets/vendor/geo-inline.js`（第 57 轮）——包里其实是第 52 轮左右的代码。

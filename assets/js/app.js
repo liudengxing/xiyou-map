@@ -954,8 +954,9 @@
     var note = n.note ? '<div class="d-note">' + n.note + "</div>" : "";
     // P5-6：纸模只做了火焰山这一场，就只在这一站挂入口；别的站不露按钮，
     // 免得点开是空页。iframe 平时没有 src，进场景之前不会请求 three。
-    var sceneBtn = n.id === "huoyan"
-      ? '<div class="d-scene"><button class="d-scene-btn" data-scene="huoyan">进入纸模场景<span>3D · 需 WebGL</span></button></div>'
+    // 哪些站有纸模世界（第 60 轮加黑风山）：按钮文案带站名，免得两站都写「进入纸模场景」。
+    var sceneBtn = SCENE_LABEL[n.id]
+      ? '<div class="d-scene"><button class="d-scene-btn" data-scene="' + n.id + '">进入' + SCENE_LABEL[n.id] + '纸模场景<span>3D · 需 WebGL</span></button></div>'
       : "";
 
     var badgeText = n.act === "journey" ? nanBadgeLabel(n) : "";
@@ -1058,7 +1059,8 @@
 
   var sceneModal = null, sceneFrame = null, sceneIframe = null, sceneReturn = null, sceneVeil = null;
   // 哪些站「有纸模世界」：点进这几站就把纸模摊开（用户第 5 条后半）。
-  var SCENE_STATIONS = { huoyan: "huoyan" };
+  var SCENE_STATIONS = { huoyan: "huoyan", heifeng: "heifeng" };
+  var SCENE_LABEL = { huoyan: "火焰山", heifeng: "黑风山" };
 
   // 进站自动开纸模：只对图钉/键盘激活的站生效，时间轴扫过与前后站翻页不抢地盘。
   function enterSceneFor(n) {

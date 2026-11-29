@@ -15,14 +15,14 @@
 | Q6 ✅（第 53 轮） | 场景小坑收口：`?embed=1` 行为、深链白名单、`window.__huoyan` 收口 | `scene.js`、`app.js`、两处 `index.html` | `?embed=1` 下 `#hint hidden/display:none`、钩子只剩 `dialogOpen/closeDialog`；`#scene=nosuch` 不建 iframe、不加载 404；`#scene=huoyan` 正常开并 Esc 收起 |
 | Q7 ✅（第 54 轮） | 逐回在场名单（续）：回内粒度 | `data.js`、`app.js`、`style.css` | 真假美猴王 56–57 回无悟空、58 回归队（`fig-part` + 「第 58 回归队」）；第 43 回补八戒同被摄；第 76 回依据不足，标存疑不写入 |
 | Q8 ✅（第 55 轮） | 名牌与纸片对话中文排版 | `scenes/shared/paper-ui.css`、`style.css` | 实际字族落到楷/宋而非 Noto；390 与 1440 不溢出 |
-| Q9 ⏸ blocked-D-07（第 56 轮已做可用部分：标签 9→12） | P4-22 640×360 地图带再挤 | `index.html`、`style.css`、`app.js` | 640×360 地图带 ≥96px、可见标签 ≥20、五浮层不重叠、1440/390 无回归 |
+| Q9 ✅（第 56 轮；D-07 已定「放宽为 ≥12」，实测 12 条） | P4-22 640×360 地图带再挤 | `index.html`、`style.css`、`app.js` | 640×360 地图带 ≥96px、可见标签 ≥20、五浮层不重叠、1440/390 无回归 |
 | Q10 ✅（第 57 轮） | P4-24 `file://` 双击可开 | `assets/vendor/geo-inline.js`（新）、`app.js`、`index.html` | `file://` 下有底图与 48 图钉、控制台无 CORS；http 下等价；`check-all` 通过 |
 | Q11 ✅（第 58 轮） | P4-25 `capture.py --from-dir` | `scripts/papercraft/capture.py` | `--help` 有该参数；给一张现有截图能出并排图 |
 | Q12 ✅（第 59 轮） | 小米交付包按当前代码重打 | `西游记时序图-小米 vibeCoding 大赛/…zip`、`scripts/{pack-delivery.py,check-pack.mjs}` | 27 文件 / 1,155,864 B / sha256 稳定；含 `print.js`、`geo-inline.js`、包内 `README.md`（双击 + 服务两种开法）；`check-all` 5 项通过 |
-| Q13 ⏸ blocked-D-04 | P6-1 黑风山（16–17 回） | `scenes/heifengshan/` | `ready true`、`cards 100–250`、`clips []`、`buildMs < 5000` |
-| Q14 ⏸ blocked-D-04 | P6-2 白虎岭（27 回） | `scenes/baihuling/` | 同上 |
-| Q15 ⏸ blocked-D-04 | P6-3 盘丝洞（72–73 回） | `scenes/pansidong/` | 同上 + 丝网纸片层 |
-| Q16 ⏸ blocked-D-04 | P6-4 狮驼岭（74–77 回） | `scenes/shituoling/` | 同上 + 三妖 |
+| Q13 ✅（第 60 轮） | P6-1 黑风山（16–17 回） | `scenes/heifeng/` | `ready true`、`cards 100–250`、`clips []`、`buildMs < 5000` |
+| Q14 | P6-2 白虎岭（27 回） | `scenes/baihuling/` | 同上 |
+| Q15 | P6-3 盘丝洞（72–73 回） | `scenes/pansidong/` | 同上 + 丝网纸片层 |
+| Q16 | P6-4 狮驼岭（74–77 回） | `scenes/shituoling/` | 同上 + 三妖 |
 
 - 每轮末尾试一次 `git push`；失败只记「待推」。
 - 被决策阻塞的项（见 `docs/DECISIONS-PENDING.md`）：P5-4c/P5-4d（D-01）、真实地理对齐（D-02）、周边注记（D-03）、P6 场景选择若换站（D-04）。
