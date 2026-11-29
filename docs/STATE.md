@@ -4,7 +4,13 @@
 
 ## 迭代记录
 
-_（新的在上；第 88 轮为最新）_
+_（新的在上；第 89 轮为最新）_
+### 第 89 轮（最终发布复验）
+
+- 重打交付包：37 文件 / 解压 4,376,188 B / ZIP 1,207,130 B / SHA-256 `881e3391…`；解压到 `.tmp/release-check2/` 复验。
+- 发现并修掉交付级缺陷：`pack-delivery.py` 白名单缺 `scenes/shared/quest.js`，四景在包内 404 → 模块求值失败 → 白屏且 `#fallback` 不弹。
+- 复验：`file://` 双击主站正常（48 钉 / 81 格 / 首次引导）；HTTP 五景全部 ready、任务条正常；主站嵌入 `#scene=pansi` 正常；`check-all` 5 项。
+- 未覆盖：`check-pack` 抓不到「仓库有、包里没有」；真机与旧 WebView 未验。
 ### 第 88 轮（P3-05 狮驼岭三位大王）
 
 - `scenes/shituo/scene.js`：`flagAt()` 返回旗面卡入 `flagHinges`（挂 `userData.kingIndex`）；`KINGS` 三条（青狮 / 白象 / 大鹏，各 3 句、badge「据第74–77回改写，非原文」）、`kingQuest 3/3`、`openKing(i)` 首次才计数、`pickKing` 射线 + **40px 锚点兜底**、`E` 键「青狮 < 3.4 → 旗 < 3.6 → 青狮 < 6.5」。

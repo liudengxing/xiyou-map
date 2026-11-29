@@ -44,6 +44,7 @@ FILES = [
     'scenes/shared/boot.js',
     'scenes/shared/dialog.js',
     'scenes/shared/paper-ui.css',
+    'scenes/shared/quest.js',
     'scenes/vendor/three.module.js',
     'scenes/vendor/three.core.js',
     'scenes/vendor/papercraft/harness.js',
