@@ -1229,7 +1229,7 @@ body::before {
 @media (max-height: 480px) {
   /* 手机横屏 640×360 的地图带只有两百来像素高：字号缩一档，标签才挤得下。
      JS 的盒模型读的是同一个计算字号（第 56 轮 Q9）。 */
-  :root { --label-fs: 9.6px; }
+  :root { --label-fs: 9.6px; }
   /* 详情卡在横屏里改成左下角一块窄面板：原先是 616×108 横铺，把地图带从中截断，
      图钉全被挤进 75px 高的一条（第 56 轮实测 y 144–219）。改成 292px 宽后，
      地图右半边从上到下都能落标签。 */
@@ -1633,7 +1633,7 @@ body.scene-open #detail, body.scene-open .timeline { pointer-events: none; }
 .pin .party .fig-away circle { stroke-dasharray: 1.1 .9; }
 .pin .party .fig-part { opacity: .62 }
 .pin .party .fig-part path, .pin .party .fig-part circle { stroke-dasharray: 2 1.4 }
-.d-away-part b { color: rgba(63,107,138,.95) }
+.d-away-part b { color: rgba(63,107,138,.95) }
 
 /* 归途事件：站点只是锚点，事件在第 99 回的通天河。用石青区别于朱砂的「分期」。 */
 .d-return {
@@ -1662,3 +1662,65 @@ body.scene-open #detail, body.scene-open .timeline { pointer-events: none; }
 .scene-frame .sg-back-btn { padding: 6px 14px; border: 1px solid rgba(42, 36, 28, 0.45); background: transparent;
   color: #2a241c; font: 12.5px/1.4 var(--serif, serif); letter-spacing: .04em; cursor: pointer; }
 .scene-frame .sg-back-btn:hover { background: rgba(42, 36, 28, 0.06); }
+
+/* P2-02 首次使用三步引导 */
+.tour {
+  position: fixed;
+  left: 50%;
+  bottom: calc(150px * var(--u, 1));
+  transform: translateX(-50%);
+  z-index: 58;
+  width: min(400px, calc(100vw - 24px));
+}
+.tour-card {
+  background: var(--paper, #f3e7cd);
+  border: 1px solid rgba(42, 36, 28, .62);
+  box-shadow: 0 6px 24px rgba(42, 36, 28, .22);
+  padding: 14px 16px 12px;
+}
+.tour-num {
+  font-size: calc(10px * var(--u, 1));
+  letter-spacing: .18em;
+  color: rgba(140, 43, 34, .8);
+}
+.tour-title {
+  margin: 4px 0 6px;
+  font-size: calc(14px * var(--u, 1));
+  font-weight: 700;
+  color: var(--ink, #2a241c);
+}
+.tour-body {
+  margin: 0;
+  font-size: calc(11.5px * var(--u, 1));
+  line-height: 1.85;
+  color: rgba(42, 36, 28, .86);
+}
+.tour-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.tour-btn {
+  font: inherit;
+  font-size: calc(11px * var(--u, 1));
+  padding: 5px 12px;
+  border: 1px solid rgba(42, 36, 28, .42);
+  background: transparent;
+  color: var(--ink, #2a241c);
+  cursor: pointer;
+}
+.tour-btn.ghost { border-color: transparent; color: rgba(42, 36, 28, .62) }
+.tour-btn.primary { border-color: rgba(140, 43, 34, .72); color: rgba(140, 43, 34, .95) }
+.tour-btn:focus-visible { outline: 2px solid rgba(176, 58, 46, .78); outline-offset: 2px }
+.tour-spot { outline: 2px dashed rgba(176, 58, 46, .62); outline-offset: 4px }
+.btn-line {
+  font: inherit;
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border: 1px solid rgba(42, 36, 28, .42);
+  background: transparent;
+  color: rgba(140, 43, 34, .92);
+  cursor: pointer;
+}
+@media (max-height: 480px) { .tour { bottom: calc(96px * var(--u, 1)); width: min(360px, calc(100vw - 16px)) } }

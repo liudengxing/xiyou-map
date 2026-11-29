@@ -82,3 +82,4 @@
 | 074 | 2026-11-30 01:15 | P1-03e 狮驼岭：焦点下到骨塔（dofSpread 5.97→4.44）、三层山脊压窄条纸、骷髅加剪影边、名牌远距隐去；含批次 2 五景对照 | scenes/shituo/scene.js、scenes/shituo/index.html、docs/* | U-074-01/02/03/04 |
 | 075 | 2026-11-30 02:00 | 批次 2 返工：四景补挂主角（少了 H.scene.add 纸偶只在画布外）、黑风洞供台与袈裟提到洞底卡前方、黑风山近距名牌右移 60px 并抬高 16px | scenes/heifeng/scene.js、scenes/baihu/scene.js、scenes/pansi/scene.js、scenes/shituo/scene.js、四个 index.html、docs/* | U-075-01/02/03 |
 | 077 | 2026-11-30 03:05 | P2-01 地图标签密度三档：按缩放分档 + 当前站/搜索/行迹优先 + 矮屏全参与避让 | assets/js/app.js、assets/css/style.css、index.html、docs/* | U-077-01/02/03/04 |
+| 078 | 2026-11-30 03:20 | P2-02 首次使用三步引导（可跳过、可重看、深链不弹） | index.html、assets/js/app.js、assets/css/style.css、docs/* | U-078-01/02/03/04 |

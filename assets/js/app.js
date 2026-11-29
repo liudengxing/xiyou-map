@@ -1974,6 +1974,149 @@
     });
   }
 
+
+  /* ────────────────────────────────────────────── 首次使用引导（P2-02） */
+
+  var TOUR_KEY = "xy-tour-1";
+  // 载入时就带深链的访问不算「首次」，也不弹引导（init 之后 writeHash 会补上 #s=，所以要在文件头记）
+  var DEEP_AT_LOAD = !!(window.location.hash && /s=|scene=/.test(window.location.hash));
+  var tourMemSeen = false;
+  var tourIdx = 0;
+  var tourEl = null;
+  var tourSpotEl = null;
+
+  var TOUR_STEPS = [
+    {
+      title: "拖动时间轴看西行",
+      body: "下方这条轴按回目排，不按年月。拖滑块，图上的队伍就一路向西；空格让它自己走，← → 一站一站挪。",
+      spot: function () { return $(".timeline"); }
+    },
+    {
+      title: "点击站点，读回目与难号",
+      body: "点任意一枚图钉：右侧（窄屏是底部卡）给出回目、第几难、这一站在场的人，以及书中原句。",
+      spot: function () { return $(".pin.active") || $(".pin"); }
+    },
+    {
+      title: "进一个纸模场景看看",
+      body: "火焰山、黑风山、白虎岭、盘丝洞、狮驼岭五站有纸模场景。主站双击就能开，但场景要本地 HTTP 服务与 WebGL 2；进不去时会告诉你怎么补。",
+      spot: function () { return $(".pin.active"); }
+    }
+  ];
+
+  function tourSeen() {
+    if (tourMemSeen) return true;
+    try {
+      return window.localStorage && localStorage.getItem(TOUR_KEY) === "1";
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function tourMarkSeen() {
+    tourMemSeen = true;
+    try {
+      if (window.localStorage) localStorage.setItem(TOUR_KEY, "1");
+    } catch (err) {
+      /* 存储不可用就只在本页记住，功能不受影响 */
+    }
+  }
+
+  function tourClearSpot() {
+    if (tourSpotEl) {
+      tourSpotEl.classList.remove("tour-spot");
+      tourSpotEl = null;
+    }
+  }
+
+  function tourPaint() {
+    if (!tourEl) tourEl = $("#tour");
+    if (!tourEl) return;
+    var st = TOUR_STEPS[tourIdx];
+    $("#tour-num").textContent = (tourIdx + 1) + " / " + TOUR_STEPS.length;
+    $("#tour-title").textContent = st.title;
+    $("#tour-body").textContent = st.body;
+    $("[data-tour='prev']").disabled = tourIdx === 0;
+    $("[data-tour='next']").textContent = tourIdx === TOUR_STEPS.length - 1 ? "知道了" : "下一步";
+    tourClearSpot();
+    var spot = st.spot();
+    if (spot) {
+      spot.classList.add("tour-spot");
+      tourSpotEl = spot;
+    }
+  }
+
+  function tourClose() {
+    if (!tourEl) return;
+    tourEl.hidden = true;
+    tourClearSpot();
+    tourMarkSeen();
+    var tl = $(".timeline");
+    if (tl) tl.focus && tl.focus();
+  }
+
+  function tourStart() {
+    if (!tourEl) tourEl = $("#tour");
+    if (!tourEl) return;
+    toggleAbout(false);
+    closeDrawers();
+    if (!$("#drawer-trip").hidden) { $("#drawer-trip").hidden = true; }
+    if (!$("#drawer-nan").hidden) { $("#drawer-nan").hidden = true; }
+    if (sceneModal && !sceneModal.hidden) closeScene();
+    tourIdx = 0;
+    tourPaint();
+    tourEl.hidden = false;
+    var next = $("[data-tour='next']");
+    if (next) next.focus();
+  }
+
+  function tourStep(d) {
+    tourIdx = Math.max(0, Math.min(TOUR_STEPS.length - 1, tourIdx + d));
+    tourPaint();
+    var btn = $("[data-tour='next']");
+    if (btn) btn.focus();
+  }
+
+  function bindTour() {
+    var box = $("#tour");
+    if (!box) return;
+    box.addEventListener("click", function (ev) {
+      var btn = ev.target.closest("[data-tour]");
+      if (!btn) return;
+      var act = btn.getAttribute("data-tour");
+      if (act === "skip") tourClose();
+      else if (act === "prev") tourStep(-1);
+      else if (act === "next") {
+        if (tourIdx === TOUR_STEPS.length - 1) tourClose();
+        else tourStep(1);
+      }
+    });
+    box.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") { ev.preventDefault(); tourClose(); }
+      if (ev.key === "Tab") {
+        var items = [].slice.call(box.querySelectorAll("button:not([disabled])"));
+        if (!items.length) return;
+        var first = items[0], last = items[items.length - 1];
+        if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+      }
+    });
+    var replay = $("#tour-replay");
+    if (replay) {
+      replay.addEventListener("click", function () {
+        toggleAbout(false);
+        tourStart();
+      });
+    }
+  }
+
+  function maybeStartTour() {
+    if (tourSeen()) return;
+    if (S.scene) return;
+    if (/[?&]s=\d/.test(location.search)) return;
+    if (DEEP_AT_LOAD) return;
+    tourStart();
+  }
+
   function init() {
     readHash();
     buildTimeline();
@@ -1982,6 +2125,7 @@
   buildNanDrawer();
     buildChars();
     bind();
+    bindTour();
 
     loadGeodata().then(function () {
       build();
@@ -1992,6 +2136,7 @@
         S.sceneWant = null;
         openScene(wantScene);
       }
+      setTimeout(maybeStartTour, 700);
     });
   }
 
