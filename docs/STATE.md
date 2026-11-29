@@ -4,7 +4,13 @@
 
 ## 迭代记录
 
-_（新的在上；第 87 轮为最新）_
+_（新的在上；第 88 轮为最新）_
+### 第 88 轮（P3-05 狮驼岭三位大王）
+
+- `scenes/shituo/scene.js`：`flagAt()` 返回旗面卡入 `flagHinges`（挂 `userData.kingIndex`）；`KINGS` 三条（青狮 / 白象 / 大鹏，各 3 句、badge「据第74–77回改写，非原文」）、`kingQuest 3/3`、`openKing(i)` 首次才计数、`pickKing` 射线 + **40px 锚点兜底**、`E` 键「青狮 < 3.4 → 旗 < 3.6 → 青狮 < 6.5」。
+- 修真缺陷：青狮 `(1.4,-14.8)` 距红旗 `(0.4,-14.4)` 仅 1.9，首版旗优先把原有青狮对话吞了；改「先判贴身的人」后恢复。
+- `scenes/shituo/index.html` 抬 `paper-ui.css?v=8`、`scene.js?v=7`，提示条改「点三面妖旗认三位大王」。
+- 实测：`cards 200`；青旗 1/3、白旗 2/3、红旗 E 3/3 `done` + 第 4 行收束；重复点不重复计；青狮 E 未回归；嵌入 `#scene=shituo` 两层 Esc 与回焦正常；390 quest `273×32`、`scrollWidth 390`。
 ### 第 87 轮（P3-04 盘丝洞两处发现点）
 
 - `scenes/pansi/scene.js`：辐丝/弧丝入 `webHinges`、泉具名 `poolHinge`；`SPOTS` 两条（网 / 泉，各 3 句、badge「据第72回改写，非原文」）、`spotQuest 2/2`、`openSpot(key)` 首次才计数、`pickSpot` 射线 + **屏幕 36px 兜底**（丝太细打不中）、`E` 键「泉 < 4.2 → 网 < 5.5 → 蜘蛛精」。

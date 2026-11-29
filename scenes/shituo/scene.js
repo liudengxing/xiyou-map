@@ -11,6 +11,7 @@ import { createHarness } from 'papercraft/harness.js';
 import { withPrint } from '../huoyan/print.js?v=5';
 import { buildWukong } from '../huoyan/wukong.js?v=13';
 import { createDialog } from '../shared/dialog.js?v=2';
+import { createQuest } from '../shared/quest.js?v=1';
 
 const C = {
   page: '#f3e7cd', deep: '#e2d6b6', ochre: '#cdb894', ochreD: '#a98f6c',
@@ -167,12 +168,13 @@ try {
   // ---- 三面妖旗：青狮 / 白象 / 大鹏 ------------------------------------------
   const polePts = [[-0.07, 0], [-0.05, 4.4], [0.05, 4.4], [0.07, 0]];
   const flagPts = [[0, 0], [1.5, 0.12], [1.34, 0.8], [1.1, 1.34], [0.1, 1.42]];
+  const flagHinges = [];     // 三面旗的旗面卡：点它就是「认这位大王」
   const flagAt = (x, z, s, fill, order) => {
     H.popup(polePts, withPrint((P) => {
       P.fill(C.ochreD);
       P.innerShade(C.ink, { alpha: 0.36, blurPx: 5 });
     }, C, 'hide'), { x, z, scale: s, res: 0.8, order, solid: 0.14 });
-    H.popup(flagPts, (P) => {
+    const banner = H.popup(flagPts, (P) => {
       P.fill(fill);
       P.innerShade(C.ink, { alpha: 0.24, blurPx: 5 });
       P.g.strokeStyle = 'rgba(243,231,205,0.6)';
@@ -182,10 +184,64 @@ try {
       P.g.lineTo(P.box.x1 - 4, P.box.y0 + P.box.h * 0.62);
       P.g.stroke();
     }, { x: x + 0.1 * s, z: z - 0.1, y: 3.0 * s, scale: s, res: 0.9, order: order + 1, sway: 0.02 });
+    flagHinges.push(banner);
+    return banner;
   };
   flagAt(-9.4, -10.8, 1.0, C.jade, 30);
   flagAt(9.6, -10.2, 0.95, C.bone, 33);
   flagAt(0.4, -14.4, 1.15, C.ember, 36);
+
+  // ---- P3-05：三位大王各一面旗，点旗认人（第 74–77 回） -----------------------
+  // 三面旗任意顺序可认；文案按第 74–77 回改写，不是原文。
+  const KINGS = [
+    {
+      key: 'lion',
+      flag: { x: -9.4, z: -10.8 },
+      entry: {
+        name: '大大王 · 青毛狮子怪',
+        role: '狮驼岭 · 青狮',
+        badge: '据第74–77回改写，非原文',
+        lines: [
+          '青旗的那位是大大王：青毛狮子怪，本是文殊菩萨座下的坐骑。',
+          '他张口能吞十万天兵，在狮驼岭专管「吞」这一路。（第74–75回）',
+          '后来文殊赶到，念一声，他便伏在地上现了原形。（第77回）',
+        ],
+      },
+    },
+    {
+      key: 'elephant',
+      flag: { x: 9.6, z: -10.2 },
+      entry: {
+        name: '二大王 · 黄牙老象',
+        role: '狮驼岭 · 白象',
+        badge: '据第74–77回改写，非原文',
+        lines: [
+          '白旗的那位是二大王：黄牙老象，本是普贤菩萨的坐骑。',
+          '他的长鼻一卷，人和兵器一起卷走；岭下的骨堆有一半是他添的。（第76回）',
+          '普贤菩萨一来，他也收了神通，伏在莲座旁边。（第77回）',
+        ],
+      },
+    },
+    {
+      key: 'roc',
+      flag: { x: 0.4, z: -14.4 },
+      entry: {
+        name: '三大王 · 云程万里鹏',
+        role: '狮驼岭 · 大鹏',
+        badge: '据第74–77回改写，非原文',
+        lines: [
+          '红旗的那位是三大王：云程万里鹏，飞得比行者还快。',
+          '他一翅九万里，把狮驼国一国君臣都吞了，占了那座城做巢。（第74–75回）',
+          '如来亲自到场，才把他收在光焰里；狮驼岭三位大王至此散尽。（第77回）',
+        ],
+      },
+    },
+  ];
+  const kingQuest = createQuest('认全狮驼岭三位大王', KINGS.length, '完成 · 狮驼岭三位大王都认全了（3 / 3）');
+  const kingSeen = KINGS.map(() => false);
+  KINGS.forEach((k, i) => {
+    flagHinges[i].group.userData.kingIndex = i;
+  });
 
   // ---- 石与枯树 ---------------------------------------------------------------
   const rockPts = (w, h) => [[-w, 0], [-w * 0.76, h * 0.58], [-w * 0.18, h], [w * 0.44, h * 0.84], [w, h * 0.42], [w * 0.78, 0]];
@@ -343,6 +399,59 @@ try {
     return LION;
   };
 
+  const openKing = (i) => {
+    if (frozen) return null;
+    const k = KINGS[i];
+    if (!k) return null;
+    frozen = true;
+    if (!kingSeen[i]) {
+      kingSeen[i] = true;
+      kingQuest.read();
+    }
+    const entry = kingQuest.done
+      ? Object.assign({}, k.entry, { lines: k.entry.lines.concat('三面旗都认过了：青狮、白象、大鹏——狮驼岭的三分，原来都是坐骑与亲眷。') })
+      : k.entry;
+    dialog.open(entry);
+    return entry;
+  };
+
+  const pickKing = (ev) => {
+    const canvas = H.scene.userData.canvas || document.querySelector('canvas');
+    if (!canvas) return -1;
+    const r = canvas.getBoundingClientRect();
+    const p = new THREE.Vector2(
+      ((ev.clientX - r.left) / r.width) * 2 - 1,
+      -((ev.clientY - r.top) / r.height) * 2 + 1
+    );
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(p, H.camera);
+    const hits = ray.intersectObjects(flagHinges.map((h) => h.group), true);
+    for (const hit of hits) {
+      let o = hit.object;
+      while (o && o.userData.kingIndex === undefined) o = o.parent;
+      if (o && o.userData.kingIndex !== undefined) return o.userData.kingIndex;
+    }
+    // 旗面是薄纸片，斜着看容易打空：以旗面锚点屏幕坐标兜底（40 px 内算点到）。
+    let best = -1, bestD = 40;
+    KINGS.forEach((k, i) => {
+      const v = new THREE.Vector3(k.flag.x, 3.6, k.flag.z).project(H.camera);
+      if (v.z >= 1) return;
+      const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+      const sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
+      const d = Math.hypot(ev.clientX - sx, ev.clientY - sy);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    return best;
+  };
+  document.addEventListener('pointerdown', (ev) => {
+    if (dialog.isOpen()) return;
+    const ki = pickKing(ev);
+    if (ki >= 0) {
+      ev.preventDefault();
+      openKing(ki);
+    }
+  }, true);
+
   const pickPerson = (ev) => {
     const canvas = H.scene.userData.canvas || document.querySelector('canvas');
     if (!canvas) return null;
@@ -365,7 +474,21 @@ try {
   document.addEventListener('keydown', (ev) => {
     if ((ev.key === 'e' || ev.key === 'E') && !dialog.isOpen()) {
       const at = wk.handle.group.position;
-      if (Math.hypot(LION.x - at.x, LION.z - at.z) < 6.5) {
+      // 三步分流：贴身到青狮身上 → 先说话（他就站在红旗底下，不先判人会永远被旗抢走）；
+      // 其次是站在哪面旗前就认哪一位；最后才是远处的青狮。
+      const dLion = Math.hypot(LION.x - at.x, LION.z - at.z);
+      let near = -1, nearD = 3.6;
+      KINGS.forEach((k, i) => {
+        const d = Math.hypot(k.flag.x - at.x, k.flag.z - at.z);
+        if (d < nearD) { nearD = d; near = i; }
+      });
+      if (dLion < 3.4) {
+        ev.preventDefault();
+        openLion();
+      } else if (near >= 0) {
+        ev.preventDefault();
+        openKing(near);
+      } else if (dLion < 6.5) {
         ev.preventDefault();
         openLion();
       }
@@ -420,6 +543,9 @@ try {
     api.dialog = dialog;
     api.isFrozen = () => frozen;
     api.pickAt = pickPerson;
+    api.kings = KINGS.map((k, i) => ({ i, key: k.key, x: k.flag.x, z: k.flag.z, name: k.entry.name }));
+    api.openKing = openKing;
+    api.kingQuest = () => ({ seen: kingSeen.slice(), count: kingQuest.count, done: kingQuest.done });
   }
   window.__shituo = api;
 } catch (err) {
