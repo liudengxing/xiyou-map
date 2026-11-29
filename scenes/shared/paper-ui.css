@@ -169,3 +169,18 @@
   border-bottom: 1px solid rgba(140, 43, 34, 0.62);
   display: block;
 }
+
+/* 启动闸门（P1-02）：模块没跑起来时也看得见的一段提示。 */
+.scene-gate[hidden] { display: none; }
+.scene-gate { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: rgba(243, 231, 205, 0.96); }
+.scene-gate .sg-card { max-width: 520px; padding: 22px 24px; border: 1px solid rgba(42, 36, 28, 0.55);
+  background: #f3e7cd; color: #2a241c; font: 14px/1.8 var(--pd-serif, serif); }
+.scene-gate .sg-title { margin: 0 0 8px; font: 600 17px/1.4 var(--pd-serif, serif); letter-spacing: .04em; }
+.scene-gate .sg-body { margin: 0 0 10px; color: rgba(42, 36, 28, 0.88); }
+.scene-gate .sg-cmd { margin: 0 0 10px; padding: 9px 11px; overflow-x: auto; background: rgba(42, 36, 28, 0.06);
+  border-left: 2px solid rgba(176, 58, 46, 0.6); font: 12.5px/1.6 ui-monospace, Consolas, monospace; }
+.scene-gate .sg-tip { margin: 0 0 10px; font-size: 12.5px; color: rgba(42, 36, 28, 0.72); }
+.scene-gate code { padding: 0 3px; background: rgba(42, 36, 28, 0.06); font: 12px ui-monospace, Consolas, monospace; }
+.scene-gate .sg-back { margin: 14px 0 0; font-size: 13px; }
+.scene-gate .sg-back a { color: rgba(140, 43, 34, 0.95); text-underline-offset: 3px; }

@@ -1630,3 +1630,21 @@ body.scene-open #detail, body.scene-open .timeline { pointer-events: none; }
 .d-return b { color: rgba(47, 84, 112, 0.92); font-weight: 600; white-space: nowrap; }
 .d-return span { color: rgba(42, 36, 28, 0.78); }
 #nan-detail .r { margin-top: 3px; font-size: 10.5px; color: rgba(47, 84, 112, 0.9); line-height: 1.5; }
+
+/* 场景闸门（P1-02）：双击打开时主站这一层先说明，不让用户对着一块底纸猜。 */
+.scene-frame .scene-gate[hidden] { display: none; }
+.scene-frame .scene-gate { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 18px; background: rgba(243, 231, 205, 0.97); }
+.scene-frame .sg-card { max-width: 460px; padding: 20px 22px; border: 1px solid rgba(42, 36, 28, 0.55);
+  background: #f3e7cd; color: #2a241c; font: 13.5px/1.8 var(--serif, serif); }
+.scene-frame .sg-title { margin: 0 0 8px; font: 600 16.5px/1.4 var(--serif, serif); letter-spacing: .04em; }
+.scene-frame .sg-body { margin: 0 0 10px; color: rgba(42, 36, 28, 0.88); }
+.scene-frame .sg-cmd { margin: 0 0 10px; padding: 9px 11px; overflow-x: auto; background: rgba(42, 36, 28, 0.06);
+  border-left: 2px solid rgba(176, 58, 46, 0.6); font: 12.5px/1.6 ui-monospace, Consolas, monospace; }
+.scene-frame .sg-tip { margin: 0 0 12px; font-size: 12px; color: rgba(42, 36, 28, 0.72); }
+.scene-frame .sg-cmd code, .scene-frame .sg-tip code { padding: 0 3px; background: rgba(42, 36, 28, 0.06);
+  font: 12px ui-monospace, Consolas, monospace; }
+.scene-frame .sg-back { margin: 0; }
+.scene-frame .sg-back-btn { padding: 6px 14px; border: 1px solid rgba(42, 36, 28, 0.45); background: transparent;
+  color: #2a241c; font: 12.5px/1.4 var(--serif, serif); letter-spacing: .04em; cursor: pointer; }
+.scene-frame .sg-back-btn:hover { background: rgba(42, 36, 28, 0.06); }

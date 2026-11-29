@@ -1161,11 +1161,45 @@
     sceneModal.hidden = false;
     document.body.classList.add("scene-open");
     playSceneEnter();
+    // 双击打开（file://）时，iframe 里的 ES Module 请求会被浏览器当跨域拦掉，
+    // 结果是「一块底纸 + 什么都不发生」。这种事在主站这一层就说清楚（P1-02）：
+    // 子页自己的闸门管的是「有服务、但模块被拦」这一类。
+    if (location.protocol === "file:") {
+      showSceneFileGate();
+      writeHash();
+      return;
+    }
+    var gateEl = sceneModal.querySelector(".scene-gate");
+    if (gateEl) gateEl.hidden = true;
     var want = "scenes/" + id + "/index.html?embed=1";
     if (sceneIframe.getAttribute("src") !== want) sceneIframe.setAttribute("src", want);
     writeHash();
   }
 
+  // file:// 下的场景闸门：只建一次，切换场景时换文案即可（P1-02）。
+  function showSceneFileGate() {
+    var frame = sceneFrame || (sceneModal && sceneModal.querySelector(".scene-frame"));
+    if (!frame) return;
+    if (sceneIframe) sceneIframe.setAttribute("src", "about:blank");
+    var gate = frame.querySelector(".scene-gate");
+    if (!gate) {
+      gate = document.createElement("div");
+      gate.className = "scene-gate";
+      gate.innerHTML = '<div class="sg-card"><h2 class="sg-title">双击打开看不到纸模</h2>' +
+        '<p class="sg-body">你是直接双击打开的。浏览器会把页面里的 ES Module 请求当成跨域请求拦掉，' +
+        '纸模模块一个都执行不了——所以这一块只剩底纸。</p>' +
+        '<pre class="sg-cmd">python -m http.server 8123 --bind 127.0.0.1</pre>' +
+        '<p class="sg-tip">起好服务后，用 <code>http://127.0.0.1:8123/index.html</code> 重新打开主站，' +
+        '再点这一站；主站本身双击就能看，只有纸模场景需要服务与 WebGL。</p>' +
+        '<p class="sg-back"><button type="button" class="sg-back-btn">返回舆图</button></p></div>';
+      gate.querySelector(".sg-back-btn").addEventListener("click", function () { closeScene(); });
+      frame.appendChild(gate);
+    }
+    var label = SCENE_LABEL[S.scene] || "纸模";
+    var body = gate.querySelector(".sg-body");
+    if (body) body.setAttribute("data-scene", label);
+    gate.hidden = false;
+  }
   function closeScene() {
     if (!S.scene) return;
     S.scene = null;

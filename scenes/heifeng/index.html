@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>黑风山 · 纸模场景</title>
-<link rel="stylesheet" href="../shared/paper-ui.css?v=3">
+<link rel="stylesheet" href="../shared/paper-ui.css?v=5">
 <link rel="icon" href="data:,">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #cdc4a8; }
@@ -27,6 +27,7 @@
 <body>
 <div class="hint" id="hint">arrows / WASD 走动 · 点地面走过去 · 点黑熊精（或 E）说话 · Esc 收起纸片</div>
 <div class="fallback" id="fallback" hidden>纸模场景需要 WebGL：换一个支持 WebGL 的浏览器，或在主站里继续看舆图。</div>
-<script type="module" src="./scene.js?v=2"></script>
+<script src="../shared/boot.js?v=2"></script>
+<script type="module" src="./scene.js?v=2" onerror="window.__boot&amp;&amp;window.__boot.fail('module')"></script>
 </body>
 </html>

@@ -41,6 +41,7 @@ FILES = [
     'scenes/pansi/scene.js',
     'scenes/shituo/index.html',
     'scenes/shituo/scene.js',
+    'scenes/shared/boot.js',
     'scenes/shared/dialog.js',
     'scenes/shared/paper-ui.css',
     'scenes/vendor/three.module.js',
