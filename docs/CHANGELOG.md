@@ -74,3 +74,4 @@
 | 066 | 2026-11-29 20:20 | 五场景排查：弹窗标题随站名、Esc 按场景取钩子、补三处 fallback 文案、README 补五站 | `assets/js/app.js`、`index.html`、`scenes/{baihu,pansi,shituo}/index.html`、`README.md`、`docs/*` | U-066-01/02/03 |
 | 067 | 2026-11-29 21:05 | P1-01 第 81 难改挂灵山锚点：点难簿不再退回通天河去程，详情写明「第 99 回 · 取经归途 · 事发通天河」 | `assets/js/data.js`、`assets/js/app.js`、`assets/css/style.css`、`index.html`、`docs/*` | U-067-01~06 |
 | 068 | 2026-11-29 21:20 | P1-02 五景启动与失败降级：普通脚本闸门覆盖双击打开/无 WebGL/模块被拦/12 秒未就绪，主站也给出同样的提示 | `scenes/shared/boot.js`（新增）、`scenes/shared/paper-ui.css`、五个 `scenes/*/index.html`、`assets/js/app.js`、`assets/css/style.css`、`index.html`、`README.md`、`docs/*` | U-068-01~04 |
+| 069 | 2026-11-29 21:18 | P1-03a 火焰山视觉试点：三位 NPC 卡面加浅纸裁切边，定下四景共用机位与五条判据 | scenes/huoyan/people.js、scene.js、index.html、docs/* | U-069-01/02/03 |
