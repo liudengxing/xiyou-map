@@ -57,6 +57,13 @@
 - 640×360：地图带 215px、浮层重叠 0、可见标签 **9 → 12**；1440 可见 44、390 可见 13，均无出屏。
 - 「可见标签 ≥20」实测不可达（图钉障碍设为 0 时上限 26，真实规则下 12），已登记 `D-07` 待用户拍板。
 
+### 第 62 轮（2026-11-29）：盘丝洞纸模场景（Q15 / P6-3）
+
+- 新建 `scenes/pansi/index.html` + `scene.js`：两层远山、洞口三层收口 + 墨环、蛛网（17 丝 + 6 弧）、濯垢泉（石青水面 + 涟漪）、四组石 19 片、三棵树 9 卡、十四丛草 28 片、蜘蛛精 6 卡。
+- 实测 `ready true / cards 100 / clips [] / buildMs 2207`；`?test` 下 `openSpider()` 与 `closeDialog()` 可开可关；主站 `#s=35`（盘丝洞 第 59 难）→ iframe `scenes/pansi/index.html?embed=1`，子页 `cards 100 / clips []`。
+- `measure.py --compact`：`lumaP50 0.602 / flatPct 81.6 / printDetail 0.021 / localContrast 0.039 / barePct 83.5`，4 WARN。
+- 交付包重打 33 文件 / 4,295,467 B / zip 1,178,071 B / sha256 `7a39c289…f096cfb8`。
+
 ### 第 61 轮（2026-11-29）：白虎岭纸模场景（Q14 / P6-2）
 
 - 新建 `scenes/baihu/index.html` + `scene.js`：两层远脊、三座尖峰、三座坟冢（土丘 + 碑 + 幡）、枯树 4×3、乱石 21、骨片 32、枯草 20、白骨夫人 6 卡；地面 300 干裂 + 230 骨屑。

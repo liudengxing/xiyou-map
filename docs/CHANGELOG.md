@@ -66,3 +66,4 @@
 | 059 | 2026-11-27 18:58 | 小米交付包按当前代码重打（27 文件 / 1.10 MB / 新 sha256），新增 pack-delivery 与 check-pack 防陈旧 | 西游记时序图-小米 vibeCoding 大赛/{dist,zip,校验摘要.md}、scripts/{pack-delivery.py,check-pack.mjs,check-all.mjs}、docs/* | U-059-01/02/03/04 |
 | 060 | 2026-11-29 18:05 | 新建黑风山纸模场景（P6-1）：林地印花、黑风洞箱折、熊罴怪六卡可对话；主站登记 heifeng 入口 | `scenes/heifeng/`（新增）、`assets/js/app.js`、`index.html`、`docs/*` | U-060-01/02/03/04 |
 | 061 | 2026-11-29 18:25 | 白虎岭纸模场景（Q14）：三座坟冢 + 白骨夫人六卡，主站详情卡可进入 | scenes/baihu/index.html、scenes/baihu/scene.js、assets/js/app.js、index.html、scripts/pack-delivery.py、docs/* | U-061-01/02/03/04 |
+| 062 | 2026-11-29 18:34 | 盘丝洞纸模场景（Q15）：蛛网 23 卡 + 濯垢泉 + 蜘蛛精六卡 | scenes/pansi/index.html、scenes/pansi/scene.js、assets/js/app.js、index.html、scripts/pack-delivery.py、docs/* | U-062-01/02/03/04 |

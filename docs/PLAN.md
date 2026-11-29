@@ -21,7 +21,7 @@
 | Q12 ✅（第 59 轮） | 小米交付包按当前代码重打 | `西游记时序图-小米 vibeCoding 大赛/…zip`、`scripts/{pack-delivery.py,check-pack.mjs}` | 27 文件 / 1,155,864 B / sha256 稳定；含 `print.js`、`geo-inline.js`、包内 `README.md`（双击 + 服务两种开法）；`check-all` 5 项通过 |
 | Q13 ✅（第 60 轮） | P6-1 黑风山（16–17 回） | `scenes/heifeng/` | `ready true`、`cards 100–250`、`clips []`、`buildMs < 5000` |
 | Q14 ✅（第 61 轮） | P6-2 白虎岭（第 27 回） | scenes/baihu/ | `ready true`、`cards 100–250`、`clips []` |
-| Q15 | P6-3 盘丝洞（72–73 回） | `scenes/pansidong/` | 同上 + 丝网纸片层 |
+| Q15 ✅（第 62 轮） | P6-3 盘丝洞（第 72–73 回） | scenes/pansi/ | `ready true`、`cards 100–250`、`clips []` |
 | Q16 | P6-4 狮驼岭（74–77 回） | `scenes/shituoling/` | 同上 + 三妖 |
 
 - 每轮末尾试一次 `git push`；失败只记「待推」。
