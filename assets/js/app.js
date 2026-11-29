@@ -1479,6 +1479,10 @@
       keyBtns[ki].classList.toggle("active", +keyBtns[ki].getAttribute("data-order") === S.idx);
     }
 
+    // 时间轴把手是 role="slider"：值随站更新，读屏能听到「第几站 · 站名」
+    h.setAttribute("aria-valuenow", String(Math.round(pct)));
+    h.setAttribute("aria-valuetext", "第 " + (S.idx + 1) + " 站 · " + nodes[S.idx].short);
+
     var node = nodes[S.idx];
     $("#r1").textContent = node.act === "prologue" ? "前传 · 第 " + node.chapter[0] + " 回" : chapterLabel(node);
     $("#r2").textContent = chapterTitle(node.chapter[0]).replace(/[　\s]+/g, " · ");
@@ -1856,6 +1860,25 @@
       select(pick(ev), { pan: false });
     });
     track.addEventListener("pointerup", function () { dragging = false; });
+
+    /* 滑块语义（P2-03a）：方向键一站、PageUp/Down 十站、Home/End 首末站。
+       全局 ← → 也换站，这里 stopPropagation 保证只换一次。 */
+    var handle = $("#tl-handle");
+    handle.addEventListener("keydown", function (ev) {
+      var last = nodes.length - 1;
+      var to = null;
+      if (ev.key === "ArrowRight" || ev.key === "ArrowUp") to = S.idx + 1;
+      else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") to = S.idx - 1;
+      else if (ev.key === "PageUp") to = S.idx + 10;
+      else if (ev.key === "PageDown") to = S.idx - 10;
+      else if (ev.key === "Home") to = 0;
+      else if (ev.key === "End") to = last;
+      if (to === null) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      stop();
+      select(Math.max(0, Math.min(last, to)));
+    });
     track.addEventListener("pointercancel", function () { dragging = false; });
 
     document.querySelectorAll(".tbtn").forEach(function (b) {

@@ -807,10 +807,17 @@ body::before {
   top: 12px;
   width: 2px;
   height: 28px;
+  padding: 0;
+  border: 0;
   background: var(--cinnabar);
   transform: translateX(-1px);
   transition: left 0.32s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 0 0 3px rgba(176, 58, 46, 0.1);
+  cursor: pointer;
+}
+.tl-handle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(176, 58, 46, 0.45), 0 0 0 7px rgba(176, 58, 46, 0.14);
 }
 .tl-handle::after {
   content: "";

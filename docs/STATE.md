@@ -96,6 +96,15 @@
 - 回归：`cards 111 / clips []`、`walkPath 1/1`、`E` 开对话、`Escape` 收对话、390 入场 `cards 100`。
 - `scenes/heifeng/index.html` 抬 `scene.js?v=6`。
 
+### 第 79 轮（2026-11-30）：P2-03a 地图与时间轴无障碍
+
+- 地图 `<svg id="map">` 由 `role="img"` 改 `role="group"`（48 个站点按钮不再被当装饰），`.timeline` 加 `role="group"`。
+- `#tl-handle` 改 `<button role="slider" tabindex="0">`，补 `aria-valuemin/max/now/valuetext`；`syncTimeline()` 随站同步「第 N 站 · 站名」。
+- 把手键盘：方向键 ±1 站、PageUp/Down ±10、Home/End 首末站，`stopPropagation` 避免与全局 ← → 重复。
+- 实测：End → 第 48 站灵山、Home → 第 1 站花果山、PageUp → 第 12 站鹰愁涧；图钉 48 枚 roving（1 枚 tabindex=0）、`aria-current="true"`；聚焦图钉按方向键可沿线移动并跟焦点。
+- 未验证：AX 树（本机 CDP 句柄不跨调用）、读屏播报。
+- 提交：`P2-03a 地图与时间轴无障碍…`。
+
 ### 第 78 轮（2026-11-30）：P2-02 首次使用三步引导
 
 - 第 77 轮已交 P2-01（标签三档）；本轮做三步引导：时间轴 / 站点与难号 / 五个纸模场景及前置条件。

@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>西游时序 · 取经路线交互舆图</title>
 <meta name="description" content="《西游记》一百回的时序与取经路线交互舆图：西行四十三站、九九八十一难、玄奘实路对照。">
-<link rel="stylesheet" href="assets/css/style.css?v=65">
+<link rel="stylesheet" href="assets/css/style.css?v=66">
 </head>
 <body>
 
 <div id="stage">
 
-  <svg id="map" role="img" aria-label="西游记取经路线示意图"></svg>
+  <svg id="map" role="group" aria-label="西游记取经路线示意图：四十八个站点按钮，Tab 逐个浏览，Enter 选中"></svg>
 
   <svg class="grain" aria-hidden="true">
     <filter id="grainf">
@@ -57,7 +57,7 @@
 
   <aside class="detail" id="detail"></aside>
 
-  <div class="timeline">
+  <div class="timeline" role="group" aria-label="回序时间轴">
     <div class="tl-inner">
       <button class="tl-play" aria-label="播放">▶</button>
       <div class="tl-read">
@@ -70,7 +70,7 @@
         <div class="tl-ticks" id="tl-ticks"></div>
         <div class="tl-era" id="tl-era"></div>
         <div class="tl-keys" id="tl-keys"></div>
-        <div class="tl-handle" id="tl-handle" style="left:10%"></div>
+        <button type="button" class="tl-handle" id="tl-handle" role="slider" tabindex="0" aria-label="回序时间轴：按回目先后选站" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="第 1 站 · 长安" style="left:10%"></button>
       </div>
       <div class="tl-nan">
         <div class="n1" id="n1">第 0 难 / 81</div>
@@ -176,6 +176,6 @@
 <script src="assets/vendor/topojson-client.min.js"></script>
 <script src="assets/vendor/geo-inline.js?v=1"></script>
 <script src="assets/js/data.js?v=56"></script>
-<script src="assets/js/app.js?v=82"></script>
+<script src="assets/js/app.js?v=83"></script>
 </body>
 </html>
