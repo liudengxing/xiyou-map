@@ -36,7 +36,7 @@ try {
   const H = createHarness({
     ground: C.page,
     heroHeight: 3.6,
-    view: { pitch: 44, dist: 56, target: [0, 1.2, -4.5] },
+    view: { pitch: 44, dist: 50, target: [0, 1.2, -4.5] },
     lens: { fov: 28 },
     bounds: { x0: -56, x1: 56, z0: -46, z1: 34 },
     walkArea: { x0: -14, x1: 14, z0: -16, z1: 8 },
@@ -321,6 +321,7 @@ try {
       if (el) {
         placeTag(p.x, 5.8 * p.scale, p.z + 0.15, el);
         el.classList.toggle('near', d < 3.2);
+        el.classList.toggle('far', d > 8);     // 远景里先亮的永远是白底小牌，故远处干脆不挂
         el.classList.toggle('off', frozen);
       }
       if (!armed.has(p.id) && d > 3.2) armed.add(p.id);
@@ -411,26 +412,35 @@ try {
   // 深一号），加上最后一张实心的暗纸，四层落差把「洞的深度」立起来；立面切口内缘另加一圈
   // 0.12 宽的深墨环（同样是挖洞做出来的：外圈 arch × 1.09 挖掉 arch），纸才有裁切的厚度。
   const arch = [[-1.45, 0], [-1.45, 2.05], [-0.95, 2.85], [0, 3.25], [0.95, 2.85], [1.45, 2.05], [1.45, 0]];
-  const caveFace = [[-2.6, 0], [2.6, 0], [2.6, 4.3], [-2.6, 4.3]];
+  const caveFace = [[-3.0, 0], [3.0, 0], [3.0, 4.6], [-3.0, 4.6]];
   const scaleArch = (k) => arch.map(([ax, ay]) => [ax * k, ay * k]);
 
-  // ① 洞底：一张实心暗纸（最远的一层，退到 z -19.9）
+  // 洞体摆在中景偏右：z -3.4…-2.0、离相机约 49 单位，落在景深清晰带里
+  const NARROW = window.innerWidth < 700;
+  const CAVE_X = NARROW ? 4.8 : 9.6;
+  const CAVE_S = 1.35;
+  // ① 洞底：一张实心暗纸（最远的一层，退到 z -3.4）
   H.popup(scaleArch(0.66), withPrint((P) => { P.fill(C.ink); P.innerShade('#000000', { alpha: 0.5, blurPx: 6 }); }, C, 'wall'),
-    { x: 22, z: -19.9, yaw: 0, scale: 1.0 });
+    { x: CAVE_X, z: -3.4, yaw: 0, scale: CAVE_S, solid: 1.2 });
   // ②③ 洞颈两层：每层自己挖一个更小的洞，让后一层露出来（箱折的「收口」）
   H.popup(scaleArch(0.84), withPrint((P) => { P.fill('#2a1b13'); P.innerShade(C.ink, { alpha: 0.45, blurPx: 8 }); }, C, 'wall'),
-    { x: 22, z: -19.45, yaw: 0, scale: 1.0, holes: [scaleArch(0.66)] });
+    { x: CAVE_X, z: -2.95, yaw: 0, scale: CAVE_S, holes: [scaleArch(0.66)] });
   H.popup(scaleArch(0.98), withPrint((P) => { P.fill('#40291c'); P.innerShade(C.burnt, { alpha: 0.35, blurPx: 9 }); }, C, 'wall'),
-    { x: 22, z: -19.05, yaw: 0, scale: 1.0, holes: [scaleArch(0.84)] });
+    { x: CAVE_X, z: -2.55, yaw: 0, scale: CAVE_S, holes: [scaleArch(0.84)] });
   // ④ 立面：赭石卡纸，门洞挖穿（最前一层）
   H.popup(caveFace, withPrint((P) => { P.fill(C.ochre); P.innerShade(C.ochreD, { alpha: 0.4, blurPx: 10 }); }, C, 'wall'),
-    { x: 22, z: -18.6, yaw: 0, scale: 1.0, holes: [arch] });
-  // ⑤ 切口内缘的一圈描边：外圈 1.09 倍挖掉 1.0 倍，剩下的就是 0.12 宽的深墨环
-  H.popup(scaleArch(1.09), (P) => { P.fill(C.ink); },
-    { x: 22, z: -18.63, yaw: 0, scale: 1.0, holes: [arch] });
+    { x: CAVE_X, z: -2.1, yaw: 0, scale: CAVE_S, solid: 1.6, holes: [arch] });
+  // ⑤ 切口内缘的一圈描边：外圈 1.16 倍挖掉 1.0 倍，剩下的就是一圈深墨环
+  H.popup(scaleArch(1.16), (P) => { P.fill(C.ink); },
+    { x: CAVE_X, z: -2.13, yaw: 0, scale: CAVE_S, holes: [arch] });
   // 洞顶两道赭深压边：让洞口有厚度，不像一张平贴纸
-  H.popup([[-2.6, 4.3], [2.6, 4.3], [2.6, 4.62], [-2.6, 4.62]], (P) => { P.fill(C.ochreD); },
-    { x: 22, z: -18.6, yaw: 0, scale: 1.0 });
+  H.popup([[-3.0, 4.6], [3.0, 4.6], [3.0, 5.05], [-3.0, 5.05]], (P) => { P.fill(C.ochreD); },
+    { x: CAVE_X, z: -2.06, yaw: 0, scale: CAVE_S, solid: 1.4 });
+  // 洞口两侧的岩肩：给洞体一个「不是一张纸」的轮廓，斜边接在立面上
+  H.popup([[-3.7, 0], [-3.0, 0], [-3.0, 4.35], [-3.62, 3.1]], (P) => { P.fill(C.ochreD); P.innerShade(C.burnt, { alpha: 0.34, blurPx: 7 }); },
+    { x: CAVE_X, z: -2.0, yaw: 0, scale: CAVE_S, solid: 1.4 });
+  H.popup([[3.0, 0], [3.7, 0], [3.62, 3.1], [3.0, 4.35]], (P) => { P.fill(C.ochre); P.innerShade(C.ochreD, { alpha: 0.38, blurPx: 7 }); },
+    { x: CAVE_X, z: -2.0, yaw: 0, scale: CAVE_S, solid: 1.4 });
   // ---- P5-9 前景纸件 ---------------------------------------------------------------
   // 十组小件（纸石簇 4 片 / 枯草束 5 片 / 断旗杆 3 片 / 骨片干柴堆 4 片）+ 十粒碎纸砾，
   // 全摆在 sharp band（z -16…8）里，组间留空。它们只填空地，不挡走道，故不设 solid。

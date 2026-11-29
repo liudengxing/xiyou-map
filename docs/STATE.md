@@ -57,6 +57,13 @@
 - 640×360：地图带 215px、浮层重叠 0、可见标签 **9 → 12**；1440 可见 44、390 可见 13，均无出屏。
 - 「可见标签 ≥20」实测不可达（图钉障碍设为 0 时上限 26，真实规则下 12），已登记 `D-07` 待用户拍板。
 
+### 第 70 轮（2026-11-29）：批次 1 返工（P1-01 / P1-02 / P1-03a）
+
+- P1-01：第 81 难补 `note`（归途原文式摘要），`showNanInfo()` 摘要优先取 `note`，并把 `.nan-cell` 的 `cur` 类收敛到当前格。实测点 81 → `#s=47`、格子 81 唯一 `cur`、摘要为归途文本；点 36/80 各自高亮且摘要不变。
+- P1-02：`boot.js` 回链改为按脚本自身位置算的 `../../index.html`；嵌入时按钮改为「关闭场景」并发 `xy-scene-close`，主站 `initSceneGateChannel()` 校验 origin/type/source 后 `closeScene()`；能力检测改 `hasWebGL2()`（three r187 只支持 WebGL 2）。实测 `file://` 子页回链不再落 `scenes/index.html`；主站嵌入下 postMessage 后 300 ms 弹窗收掉。WebGL2 分支仅代码证据。
+- P1-03a：名牌按距离加 `far`（>8 单位隐去）；洞府从 `(22,-18.6)` 移到 `(9.6,-2.1)`、`scale 1.35`、立面加 `solid`，窄屏自动改 `x 4.8`；`view.dist 66 → 50`。洞府到相机 35 单位（主角 29，比值 1.21 → 进焦点带）。`measure.py` 1256：`focusHeight 0.541 → 0.673`、`dofSpread 5.27 → 5.47`、`flatPct 58.4 → 56.4`，WARN 仍 3（printDetail / localContrast / barePct）。
+- 交付包按当前代码重打，`check-all` 5 项通过。
+
 ### 第 69 轮（2026-11-29）：P1-03a 火焰山视觉试点
 
 - 三位 NPC 卡面加浅纸裁切边（`people.js` 的 `litCard`，`P.outline(C.face,{widthPx:2.2,alpha:.5})`），与主角同一套裁切语言；`people.js?v=5`、`scene.js?v=67`。

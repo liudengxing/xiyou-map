@@ -75,3 +75,4 @@
 | 067 | 2026-11-29 21:05 | P1-01 第 81 难改挂灵山锚点：点难簿不再退回通天河去程，详情写明「第 99 回 · 取经归途 · 事发通天河」 | `assets/js/data.js`、`assets/js/app.js`、`assets/css/style.css`、`index.html`、`docs/*` | U-067-01~06 |
 | 068 | 2026-11-29 21:20 | P1-02 五景启动与失败降级：普通脚本闸门覆盖双击打开/无 WebGL/模块被拦/12 秒未就绪，主站也给出同样的提示 | `scenes/shared/boot.js`（新增）、`scenes/shared/paper-ui.css`、五个 `scenes/*/index.html`、`assets/js/app.js`、`assets/css/style.css`、`index.html`、`README.md`、`docs/*` | U-068-01~04 |
 | 069 | 2026-11-29 21:18 | P1-03a 火焰山视觉试点：三位 NPC 卡面加浅纸裁切边，定下四景共用机位与五条判据 | scenes/huoyan/people.js、scene.js、index.html、docs/* | U-069-01/02/03 |
+| 070 | 2026-11-29 22:20 | 批次 1 三处返工：难簿第 81 格当前态与归途摘要、场景闸门回链与嵌入关闭及 WebGL2 检测、火焰山名牌远景隐去与洞府移入清晰带 | assets/js/data.js、assets/js/app.js、index.html、scenes/shared/boot.js、scenes/shared/paper-ui.css、scenes/huoyan/scene.js、scenes/*/index.html、docs/* | U-070-01/02/03 |
