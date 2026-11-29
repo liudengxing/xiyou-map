@@ -63,6 +63,7 @@
 - P1-02：`boot.js` 回链改为按脚本自身位置算的 `../../index.html`；嵌入时按钮改为「关闭场景」并发 `xy-scene-close`，主站 `initSceneGateChannel()` 校验 origin/type/source 后 `closeScene()`；能力检测改 `hasWebGL2()`（three r187 只支持 WebGL 2）。实测 `file://` 子页回链不再落 `scenes/index.html`；主站嵌入下 postMessage 后 300 ms 弹窗收掉。WebGL2 分支仅代码证据。
 - P1-03a：名牌按距离加 `far`（>8 单位隐去）；洞府从 `(22,-18.6)` 移到 `(9.6,-2.1)`、`scale 1.35`、立面加 `solid`，窄屏自动改 `x 4.8`；`view.dist 66 → 50`。洞府到相机 35 单位（主角 29，比值 1.21 → 进焦点带）。`measure.py` 1256：`focusHeight 0.541 → 0.673`、`dofSpread 5.27 → 5.47`、`flatPct 58.4 → 56.4`，WARN 仍 3（printDetail / localContrast / barePct）。
 - 交付包按当前代码重打，`check-all` 5 项通过。
+- 推送：、 两个返工提交**待推**（2026-11-29 22:20 试推：）。
 
 ### 第 69 轮（2026-11-29）：P1-03a 火焰山视觉试点
 
