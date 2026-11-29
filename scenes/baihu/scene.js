@@ -35,6 +35,7 @@ try {
     ground: C.page,
     heroHeight: 3.6,
     view: { pitch: 42, dist: 60, target: [0, 1.8, -8] },
+    focus: [0, 1.8, -11],          // 焦点落在坟冢那一带，主角/坟/白骨夫人同时在清晰带里
     lens: { fov: 28 },
     bounds: { x0: -50, x1: 50, z0: -42, z1: 30 },
     walkArea: { x0: -13, x1: 13, z0: -14, z1: 8 },
@@ -137,7 +138,8 @@ try {
   const grave = (x, z, s, order) => {
     H.popup(moundPts, withPrint((P) => {
       P.fill(C.ochre);
-      P.innerShade(C.ink, { alpha: 0.36, blurPx: 8 });
+      P.innerShade(C.ink, { alpha: 0.44, blurPx: 8 });
+      P.outline(C.bone, { widthPx: 2.0, misregPx: [0.6, -0.8], alpha: 0.42 });
     }, C, 'wall'), { x, z, scale: s, res: 0.65, order });
     H.popup(stonePts, withPrint((P) => {
       P.fill(C.boneD);
@@ -384,10 +386,13 @@ try {
     tag.style.transform = 'translate(-50%,-100%) translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
     tag.classList.toggle('off', tagV.z >= 1);
     const heroAt = wk.handle.group.position;
+    const dBone = Math.hypot(BONE.x - heroAt.x, BONE.z - heroAt.z);
+    tag.classList.toggle('far', dBone > 8);
     tagV.set(heroAt.x, heroAt.y + 4.7, heroAt.z).project(H.camera);
     const hx = (tagV.x * 0.5 + 0.5) * window.innerWidth;
     const hy = (-tagV.y * 0.5 + 0.5) * window.innerHeight;
-    heroTag.style.transform = 'translate(-50%,-100%) translate(' + hx.toFixed(1) + 'px,' + hy.toFixed(1) + 'px)';
+    const hdx = dBone <= 8 && dBone < 4.6 ? 64 : 0;
+    heroTag.style.transform = 'translate(-50%,-100%) translate(' + (hx + hdx).toFixed(1) + 'px,' + hy.toFixed(1) + 'px)';
     heroTag.classList.toggle('off', tagV.z >= 1);
     requestAnimationFrame(tick);
   };
