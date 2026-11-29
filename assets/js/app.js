@@ -95,8 +95,11 @@
   function stationByNan(n) {
     var hit = D.nan.filter(function (x) { return x.n === n; })[0];
     if (!hit) return null;
+    // 归途的难挂 anchor：第 81 难事发通天河，但导航锚点是灵山（第 99 回回程），
+    // 直接按发生地点跳会把读者送回第 47–49 回的去程（路线图 P1-01）。
+    var sid = hit.anchor || hit.station;
     for (var i = 0; i < nodes.length; i++) {
-      if (nodes[i].id === hit.station) return i;
+      if (nodes[i].id === sid) return i;
     }
     return null;
   }
@@ -424,8 +427,11 @@
       .attr("tabindex", function (n) { return n.order === S.idx ? 0 : -1; })
       .attr("role", "button")
       .attr("aria-label", function (n) {
-        return n.short + "，" + (n.act === "prologue" ? "悟空前传第 " + (n.actIndex + 1) + " 站" : "西行第 " + (n.actIndex + 1) + " 站")
+        var base = n.short + "，" + (n.act === "prologue" ? "悟空前传第 " + (n.actIndex + 1) + " 站" : "西行第 " + (n.actIndex + 1) + " 站")
           + "，第 " + n.chapter[0] + (n.chapter[0] === n.chapter[1] ? "" : " – " + n.chapter[1]) + " 回";
+        // 归途事件的锚点站（第 81 难在通天河发生、锚点在此）：读屏也要听出这一层
+        var isAnchor = D.nan.some(function (x) { return x.anchor === n.id; });
+        return isAnchor ? base + "，也是取经归途事件的地图锚点" : base;
       })
       .on("click", function (ev, n) {
         ev.stopPropagation();
@@ -910,6 +916,18 @@
         }).join("") + "</div>";
     }
 
+    // 归途：这一站只是「地图锚点」，事件本身发生在别处（如第 81 难在通天河）。
+    var ret = "";
+    var returns = D.nan.filter(function (x) { return x.anchor === n.id; });
+    if (returns.length) {
+      ret = returns.map(function (x) {
+        var at = nodes.filter(function (s) { return s.id === x.station; })[0];
+        return '<div class="d-return" title="锚点在此站，事件发生在别的回目">' +
+          "<b>第 " + x.ch + " 回 · 取经归途</b><span>" + x.name +
+          (at ? " —— 发生在" + at.name : "") + "，此站只是回程的地图锚点</span></div>";
+      }).join("");
+    }
+
     // 分期：这一站跨的回目里有谁单独行动去了（只录能对着回目说清的那几条）
     var away = "";
     var apart = awayAt(n);
@@ -980,7 +998,7 @@
       // 今地与「站 / 妖」两个标签放进独立的 .d-meta：窄屏展开态只有 .d-head 吸顶，
       // 若把这几行也塞进卡头，287px 的卡里光卡头就占掉 194px。
       '<div class="d-meta">' +
-        '<div class="d-modern">' + n.modern + "</div>" + era + folk + away +
+        '<div class="d-modern">' + n.modern + "</div>" + era + folk + away + ret +
         '<div class="d-tags">' + tags.join("") + "</div>" +
       "</div>" +
       '<div class="d-sec-title">情节</div>' +
@@ -1223,8 +1241,13 @@
     var box = $("#nan-detail");
     if (!hit) return;
     var station = nodes.filter(function (s) { return s.id === hit.station; })[0];
+    var anchor = hit.anchor ? nodes.filter(function (s) { return s.id === hit.anchor; })[0] : null;
+    var tripLine = hit.returnTrip
+      ? '<div class="r">取经归途 · 事发通天河（去程第 47–49 回）· 地图锚点' + (anchor ? anchor.name : "灵山") + "（第 " + hit.ch + " 回）</div>"
+      : "";
     box.innerHTML = '<div class="t">第 ' + hit.n + " 难 · " + hit.name + "</div>" +
-      '<div class="m">' + "第 " + hit.ch + " 回" + (station ? " · " + station.name : "") + "</div>" +
+      '<div class="m">' + "第 " + hit.ch + " 回" + (hit.returnTrip ? " · 取经归途" : "") + (station ? " · " + station.name : "") + "</div>" +
+      tripLine +
       '<div class="b">' + (station ? station.summary.slice(0, 70) + "…" : "") + "</div>";
   }
 

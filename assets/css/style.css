@@ -1619,4 +1619,14 @@ body.scene-open #detail, body.scene-open .timeline { pointer-events: none; }
 .pin .party .fig-away circle { stroke-dasharray: 1.1 .9; }
 .pin .party .fig-part { opacity: .62 }
 .pin .party .fig-part path, .pin .party .fig-part circle { stroke-dasharray: 2 1.4 }
-.d-away-part b { color: rgba(63,107,138,.95) }
+.d-away-part b { color: rgba(63,107,138,.95) }
+
+/* 归途事件：站点只是锚点，事件在第 99 回的通天河。用石青区别于朱砂的「分期」。 */
+.d-return {
+  display: flex; align-items: baseline; gap: 6px; margin: 5px 0 0; padding-left: 7px;
+  border-left: 1px solid rgba(63, 107, 138, 0.55);
+  font-size: calc(10px * var(--u, 1)); line-height: 1.5;
+}
+.d-return b { color: rgba(47, 84, 112, 0.92); font-weight: 600; white-space: nowrap; }
+.d-return span { color: rgba(42, 36, 28, 0.78); }
+#nan-detail .r { margin-top: 3px; font-size: 10.5px; color: rgba(47, 84, 112, 0.9); line-height: 1.5; }
