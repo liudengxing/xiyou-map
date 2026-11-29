@@ -96,6 +96,14 @@
 - 回归：`cards 111 / clips []`、`walkPath 1/1`、`E` 开对话、`Escape` 收对话、390 入场 `cards 100`。
 - `scenes/heifeng/index.html` 抬 `scene.js?v=6`。
 
+### 第 81 轮（2026-11-30）：P2-04 ZIP 内容完整性
+
+- `scripts/check-pack.mjs` 由「只比大小」升级为：dist 与仓库逐文件 SHA-256、zip 逐条目解压后比长度/CRC-32/SHA-256、归档损坏不抛栈、支持 `PACK_ROOT`。
+- 新增 `scripts/check-pack-negative.py`：等长内容变更、等长 ZIP 条目替换、归档损坏、CRC 篡改、CRC 单独不符五个负向用例，各在 `.tmp/pack-negative/<case>/` 隔离副本上跑，另有干净包对照。
+- 实测：干净包 `dist 36 文件 / zip 36 条目 / SHA-256 与 CRC-32 均对上`；负向 5/5 命中；`check-all` 5 项通过（第 5 项即本项）。
+- 未并入 `check-all`（需 Python，单独在发布流程跑）。
+- 提交：`P2-04 ZIP 内容完整性…`。
+
 ### 第 80 轮（2026-11-30）：P2-03b 场景弹窗焦点
 
 - 打开：正常路径先焦点 `#scene-close`，iframe load 后交给场景；`file://` 降级焦点落 `.sg-back-btn`，且闸门可见时 load 不再抢焦点。

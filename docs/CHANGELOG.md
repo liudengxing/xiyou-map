@@ -82,6 +82,7 @@
 | 074 | 2026-11-30 01:15 | P1-03e 狮驼岭：焦点下到骨塔（dofSpread 5.97→4.44）、三层山脊压窄条纸、骷髅加剪影边、名牌远距隐去；含批次 2 五景对照 | scenes/shituo/scene.js、scenes/shituo/index.html、docs/* | U-074-01/02/03/04 |
 | 075 | 2026-11-30 02:00 | 批次 2 返工：四景补挂主角（少了 H.scene.add 纸偶只在画布外）、黑风洞供台与袈裟提到洞底卡前方、黑风山近距名牌右移 60px 并抬高 16px | scenes/heifeng/scene.js、scenes/baihu/scene.js、scenes/pansi/scene.js、scenes/shituo/scene.js、四个 index.html、docs/* | U-075-01/02/03 |
 | 077 | 2026-11-30 03:05 | P2-01 地图标签密度三档：按缩放分档 + 当前站/搜索/行迹优先 + 矮屏全参与避让 | assets/js/app.js、assets/css/style.css、index.html、docs/* | U-077-01/02/03/04 |
+| 081 | 2026-11-30 04:02 | P2-04 ZIP 内容完整性：逐文件 SHA-256、逐条目解压比 CRC-32、五个负向用例 | scripts/check-pack.mjs、scripts/check-pack-negative.py、docs/ITERATIONS/081-p2-04-zip-integrity.md | U-081-01/02 |
 | 080 | 2026-11-30 03:52 | P2-03b 场景弹窗焦点：初始焦点、Tab 陷阱、关前兜底回焦、file 降级焦点 | assets/js/app.js、index.html、docs/ITERATIONS/080-p2-03b-scene-focus.md | U-080-01/02/03 |
 | 079 | 2026-11-30 03:35 | P2-03a 地图与时间轴无障碍：地图改 role=group、时间轴把手改 role=slider 并补值与键盘 | index.html、assets/css/style.css、assets/js/app.js、docs/ITERATIONS/079-p2-03a-a11y.md | U-079-01/02/03 |
 | 078 | 2026-11-30 03:20 | P2-02 首次使用三步引导（可跳过、可重看、深链不弹） | index.html、assets/js/app.js、assets/css/style.css、docs/* | U-078-01/02/03/04 |
