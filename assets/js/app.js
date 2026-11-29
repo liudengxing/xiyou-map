@@ -1203,6 +1203,13 @@
             closeScene();
           });
         } catch (e) { /* 子文档还没就绪：下次 load 再说 */ }
+        // file:// 降级时 iframe 是 about:blank：焦点该在闸门的「返回舆图」上，不能交给空文档
+        var gateEl2 = sceneModal && sceneModal.querySelector(".scene-gate");
+        if (gateEl2 && !gateEl2.hidden) {
+          var backEl = gateEl2.querySelector(".sg-back-btn");
+          if (backEl) backEl.focus();
+          return;
+        }
         // 焦点交给场景，主站的 ←/→ 才不会在背后偷偷换站
         try { sceneIframe.contentWindow.focus(); } catch (e) { /* 忽略 */ }
       });
@@ -1222,6 +1229,9 @@
     // 子页自己的闸门管的是「有服务、但模块被拦」这一类。
     if (location.protocol === "file:") {
       showSceneFileGate();
+      // 降级路径也要有落点：焦点放在「返回舆图」上，Tab 才不会跑到弹窗背后
+      var backBtn = sceneModal.querySelector(".sg-back-btn");
+      if (backBtn) backBtn.focus();
       writeHash();
       return;
     }
@@ -1229,6 +1239,9 @@
     if (gateEl) gateEl.hidden = true;
     var want = "scenes/" + id + "/index.html?embed=1";
     if (sceneIframe.getAttribute("src") !== want) sceneIframe.setAttribute("src", want);
+    // 先落在关闭按钮上：iframe 加载完再把焦点交给场景（load 里已有）
+    var closeBtn = sceneModal.querySelector("#scene-close");
+    if (closeBtn) closeBtn.focus();
     writeHash();
   }
 
@@ -1268,14 +1281,32 @@
     });
   }
 
+  // 焦点陷阱（P2-03b）：场景开着时 focusin 只要落在弹窗与 iframe 之外就拉回来。
+  // iframe 内部有自己的 Tab 序，跨出 iframe 时焦点会回到主文档，这里正好接住。
+  function trapSceneFocus(ev) {
+    if (!S.scene || !sceneModal || sceneModal.hidden) return;
+    var t = ev.target;
+    if (!t) return;
+    if (sceneModal.contains(t) || t === sceneIframe) return;
+    var closeBtn = sceneModal.querySelector("#scene-close");
+    if (closeBtn) closeBtn.focus();
+  }
+
   function closeScene() {
     if (!S.scene) return;
+    var goneId = S.scene;
     S.scene = null;
     if (sceneModal) sceneModal.hidden = true;
     document.body.classList.remove("scene-open");
     // 卸掉 src：WebGL 上下文和渲染循环一起停，回舆图不留一个后台在跑的页面
     if (sceneIframe) sceneIframe.setAttribute("src", "about:blank");
-    if (sceneReturn && sceneReturn.focus) sceneReturn.focus();
+    // 回焦：优先回到打开时那枚按钮；详情卡可能重渲染过，元素已经不在文档里，
+    // 这时按场景 id 重新找同一枚按钮，再退到当前站图钉（P2-03b）。
+    var back = sceneReturn;
+    if (!back || back === document.body || back === document.documentElement || !document.contains(back)) {
+      back = document.querySelector('.d-scene-btn[data-scene="' + goneId + '"]') || document.querySelector(".pin.active");
+    }
+    if (back && back.focus) back.focus();
     sceneReturn = null;
     writeHash();
   }
@@ -1933,6 +1964,8 @@
         if (first) first.click();
       }
     });
+
+    document.addEventListener("focusin", trapSceneFocus, true);
 
     document.addEventListener("keydown", function (ev) {
       var tag = (ev.target.tagName || "").toLowerCase();

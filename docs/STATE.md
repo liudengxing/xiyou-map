@@ -96,6 +96,15 @@
 - 回归：`cards 111 / clips []`、`walkPath 1/1`、`E` 开对话、`Escape` 收对话、390 入场 `cards 100`。
 - `scenes/heifeng/index.html` 抬 `scene.js?v=6`。
 
+### 第 80 轮（2026-11-30）：P2-03b 场景弹窗焦点
+
+- 打开：正常路径先焦点 `#scene-close`，iframe load 后交给场景；`file://` 降级焦点落 `.sg-back-btn`，且闸门可见时 load 不再抢焦点。
+- 陷阱：`trapSceneFocus` 挂 `focusin` 捕获，焦点跑出弹层/iframe 即拉回关闭按钮。
+- 回焦：`sceneReturn` 为空/body/已脱离文档时，按 `.d-scene-btn[data-scene]` 找同一枚按钮，再退 `.pin.active`（深链路径）。
+- 实测：详情打开→IFFRAME 焦点、聚焦 `#q` 被拉回、Esc 回焦到场景按钮；深链关闭回 `.pin.active`；连开两次 src 正常；两层 Esc 用 `dialogOpen` 桩验证；file 降级焦点在闸门按钮；390 弹层宽 390 焦点在 IFRAME。
+- 未验证：五景内部 Tab 正反向整圈、真实两层 Esc 端到端、AX 树与读屏。
+- 提交：`P2-03b 场景弹窗焦点…`。
+
 ### 第 79 轮（2026-11-30）：P2-03a 地图与时间轴无障碍
 
 - 地图 `<svg id="map">` 由 `role="img"` 改 `role="group"`（48 个站点按钮不再被当装饰），`.timeline` 加 `role="group"`。
