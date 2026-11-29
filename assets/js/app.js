@@ -29,6 +29,7 @@
     base: "ancient",   // ancient 古舆图 / modern 今图（同一条示意路线，只换底图信息层）
     showPrologue: true,
     focusChar: null,             // 当前选定人物的 id
+    searchOrders: null,          // 搜索命中的站点 order 集合（标签密度用，P2-01）
     detailExpanded: false,       // 窄屏详情卡是否已展开（窄屏默认只露站名 + 回目）
     timer: null,
     hoverNan: null,
@@ -183,6 +184,47 @@
     var set = {};
     charOrders(c).forEach(function (n) { set[n.order] = true; });
     return set;
+  }
+
+  /* 标签密度三档（P2-01）：全图只留重点站与每三站一标，中度每两站一标，近距全出。
+     档位按当前缩放的 k 值判，不按画布尺寸 —— 同一部手机放大到 k>=1.5 就进近距档。 */
+  var KEY_ORDER_SET = null;
+  function keyOrderSet() {
+    if (KEY_ORDER_SET) return KEY_ORDER_SET;
+    var set = {};
+    var keys = (D.keyScenes || []);
+    for (var i = 0; i < keys.length; i++) {
+      for (var j = 0; j < nodes.length; j++) {
+        if (nodes[j].id === keys[i].id) { set[nodes[j].order] = true; break; }
+      }
+    }
+    KEY_ORDER_SET = set;
+    return set;
+  }
+
+  function labelTier() {
+    var k = (S.t && S.t.k) || 1;
+    if (k >= 1.5) return 2;
+    if (k >= 1.22) return 1;
+    return 0;
+  }
+
+  /* 0 当前站 / 1 搜索命中 / 2 重点站与人物行迹 / 3 沿线抽样 / -1 本档不出 */
+  function labelRank(n, tier, routeSet) {
+    if (n.order === S.idx) return 0;
+    if (S.searchOrders && S.searchOrders[n.order]) return 1;
+    if (keyOrderSet()[n.order]) return 2;
+    if (routeSet && routeSet[n.order]) return 2;
+    if (n.act === "journey") {
+      var j = n.order - JOURNEY_START;
+      if (tier === 0) {
+        // 矮屏（640×360）的走廊被压成一条，抽样反而更容易全撞在一起：全部参与，交给避让去裁
+        if (window.innerHeight <= 480) return 3;
+        return j % 4 === 0 ? 3 : -1;
+      }
+      if (tier === 1) return j % 2 === 0 ? 3 : -1;
+    }
+    return tier === 2 ? 3 : -1;
   }
 
   /* ────────────────────────────────────────────── 地图 */
@@ -626,7 +668,17 @@
     // 若两者共用一个数组，图钉障碍会被一并冲掉，标签就会压到钉子上。
     var pinBoxes = [];
     var labelBoxes = [];
-    var order = nodes.map(function (n) { return n; }).sort(function (a, b) {
+    var tier = labelTier();
+    var focusChar = S.focusChar ? charById(S.focusChar) : null;
+    var routeSet = focusChar ? charOrderSet(focusChar) : null;
+    var rankOf = {};
+    var order = nodes.map(function (n) { return n; }).filter(function (n) {
+      var r = labelRank(n, tier, routeSet);
+      rankOf[n.order] = r;
+      return r >= 0;
+    }).sort(function (a, b) {
+      var ra = rankOf[a.order], rb = rankOf[b.order];
+      if (ra !== rb) return ra - rb;
       var da = Math.abs(a.order - S.idx), db = Math.abs(b.order - S.idx);
       if (da !== db) return da - db;
       return a.order - b.order;
@@ -730,13 +782,14 @@
       { dx: 0, dy: 70, anchor: "middle" },
       { dx: 44, dy: -6, anchor: "start" },
       { dx: -44, dy: -6, anchor: "end" }    ];
-    var CAND = H <= 480 ? CAND_BASE.concat(CAND_EXTRA) : CAND_BASE;
+    // 近距档站距拉开、标签更长，十二位够不着时就沿垂直方向再退一格（沿用第 56 轮的扩展位）
+    var CAND = (H <= 480 || tier === 2) ? CAND_BASE.concat(CAND_EXTRA) : CAND_BASE;
 
     order.forEach(function (n) {
       var sx = n._x * t.k + t.x;
       var sy = n._y * t.k + t.y;
       if (sx < -50 || sx > W + 50 || sy < -30 || sy > H + 30) return;
-      var label = n.short;
+      var label = n.short;
       var fs = labelSel.node() ? parseFloat(getComputedStyle(labelSel.node()).fontSize) || 10.5 * U : 10.5 * U;
       // 盒模型按实测校准：字形盒宽 = len*1.05em（含 letter-spacing .04em），
       // 高 = 1.42em，上缘在基线上方 1.15em（基线下缘另有 0.27em 下伸）。
@@ -796,6 +849,9 @@
     });
 
     labelSel
+      .classed("cur", function (n) { return n.order === S.idx; })
+      .classed("hit", function (n) { return !!(S.searchOrders && S.searchOrders[n.order]); })
+      .classed("route", function (n) { return !!(routeSet && routeSet[n.order]); })
       .style("display", function (n) {
         if (n.act === "prologue" && !S.showPrologue) return "none";
         return visible[n.order] ? null : "none";
@@ -1555,9 +1611,15 @@
   function doSearch(q) {
     var box = $("#qres");
     q = q.trim();
-    if (!q) { box.classList.remove("open"); box.innerHTML = ""; return; }
+    if (!q) {
+      box.classList.remove("open");
+      box.innerHTML = "";
+      if (S.searchOrders) { S.searchOrders = null; declutter(); }
+      return;
+    }
 
     /* 回目直达：数字或汉字回目号优先于关键字匹配 */
+    if (S.searchOrders) { S.searchOrders = null; }
     var chq = parseChapterQuery(q);
     if (chq != null) {
       if (isNaN(chq)) {
@@ -1602,6 +1664,12 @@
       }
     });
     hits = hits.slice(0, 8);
+    S.searchOrders = null;
+    if (hits.length) {
+      S.searchOrders = {};
+      hits.forEach(function (n) { S.searchOrders[n.order] = true; });
+    }
+    declutter();
     box.innerHTML = hits.length
       ? hits.map(function (n) {
           return '<button data-order="' + n.order + '"><b>' + n.name + "</b><span>" + chapterLabel(n) + (n.demon && n.demon !== "—" ? " · " + n.demon : "") + "</span></button>";

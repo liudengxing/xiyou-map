@@ -299,6 +299,20 @@ body::before {
   stroke: rgba(249, 242, 227, 0.99);
 }
 
+/* 标签密度三档（P2-01）：当前站与搜索命中用朱砂压住，行迹相关站换成石青下的深墨绿，
+   抽样出来的普通站保持原色 —— 一眼能分出「必须读的」和「顺带看的」。 */
+.pinlabel.cur .pin-label,
+.pinlabel.hit .pin-label {
+  fill: var(--cinnabar);
+  font-weight: 700;
+}
+.pinlabel.cur .pin-label { stroke-width: calc(4.2px * var(--u, 1)); }
+.pinlabel.hit .pin-label {
+  text-decoration: underline;
+  text-decoration-color: rgba(176, 58, 46, 0.72);
+}
+.pinlabel.route .pin-label { fill: rgba(45, 74, 58, 0.95); }
+
 .pin.past .ring { fill: var(--cinnabar); stroke: var(--cinnabar-deep); }
 .pin.past .dot { fill: var(--paper-light); }
 .pin.past .tick-no { fill: #fdf3df; }
