@@ -3,98 +3,16 @@
 > 每轮迭代前先读本文，迭代后必须更新。字段：轮次 / 交付物 / 已知问题 / 环境。
 
 ## 迭代记录
-### 第 45 轮（2026-11-27）：孙悟空纸偶 v3（铰链版 18 卡）
 
-- `scenes/huoyan/wukong.js` 重写：18 张卡、肩→肘与髋→膝两级转轴（8 个 Group）、配色改用铰链设计图那族。
-- 验收：`cards 158`、`clips []`、`buildMs 443–480ms`、脚底 `y=0.000`、髋反相 0.358/−0.438、膝 0.213/0.535、肘静止 −0.10。
-- 版本：`wukong.js?v=9`、`scene.js?v=45`。
-- 人物观感（像不像参考图）需人工判读，截图 `.tmp/r45-wukong-v3-scene.png` / `-test2.png`。
+_（新的在上；第 81 轮为最新）_
+### 第 82 轮（2026-11-30）：P2-05 根文档与实际状态一致
 
-### 第 46 轮（2026-11-27）：P5-9 前景纸件（77 片 + 近地印刷）
-
-- 新建 `scenes/huoyan/props.js`：16 组、77 片纸件（岩石/枯草/断旗杆/骨片干柴）+ 10 粒碎纸砾，全部落在清晰带 `z ∈ [-16.4, 14.2]`，同簇 z 间隔 0.09、每片 z 唯一，`res 0.8–1.0`、`order 39–53`，不设 solid（不挡走位）。
-- `scene.js` 的 `printGround` 追加近地印刷：240 块露石面（硬边 + 淡填）、340 簇砾石、320 条干裂短划，母题线宽按 `nearPx = (ppu/22) * 1.15` 缩放，保证在 1256 宽截图里不被 measure 的重采样糊掉。
-- 指标（基线 → 终值）：`printDetail 0.008 → 0.044`、`flatPct 92.5 → 63.4`（PASS）、`barePct 93.2 → 72.9`、`localContrast 0.026 → 0.059`；**17 PASS / 3 WARN**（余 printDetail、localContrast、barePct 三项，书面结论已写进 046）。
-- 失败实验并已回退：在近地再加 90 块「深赭第三色阶斑」→ `printDetail` 反跌到 0.013、`flatPct` 升到 85.7；原因是内部纯色、边缘梯度不到 `>0.10` 门限，对 measure 只是更大片平色。删该段后版本抬回 51 复测。
-- 不回退：`cards 217`（目标 180–250）、`clips []`、`buildMs 464ms`、`walkPath 3/3`；版本 `props.js?v=2`、`scene.js?v=51`。
-- 仍**无肉眼判读**（`bcdp_screenshot`/`read_image` 只回元数据），未做 A/B 盲评。见 `docs/ITERATIONS/046-foreground-props.md`。
-
-### 第 60 轮（2026-11-29）：P6-1 黑风山纸模场景（Q13）
-
-- 新场景 `scenes/heifeng/`（目录名必须等于站 id，`openScene()` 按 id 拼路径）：林地印花（苔/落叶/碎石）、两层山影、黑风洞三层收口 + 挖出来的墨环、洞里供台与袈裟、熊罴怪六卡（点人 / E 说话，四句据 16–17 回改写）。
-- 主站：`app.js` 的 `SCENE_STATIONS` 加 `heifeng`，新增 `SCENE_LABEL`（火焰山 / 黑风山），详情卡按钮文案随站走；`index.html` 抬 `app.js?v=63`。
-- 实测：`ready true / cards 111 / clips [] / buildMs 640`、`walkPath 3/3`、`?test` 对话开合正常（徽标「据第16–17回改写，非原文」）；主站 `#s=12&scene=heifeng` → iframe `ready true / cards 111`。
-- `measure.py` 4 WARN（`printDetail 0.028 / localContrast 0.053 / barePct 87.3`）。
-- 决策收口：D-01 悟空保持现状、D-04 顺序照默认、D-07 放宽为 ≥12（Q9 标 ✅）。
-- 推送：`090c312` 已提交；`git push` 报 `Recv failure: Connection was reset` → **待推**（下轮末尾再试一次）。
-
-### 第 59 轮（2026-11-27）：小米交付包按当前代码重打（Q12）
-
-- 旧包 24 文件、`921,394 B`，缺 `scenes/huoyan/print.js`（第 50 轮）与 `assets/vendor/geo-inline.js`（第 57 轮）——包里其实是第 52 轮左右的代码。
-- 新增 `scripts/pack-delivery.py`（白名单 26 项 + 固定时间戳 + 断言 + 逐文件清单）与包内 `README.md`（1,658 B，写清双击与服务两种打开方式）；新增 `scripts/check-pack.mjs` 并并入 `check-all`（现 **5 项**）：dist↔仓库同大小、zip↔dist 一一对应、根有 `index.html`/`README.md`、无越界与禁用扩展名；交付目录不存在时 `SKIP`。
-- 新包：**27 文件 / 4,241,430 B 解压 / 1,155,864 B zip / sha256 `ce5488eb…aea0`**（连跑两次一致）；`zipfile.testzip()` → `zip ok`。
-- 运行期：`http://127.0.0.1:8124/dist/index.html` `pins 48`、三图层各 1、`geo true`、`jsonReqs 0`；`#scene=huoyan` 子页 `ready true / cards 203 / clips 0 / buildMs 590`。`file://` 双击主站同样 `pins 48`、`jsonReqs 0`；但 `file://…/scenes/huoyan/index.html` 下 `__papercraft` 不存在（模块被 CORS 拦，`#fallback` 都来不及显示）→ 场景仍须本地服务，已写进包内 README 与校验摘要。
-- `校验摘要.md` 数值与「本地启动方式」「已知限制 1」同步改写；负向测试：`dist/assets/js/app.js` 截短 1 字节 → `check-pack` 退出码 1 并指名该文件，复原后 OK。
-- 遗留：`file://` 进场景白屏未给「请用服务打开」的引导文案；白名单手写、加文件要同步；未做「从 zip 解压后再启服务」的复核。见 `docs/ITERATIONS/059-micromi-pack.md`。
-
-### 第 58 轮（2026-11-27）：`capture.py --from-dir`（Q11）
-
-- `scripts/papercraft/capture.py` 加 `--from-dir` / `--sheet` / `--cols` / `--cell-height` 与 `sheet_from_dir()`；
-  先处理 `--from-dir` 再 import playwright，无 Playwright 也能用；无 Pillow 回退 HTML 拼版。
-- 实测：两张 1233×760 截图 → `q11-sheet.png`（**2502×802**），两格均非纯色、底色为纸色；系统 python 出 `fallback.html`。
-
-### 第 57 轮（2026-11-27）：`file://` 双击即开（Q10）
-
-- 新增 `scripts/build-geo-inline.mjs` → `assets/vendor/geo-inline.js`（638041 B，`window.__XIYOU_GEO = {land, china}`）；
-  `index.html` 在 `topojson-client` 之后引入，`loadGeodata()` 优先用内联、缺失时回退 `fetch`。
-- 实测 `file://` 与 `http://` 都是：图钉 48、`.land/.province/.nine-dash` 各 1 条、`.border` 0、json 请求 0；
-  `#base=modern` 下省界 `display:inline`。README 改回「双击即开」。
-
-### 第 56 轮（2026-11-27）：手机横屏地图带（Q9）
-
-- `buildProjection()` 加短屏档（`top 74 / bottom 100`），矮屏详情卡改 292×108 竖卡，`.pin-label` 字号变量化（矮屏 9.6px），
-  `declutter()` 盒模型改读实测字号，新增 `CAND_EXTRA` 十二位与 `pinR` 分档（矮屏 4.6U）。
-- 640×360：地图带 215px、浮层重叠 0、可见标签 **9 → 12**；1440 可见 44、390 可见 13，均无出屏。
-- 「可见标签 ≥20」实测不可达（图钉障碍设为 0 时上限 26，真实规则下 12），已登记 `D-07` 待用户拍板。
-
-### 第 75 轮（2026-11-30）：批次 2 返工（四景纸偶挂载／黑风洞供台层次／近距名牌）
-
-- 根因：`scenes/{heifeng,baihu,pansi,shituo}/scene.js` 都调了 `H.setHero(...)`，却都少了火焰山 `scenes/huoyan/scene.js:224` 那行 `H.scene.add(wk.handle.pivot);` —— 纸偶 Group 没进场景图，屏幕上只剩投影出来的名牌。已在四景各补该行（`heifeng v=8`、`baihu v=5`、`pansi v=5`、`shituo v=5`）。
-- 证据（隐藏纸偶同机位 A/B，胸口 100×100 取样）：暗像素 黑风山 18.3%→0、白虎岭 18.6%→0（4276/10000 px 变化）、盘丝洞 32.3%→6.8（4926/10000）、狮驼岭 16.9%→0（4237/10000）；`wukong-torso` 父链可到 `__papercraft.scene`。
-- 黑风洞：供台 `z` 由 `CAVE_Z - 3.4` 提到 `CAVE_Z - 0.74`、袈裟 `- 3.2 → - 0.66`（洞底实心卡在 `- 0.9`），尺寸各收一档并加金色裁切边；洞口多边形内平均亮度 56.4 → 69.6（+23%）。
-- 名牌：正对熊罴怪机位横向间隔 5px → 14px（近距 `dx 60` + 抬高 `16px`）。
-- 截图：`.tmp/p135-{heifeng,baihu,pansi,shituo}-{entry,near}.png`（桌面）、`-390.png`（窄屏入场）。
-- 未验证：供台「从洞口读出来」的观感、窄屏靠近帧、四景 390 的 measure 差值（重采样不可比）。
-
-### 第 74 轮（2026-11-30）：P1-03e 狮驼岭视觉 + 批次 2 收口
-
-- `focus: [0, 2.2, -14]`；新增 `crest()` 给三层山脊各压一条窄纸（骨白 1.1 / 石青 0.9 / 赭 0.8 单位）；骷髅加 `P.outline(C.ink, α0.34)` 剪影边；名牌 `dLion > 8` 隐去。
-- **坑**：窄条带 `withPrint` 时 `buildMs 850 → 48286 ms`（三条 96×22 单位的大卡按面积铺印花）；改纯 `P.fill()` 后 995 ms。
-- 验收：入场 `dofSpread 5.97 → 4.44`、`flatPct 75.1 → 71.1`、`printDetail 0.017 → 0.020`，WARN 5 持平；窄屏 `11.10 → 8.02`；`cards 184 / clips [] / buildMs 877`。
-- 批次 2 五景（黑风山 `f14e226`、白虎岭 `c2d2b83`、盘丝洞 `ae53912`、狮驼岭本轮）全部完成，对照表见 `docs/ITERATIONS/074-p1-03e-shituo.md`。
-
-### 第 73 轮（2026-11-30）：P1-03d 盘丝洞视觉
-
-- 蛛丝 `spoke(a, 6.4, 0.035 → 0.058)`、弧丝 0.05 → 0.075：68 单位远处由 0.8 屏幕像素变 1.3，网才「看得见」。
-- 名牌 `dSpider > 8` 挂 `.far`；走近 4.6 单位内主角名牌右移 64px。
-- 焦点 `focus: [0, 2.6, -10]` 试过：1256 入场 `dofSpread 5.50 → 5.59`、窄屏 `6.58 → 9.61`（更糊），**已删**。
-- 验收：入场 4 WARN 持平（`printDetail 0.011 / localContrast 0.039 / flatPct 80.8`）；`cards 100 / clips [] / buildMs 2276`；`walkPath 1/1`、`E` 开对话、`Escape` 收。
-
-### 第 72 轮（2026-11-30）：P1-03c 白虎岭视觉
-
-- `scenes/baihu/scene.js` 加 `focus: [0, 1.8, -11]`，主角 52 / 坟冢 62 / 白骨夫人 65 同进清晰带；坟冢位置未动。
-- 土丘 `innerShade` α 0.36 → 0.44，加骨色裁切边 `P.outline(C.bone, {widthPx:2.0, alpha:0.42})`。
-- 名牌 `dBone > 8` 隐去；走近 4.6 单位内主角名牌右移 64px（原先 52px 会与 64px 宽的「白骨夫人」右缘叠 4px）。
-- 验收 1256：入场 `dofSpread 6.84 → 4.88`、`flatPct 70.4 → 65.9`、`printDetail 0.022 → 0.025`、`localContrast 0.044 → 0.046`，WARN 6 → 4；窄屏 `dofSpread 11.00 → 6.02`。`buildMs 2055 → 2002`，`cards 108 / clips []`。
-- 回归：`walkPath 1/1`、`E` 开对话、`Escape` 收、390 入场 `cards 100`。
-
-### 第 71 轮（2026-11-30）：P1-03b 黑风山视觉
-
-- `scenes/heifeng/scene.js` 加 `focus: [0, 2.4, -12]`，让主角（约 54）与黑风洞（约 71）同时落进 ±30% 的可读清晰带（45–84）；不加 `focus` 时洞口在带外，是这轮「洞口发糊」的真正原因。
-- 熊罴怪名牌 `dBear > 8` 挂 `.far`（隐去），走近 2.8 单位时出现；两张名牌在 4.6 单位内错开 52px，不再叠成一团。
-- 验收 1256：入场 `focusHeight 0.508 → 0.599`、`printDetail 0.024 → 0.027`、`localContrast 0.050 → 0.052`，WARN 4 → 3；接近帧持平；窄屏 7 WARN 前后一致（重采样分辨率问题）。
-- 回归：`cards 111 / clips []`、`walkPath 1/1`、`E` 开对话、`Escape` 收对话、390 入场 `cards 100`。
-- `scenes/heifeng/index.html` 抬 `scene.js?v=6`。
+- `README.md`：`check-all` 由「三条」改「五条」并新增「交付包」条目；文件结构补 `check-china.mjs`/`check-pack.mjs`/`pack-delivery.py` 与 `scenes/`、`docs/`、`pic/`。
+- `docs/PAPERCRAFT-IMPLEMENTATION.md`：标题改「v2 · 已执行」，状态行改成五景清单 + 共用运行时位置 + 轮次区间；「不做其它四个场景」加删除线与实际结果说明。
+- `docs/PLAN.md`：「须 OK：4 项」→「5 项」并列出五项，新增路线图指引。
+- `docs/STATE.md`：「迭代记录」36 个小节按轮次倒序排列。
+- 验收：`check-all` 5 项通过；grep 无「三条校验 / 4 项 / 尚未执行」残留。
+- 提交：`P2-05 根文档与实际状态一致…`。
 
 ### 第 81 轮（2026-11-30）：P2-04 ZIP 内容完整性
 
@@ -135,6 +53,45 @@
 - 按缩放分档：全图抽样每四站、中度每两站、近距全部参与；当前站、搜索命中、重点站与人物行迹优先。
 - 1256×774：全图 16 条、中度 22 条、近距 16/9 条；390 可见 26 重叠 0；640×360 可见 10 重叠 0（与 D-07 的 12 差 2，原因见 077）。
 - 版本：`app.js?v=78`、`style.css?v=64`。
+
+### 第 75 轮（2026-11-30）：批次 2 返工（四景纸偶挂载／黑风洞供台层次／近距名牌）
+
+- 根因：`scenes/{heifeng,baihu,pansi,shituo}/scene.js` 都调了 `H.setHero(...)`，却都少了火焰山 `scenes/huoyan/scene.js:224` 那行 `H.scene.add(wk.handle.pivot);` —— 纸偶 Group 没进场景图，屏幕上只剩投影出来的名牌。已在四景各补该行（`heifeng v=8`、`baihu v=5`、`pansi v=5`、`shituo v=5`）。
+- 证据（隐藏纸偶同机位 A/B，胸口 100×100 取样）：暗像素 黑风山 18.3%→0、白虎岭 18.6%→0（4276/10000 px 变化）、盘丝洞 32.3%→6.8（4926/10000）、狮驼岭 16.9%→0（4237/10000）；`wukong-torso` 父链可到 `__papercraft.scene`。
+- 黑风洞：供台 `z` 由 `CAVE_Z - 3.4` 提到 `CAVE_Z - 0.74`、袈裟 `- 3.2 → - 0.66`（洞底实心卡在 `- 0.9`），尺寸各收一档并加金色裁切边；洞口多边形内平均亮度 56.4 → 69.6（+23%）。
+- 名牌：正对熊罴怪机位横向间隔 5px → 14px（近距 `dx 60` + 抬高 `16px`）。
+- 截图：`.tmp/p135-{heifeng,baihu,pansi,shituo}-{entry,near}.png`（桌面）、`-390.png`（窄屏入场）。
+- 未验证：供台「从洞口读出来」的观感、窄屏靠近帧、四景 390 的 measure 差值（重采样不可比）。
+
+### 第 74 轮（2026-11-30）：P1-03e 狮驼岭视觉 + 批次 2 收口
+
+- `focus: [0, 2.2, -14]`；新增 `crest()` 给三层山脊各压一条窄纸（骨白 1.1 / 石青 0.9 / 赭 0.8 单位）；骷髅加 `P.outline(C.ink, α0.34)` 剪影边；名牌 `dLion > 8` 隐去。
+- **坑**：窄条带 `withPrint` 时 `buildMs 850 → 48286 ms`（三条 96×22 单位的大卡按面积铺印花）；改纯 `P.fill()` 后 995 ms。
+- 验收：入场 `dofSpread 5.97 → 4.44`、`flatPct 75.1 → 71.1`、`printDetail 0.017 → 0.020`，WARN 5 持平；窄屏 `11.10 → 8.02`；`cards 184 / clips [] / buildMs 877`。
+- 批次 2 五景（黑风山 `f14e226`、白虎岭 `c2d2b83`、盘丝洞 `ae53912`、狮驼岭本轮）全部完成，对照表见 `docs/ITERATIONS/074-p1-03e-shituo.md`。
+
+### 第 73 轮（2026-11-30）：P1-03d 盘丝洞视觉
+
+- 蛛丝 `spoke(a, 6.4, 0.035 → 0.058)`、弧丝 0.05 → 0.075：68 单位远处由 0.8 屏幕像素变 1.3，网才「看得见」。
+- 名牌 `dSpider > 8` 挂 `.far`；走近 4.6 单位内主角名牌右移 64px。
+- 焦点 `focus: [0, 2.6, -10]` 试过：1256 入场 `dofSpread 5.50 → 5.59`、窄屏 `6.58 → 9.61`（更糊），**已删**。
+- 验收：入场 4 WARN 持平（`printDetail 0.011 / localContrast 0.039 / flatPct 80.8`）；`cards 100 / clips [] / buildMs 2276`；`walkPath 1/1`、`E` 开对话、`Escape` 收。
+
+### 第 72 轮（2026-11-30）：P1-03c 白虎岭视觉
+
+- `scenes/baihu/scene.js` 加 `focus: [0, 1.8, -11]`，主角 52 / 坟冢 62 / 白骨夫人 65 同进清晰带；坟冢位置未动。
+- 土丘 `innerShade` α 0.36 → 0.44，加骨色裁切边 `P.outline(C.bone, {widthPx:2.0, alpha:0.42})`。
+- 名牌 `dBone > 8` 隐去；走近 4.6 单位内主角名牌右移 64px（原先 52px 会与 64px 宽的「白骨夫人」右缘叠 4px）。
+- 验收 1256：入场 `dofSpread 6.84 → 4.88`、`flatPct 70.4 → 65.9`、`printDetail 0.022 → 0.025`、`localContrast 0.044 → 0.046`，WARN 6 → 4；窄屏 `dofSpread 11.00 → 6.02`。`buildMs 2055 → 2002`，`cards 108 / clips []`。
+- 回归：`walkPath 1/1`、`E` 开对话、`Escape` 收、390 入场 `cards 100`。
+
+### 第 71 轮（2026-11-30）：P1-03b 黑风山视觉
+
+- `scenes/heifeng/scene.js` 加 `focus: [0, 2.4, -12]`，让主角（约 54）与黑风洞（约 71）同时落进 ±30% 的可读清晰带（45–84）；不加 `focus` 时洞口在带外，是这轮「洞口发糊」的真正原因。
+- 熊罴怪名牌 `dBear > 8` 挂 `.far`（隐去），走近 2.8 单位时出现；两张名牌在 4.6 单位内错开 52px，不再叠成一团。
+- 验收 1256：入场 `focusHeight 0.508 → 0.599`、`printDetail 0.024 → 0.027`、`localContrast 0.050 → 0.052`，WARN 4 → 3；接近帧持平；窄屏 7 WARN 前后一致（重采样分辨率问题）。
+- 回归：`cards 111 / clips []`、`walkPath 1/1`、`E` 开对话、`Escape` 收对话、390 入场 `cards 100`。
+- `scenes/heifeng/index.html` 抬 `scene.js?v=6`。
 
 ### 第 70 轮（2026-11-29）：批次 1 返工（P1-01 / P1-02 / P1-03a）
 
@@ -216,6 +173,44 @@
 - `measure.py --compact`：`lumaP50 0.74 / flatPct 67.5 / printDetail 0.023 / localContrast 0.044 / barePct 80.2`，4 WARN。
 - 交付包重打 31 文件 / 4,278,354 B / zip 1,171,132 B / sha256 `6cf5d151…3c3d657b`。
 
+### 第 60 轮（2026-11-29）：P6-1 黑风山纸模场景（Q13）
+
+- 新场景 `scenes/heifeng/`（目录名必须等于站 id，`openScene()` 按 id 拼路径）：林地印花（苔/落叶/碎石）、两层山影、黑风洞三层收口 + 挖出来的墨环、洞里供台与袈裟、熊罴怪六卡（点人 / E 说话，四句据 16–17 回改写）。
+- 主站：`app.js` 的 `SCENE_STATIONS` 加 `heifeng`，新增 `SCENE_LABEL`（火焰山 / 黑风山），详情卡按钮文案随站走；`index.html` 抬 `app.js?v=63`。
+- 实测：`ready true / cards 111 / clips [] / buildMs 640`、`walkPath 3/3`、`?test` 对话开合正常（徽标「据第16–17回改写，非原文」）；主站 `#s=12&scene=heifeng` → iframe `ready true / cards 111`。
+- `measure.py` 4 WARN（`printDetail 0.028 / localContrast 0.053 / barePct 87.3`）。
+- 决策收口：D-01 悟空保持现状、D-04 顺序照默认、D-07 放宽为 ≥12（Q9 标 ✅）。
+- 推送：`090c312` 已提交；`git push` 报 `Recv failure: Connection was reset` → **待推**（下轮末尾再试一次）。
+
+### 第 59 轮（2026-11-27）：小米交付包按当前代码重打（Q12）
+
+- 旧包 24 文件、`921,394 B`，缺 `scenes/huoyan/print.js`（第 50 轮）与 `assets/vendor/geo-inline.js`（第 57 轮）——包里其实是第 52 轮左右的代码。
+- 新增 `scripts/pack-delivery.py`（白名单 26 项 + 固定时间戳 + 断言 + 逐文件清单）与包内 `README.md`（1,658 B，写清双击与服务两种打开方式）；新增 `scripts/check-pack.mjs` 并并入 `check-all`（现 **5 项**）：dist↔仓库同大小、zip↔dist 一一对应、根有 `index.html`/`README.md`、无越界与禁用扩展名；交付目录不存在时 `SKIP`。
+- 新包：**27 文件 / 4,241,430 B 解压 / 1,155,864 B zip / sha256 `ce5488eb…aea0`**（连跑两次一致）；`zipfile.testzip()` → `zip ok`。
+- 运行期：`http://127.0.0.1:8124/dist/index.html` `pins 48`、三图层各 1、`geo true`、`jsonReqs 0`；`#scene=huoyan` 子页 `ready true / cards 203 / clips 0 / buildMs 590`。`file://` 双击主站同样 `pins 48`、`jsonReqs 0`；但 `file://…/scenes/huoyan/index.html` 下 `__papercraft` 不存在（模块被 CORS 拦，`#fallback` 都来不及显示）→ 场景仍须本地服务，已写进包内 README 与校验摘要。
+- `校验摘要.md` 数值与「本地启动方式」「已知限制 1」同步改写；负向测试：`dist/assets/js/app.js` 截短 1 字节 → `check-pack` 退出码 1 并指名该文件，复原后 OK。
+- 遗留：`file://` 进场景白屏未给「请用服务打开」的引导文案；白名单手写、加文件要同步；未做「从 zip 解压后再启服务」的复核。见 `docs/ITERATIONS/059-micromi-pack.md`。
+
+### 第 58 轮（2026-11-27）：`capture.py --from-dir`（Q11）
+
+- `scripts/papercraft/capture.py` 加 `--from-dir` / `--sheet` / `--cols` / `--cell-height` 与 `sheet_from_dir()`；
+  先处理 `--from-dir` 再 import playwright，无 Playwright 也能用；无 Pillow 回退 HTML 拼版。
+- 实测：两张 1233×760 截图 → `q11-sheet.png`（**2502×802**），两格均非纯色、底色为纸色；系统 python 出 `fallback.html`。
+
+### 第 57 轮（2026-11-27）：`file://` 双击即开（Q10）
+
+- 新增 `scripts/build-geo-inline.mjs` → `assets/vendor/geo-inline.js`（638041 B，`window.__XIYOU_GEO = {land, china}`）；
+  `index.html` 在 `topojson-client` 之后引入，`loadGeodata()` 优先用内联、缺失时回退 `fetch`。
+- 实测 `file://` 与 `http://` 都是：图钉 48、`.land/.province/.nine-dash` 各 1 条、`.border` 0、json 请求 0；
+  `#base=modern` 下省界 `display:inline`。README 改回「双击即开」。
+
+### 第 56 轮（2026-11-27）：手机横屏地图带（Q9）
+
+- `buildProjection()` 加短屏档（`top 74 / bottom 100`），矮屏详情卡改 292×108 竖卡，`.pin-label` 字号变量化（矮屏 9.6px），
+  `declutter()` 盒模型改读实测字号，新增 `CAND_EXTRA` 十二位与 `pinR` 分档（矮屏 4.6U）。
+- 640×360：地图带 215px、浮层重叠 0、可见标签 **9 → 12**；1440 可见 44、390 可见 13，均无出屏。
+- 「可见标签 ≥20」实测不可达（图钉障碍设为 0 时上限 26，真实规则下 12），已登记 `D-07` 待用户拍板。
+
 ### 第 55 轮（2026-11-27）：中文排版（Q8）
 
 - 纸片 UI 两处字族把平台楷/宋提到 `"Noto Serif SC"` 之前（新增 `--pd-serif` / `--pd-kai`），对话正文改用楷体、名牌仍用宋体；主站 `--serif` 同步调整，3 处硬写字族改 `var(--serif)`。
@@ -283,6 +278,22 @@
 - 间隔由 `8.5 | 27.7 | 19.1 | 4.3 | 2.1 | 38.3` 变成 `8.5 | 12.8 | 14.9 | 8.5 | 10.6 | 4.3 | 2.1 | 17.0 | 21.3`，最大空档 38.3 → 21.3。
 - 验证：1256（轴宽 790）/1440（974）/390（312）三档都是 8 签、两两 rect 同行重叠 0；390 下收起为 8.5px 圆点，火焰山落第二行；点击 `data-order=10/21/37` 分别跳到 `#s=10`「第 14 回　心猿归正 · 六贼无踪」、`#s=21`「第 40 – 42 回」、`#s=37`「第 74 – 77 回」，`.tl-key.active` 正确。
 - `node --check data.js` 通过、`check-all` 4 项通过；`data.js?v=54`。仍无肉眼判读。见 `docs/ITERATIONS/047-timeline-keys.md`。
+
+### 第 46 轮（2026-11-27）：P5-9 前景纸件（77 片 + 近地印刷）
+
+- 新建 `scenes/huoyan/props.js`：16 组、77 片纸件（岩石/枯草/断旗杆/骨片干柴）+ 10 粒碎纸砾，全部落在清晰带 `z ∈ [-16.4, 14.2]`，同簇 z 间隔 0.09、每片 z 唯一，`res 0.8–1.0`、`order 39–53`，不设 solid（不挡走位）。
+- `scene.js` 的 `printGround` 追加近地印刷：240 块露石面（硬边 + 淡填）、340 簇砾石、320 条干裂短划，母题线宽按 `nearPx = (ppu/22) * 1.15` 缩放，保证在 1256 宽截图里不被 measure 的重采样糊掉。
+- 指标（基线 → 终值）：`printDetail 0.008 → 0.044`、`flatPct 92.5 → 63.4`（PASS）、`barePct 93.2 → 72.9`、`localContrast 0.026 → 0.059`；**17 PASS / 3 WARN**（余 printDetail、localContrast、barePct 三项，书面结论已写进 046）。
+- 失败实验并已回退：在近地再加 90 块「深赭第三色阶斑」→ `printDetail` 反跌到 0.013、`flatPct` 升到 85.7；原因是内部纯色、边缘梯度不到 `>0.10` 门限，对 measure 只是更大片平色。删该段后版本抬回 51 复测。
+- 不回退：`cards 217`（目标 180–250）、`clips []`、`buildMs 464ms`、`walkPath 3/3`；版本 `props.js?v=2`、`scene.js?v=51`。
+- 仍**无肉眼判读**（`bcdp_screenshot`/`read_image` 只回元数据），未做 A/B 盲评。见 `docs/ITERATIONS/046-foreground-props.md`。
+
+### 第 45 轮（2026-11-27）：孙悟空纸偶 v3（铰链版 18 卡）
+
+- `scenes/huoyan/wukong.js` 重写：18 张卡、肩→肘与髋→膝两级转轴（8 个 Group）、配色改用铰链设计图那族。
+- 验收：`cards 158`、`clips []`、`buildMs 443–480ms`、脚底 `y=0.000`、髋反相 0.358/−0.438、膝 0.213/0.535、肘静止 −0.10。
+- 版本：`wukong.js?v=9`、`scene.js?v=45`。
+- 人物观感（像不像参考图）需人工判读，截图 `.tmp/r45-wukong-v3-scene.png` / `-test2.png`。
 
 ## 第 44 轮（U-044-01/02/03）国界：从数据层绕开
 - 删 `assets/vendor/countries-110m.json` 与它的 `topojson.mesh` 用法；新增 `china-provinces.json`（DataV，582522 B，35 feature = 34 省级 + 1 条 `100000_JD` 九段线）。

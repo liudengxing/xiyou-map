@@ -36,7 +36,9 @@
 
 【一轮的边界】只做队列下一项，20–30 分钟做完，结束时页面必须能跑（主站能开、纸模 window.__papercraft.ready === true）。不顺手重构、不扩范围（无后端/登录/爬取）、不用 CDN、不自动播放音频、不用 alert/confirm、不留注释掉的死代码。
 
-【改完必做】① 抬缓存版本：改 assets/js/*、assets/css/*、index.html 就改 index.html 里对应 ?v=；改 scenes/huoyan/*.js 就改 index.html 的 scene.js?v=，并同步改 scene.js 里 import 的 ./xxx.js?v=（只抬一处等于没改）。② 自检：node --check + node scripts/check-all.mjs（须 OK：4 项全通过；本项新增数据或脚本就给 check-all 补一条）。③ 浏览器实测（ego 1256×774）：主站数 DOM 数量/计算样式/路径长度，纸模读 ready / cards() / clips() / buildMs / walkPath；不要以截图判读（截图只回元数据）。④ 场景观感用 scripts/papercraft/measure.py，记录 PASS/WARN 前后值。
+【改完必做】① 抬缓存版本：改 assets/js/*、assets/css/*、index.html 就改 index.html 里对应 ?v=；改 scenes/huoyan/*.js 就改 index.html 的 scene.js?v=，并同步改 scene.js 里 import 的 ./xxx.js?v=（只抬一处等于没改）。② 自检：node --check + node scripts/check-all.mjs（须 OK：5 项全通过 —— 站点/纹样/对比度/省界/交付包；本项新增数据或脚本就给 check-all 补一条）。③ 浏览器实测（ego 1256×774）：主站数 DOM 数量/计算样式/路径长度，纸模读 ready / cards() / clips() / buildMs / walkPath；不要以截图判读（截图只回元数据）。④ 场景观感用 scripts/papercraft/measure.py，记录 PASS/WARN 前后值。
+
+【优化路线图】P1/P2/P3 批次（验收口径、当前进度）在 `docs/OPTIMIZATION-ROADMAP.md`，与本队列并行；两边的「已完成」标注都要打。
 
 【每轮末文档，缺一不可】新建 docs/ITERATIONS/<NNN>-<slug>.md（做了什么、为什么、验收数字、改动文件、遗留、前向回滚步骤）；docs/CHANGELOG.md 追加 | NNN | 日期 时间 | 一句话 | 涉及文件 | U-NNN-01/02 |；更新 docs/STATE.md（第 N 轮 + 交付物尺寸）；docs/BACKLOG.md 打勾并写结论；docs/PLAN.md 队列行改 ✅。改动单元 ID 用 U-NNN-NN；回退只前向（写成「U-NNN-01（回退 U-MMM）」），禁止删除历史。
 

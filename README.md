@@ -60,7 +60,7 @@ python -m http.server 8123
 
 ## 数据从哪来
 
-- **一次跑完**：`node scripts/check-all.mjs` 会把下面三条校验依次跑一遍，末尾给一张汇总表，任一失败就非零退出（改完数据/样式跑这一条即可）。
+- **一次跑完**：`node scripts/check-all.mjs` 会把下面五条校验依次跑一遍，末尾给一张汇总表，任一失败就非零退出（改完数据/样式跑这一条即可）。
 
 - **回目一百回**：取自中文维基文库《西游记》目录，繁转简后录入 `assets/js/data.js` 的 `chapters`。
 - **八十一难名目**：第九十九回难簿原文，按次序录入 `nan`；其中第八十难「凌云渡脱胎」在难簿内，第八十一难「通天河遇鼋」是菩萨临时补入的，原文如此，未作改动。
@@ -72,6 +72,8 @@ python -m http.server 8123
 - **海面水纹**：32 簇波浪线，坐标必须落在开阔水域——改点后跑 `node scripts/check-seamarks.mjs` 校验（脚本用同一份 `land-110m.json` 与 `d3.geoContains` 逐点判陆地，有点落陆就非零退出）。
 - **边界数据**：改 `assets/vendor/china-provinces.json` 或底图代码后跑 `node scripts/check-china.mjs`——它校验 34 个省级轮廓（含台港澳）、唯一一条九段线要素、以及代码里不再出现被删的国界数据集。
 - **对比度**：① 收起态「第 47 – 49 难」那枚小徽标，文字与边框必须对底色达标（文字 ≥ 4.5:1、边框 ≥ 3:1）；② 八十一难抽屉里 81 个格子的数字分「未行 / 已行 / 当前」三态，都要 ≥ 4.5:1。改样式后跑 `node scripts/check-contrast.mjs` —— 它从 `style.css` 现读色值与 alpha，把纸底、卡顶/卡底渐变、吸顶卡头、抽屉渐变两端都算一遍取最差，不达标非零退出。
+
+- **交付包**：`西游记时序图-小米 vibeCoding 大赛/` 是本地打出来的交付产物（不进仓库）。改过任何运行时文件后跑 `node scripts/check-pack.mjs`——它逐文件比 `dist/` 与仓库的 SHA-256、再解开 zip 每个条目比 CRC-32 与 SHA-256；交付包不存在就输出 SKIP 并以 0 退出。重打用 `python scripts/pack-delivery.py`；负向用例（等长改动、条目替换、归档损坏、CRC 不符）用 `python scripts/check-pack-negative.py`。
 
 ## 文件结构
 
@@ -85,7 +87,13 @@ scripts/fetch.sh        取底图用的原始下载脚本
 scripts/check-seamarks.mjs  海纹坐标的水面校验（node，无第三方依赖）
 scripts/check-stations.mjs  站点/回目/难号与「关于」分类数字的一致性校验（node，无第三方依赖）
 scripts/check-contrast.mjs  徽标 + 81 难格子三态的 WCAG 对比度校验（node，无第三方依赖）
-scripts/check-all.mjs        一次跑完上面三条校验（node，无第三方依赖）
+scripts/check-china.mjs     省界与九段线、国界数据集不再加载（node）
+scripts/check-pack.mjs      交付包 dist/zip 与仓库文件逐条对 SHA-256 与 CRC-32（无包则 SKIP）
+scripts/check-all.mjs        一次跑完上面五条校验（node，无第三方依赖）
+scripts/pack-delivery.py     重打小米交付包（dist + zip + 校验摘要；需要 Python）
+scenes/                 五座纸模场景（huoyan / heifeng / baihu / pansi / shituo + shared + vendor）
+docs/                   迭代记录、状态、路线图、调研（ITERATIONS/ 逐轮）
+pic/                    宣传图（横屏 / 竖屏 / 压缩版）
 .tmp/                   调试图（iframe 预览页），可删
 ```
 
