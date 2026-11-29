@@ -93,7 +93,8 @@ heroTag.style.transform = 'translate(-50%,-100%) translate(' + (hx + dx).toFixed
 
 - 四景 `ready true`、`clips []`、`cards` 见上表；`walkPath` 黑风山 `1/1`、落点 `(0.00, -8.67)`。
 - 窄屏帧 `ready true`（黑风山 390 读数 `cards 118`）。
-- 未做：窄屏的「靠近」帧（本轮只截了 390 入场）；四景 390 的 `measure.py` 重采样不可比，故未列指标。
+- 窄屏「靠近」帧已补齐：`.tmp/p135-{heifeng,baihu,pansi,shituo}-390-near.png`（帧内 `place` 到 NPC 前，同一套 390×844 包装页）。
+- 未做：四景 390 的 `measure.py` 重采样不可比，故未列指标。
 
 ## 5. 遗留
 
