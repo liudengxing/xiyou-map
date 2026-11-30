@@ -4,6 +4,13 @@
 
 ## 迭代记录
 
+### 第 91 轮（`file://` 降级弹窗焦点闭环）
+
+- 问题：双击打开后降级弹窗里，从「返回舆图」Tab 两次会落到空白 iframe（反向同）；原因是 `about:blank` 的 iframe 默认仍在 Tab 顺序里，第 90 轮的 Tab 分支只接管了两个具体落点。
+- 改法：`showSceneFileGate()` 给 iframe `tabindex="-1"` + `aria-hidden="true"`；`openScene()` 正常路径清掉这两个属性；Tab 分支降级态无条件 `preventDefault`，只在「返回舆图 ⇄ 关闭」间循环。`app.js?v=97`。
+- 复验（包内副本 `file://`）：Tab/Shift+Tab 正反各两下都在两按钮间；Esc 关幕回焦原站点；HTTP 正常场景 Tab 仍能进 iframe、`ready true`。
+- 包：37 文件 / 4,381,699 B / ZIP 1,209,237 B / SHA-256 `ecec15dc…`；`check-all` 5 项、负向 6 例通过。
+- 未覆盖：Firefox/Safari 的焦点顺序、真实读屏、真机与旧 WebView。
 ### 第 90 轮（Codex 统一验收后的五项返工）
 
 - ① 三景主角虚化：根因是景深 `focus` 对准中景地标（`harness.js:467` 的 `focusBand 0.3`），主角在虚化带里；删 `focus` + `lens.focusBand 0.9 / ramp 0.55 / maxBlur 12`。边缘能量：黑风山 6.4→31.2、白虎岭 6.8→33.7、狮驼岭 6.0→30.2（盘丝洞参照 32.6）。
@@ -13,7 +20,7 @@
 - ⑤ WebGL 2 文案（README 两处 + 包内模板）、`data.js?v=57`、`app.js?v=96`；重打 37 文件 / 4,380,914 B / ZIP 1,208,952 B / SHA `6cedb05d34fd436d49cbf278957b2d7832e80154a212d5f417ff17bc330e4731`。
 - 复验：包内 HTTP 五景 ready（190/129/126/118/200，clips 0）、`file://` 双击 48 钉 81 格、引导自动出现、`check-all` 5 项。
 - 未覆盖：中景地标只量化未人眼看、Safari 焦点、真机与旧 WebView。
-_（新的在上；第 90 轮为最新）_
+_（新的在上；第 91 轮为最新）_
 ### 第 89 轮（最终发布复验）
 
 - 重打交付包：37 文件 / 解压 4,376,188 B / ZIP 1,207,130 B / SHA-256 `881e3391…`；解压到 `.tmp/release-check2/` 复验。

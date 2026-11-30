@@ -1248,6 +1248,11 @@
     }
     var gateEl = sceneModal.querySelector(".scene-gate");
     if (gateEl) gateEl.hidden = true;
+    // 回到正常路径：iframe 重新成为键盘落点（降级时被摘掉过）。
+    if (sceneIframe) {
+      sceneIframe.removeAttribute("tabindex");
+      sceneIframe.removeAttribute("aria-hidden");
+    }
     var want = "scenes/" + id + "/index.html?embed=1";
     if (sceneIframe.getAttribute("src") !== want) sceneIframe.setAttribute("src", want);
     // 先落在关闭按钮上：iframe 加载完再把焦点交给场景（load 里已有）
@@ -1260,7 +1265,14 @@
   function showSceneFileGate() {
     var frame = sceneFrame || (sceneModal && sceneModal.querySelector(".scene-frame"));
     if (!frame) return;
-    if (sceneIframe) sceneIframe.setAttribute("src", "about:blank");
+    if (sceneIframe) {
+      sceneIframe.setAttribute("src", "about:blank");
+      // 降级时这块 iframe 里只有 about:blank，没有任何可交互内容。
+      // 它默认仍然可聚焦，于是「关闭」之后的一下 Tab 会掉进空白 iframe（第 90 轮复验）。
+      // 让它彻底退出 Tab 顺序，键盘只在两个按钮之间循环。
+      sceneIframe.setAttribute("tabindex", "-1");
+      sceneIframe.setAttribute("aria-hidden", "true");
+    }
     var gate = frame.querySelector(".scene-gate");
     if (!gate) {
       gate = document.createElement("div");
@@ -2033,9 +2045,12 @@
           var backBtn = gate && !gate.hidden ? gate.querySelector(".sg-back-btn") : null;
           var onIframe = document.activeElement === sceneIframe;
           if (backBtn) {
-            // file:// 降级时只有两个落点：返回舆图 ⇄ 关闭
-            if (document.activeElement === backBtn && !ev.shiftKey) { ev.preventDefault(); if (cb) cb.focus(); }
-            else if (document.activeElement === cb && ev.shiftKey) { ev.preventDefault(); backBtn.focus(); }
+            // file:// 降级时闭环只有两个落点：返回舆图 ⇄ 关闭。
+            // 这里不交给原生 Tab —— 空白 iframe 曾经是第三个落点（第 90 轮复验）。
+            ev.preventDefault();
+            var cur = document.activeElement;
+            if (cur === backBtn) { if (cb) cb.focus(); }
+            else { backBtn.focus(); }   // 关闭按钮、空白 iframe、body 一律回到「返回舆图」
             return;
           }
           if (!onIframe && cb && document.activeElement === cb) {
