@@ -8,6 +8,7 @@ import { buildPeople } from './people.js?v=5';
 import { buildProps } from './props.js?v=2';
 import { withPrint } from './print.js?v=5';
 import { createDialog } from '../shared/dialog.js?v=2';
+import { addHotspots } from '../shared/hotspots.js?v=1';
 import * as THREE from 'three';
 
 // 调色板从主站宣纸色推导（实现文档 §5 PALETTE）：宣纸底、赭石、朱砂，阴影用暖赭，禁灰黑纯白
@@ -37,7 +38,7 @@ try {
     ground: C.page,
     heroHeight: 3.6,
     view: { pitch: 44, dist: 50, target: [0, 1.2, -4.5] },
-    lens: { fov: 28 },
+    lens: { fov: 28, focusBand: 0.66, ramp: 0.50, maxBlur: 13 },
     bounds: { x0: -56, x1: 56, z0: -46, z1: 34 },
     walkArea: { x0: -14, x1: 14, z0: -16, z1: 8 },
     camBox: { x0: -2, x1: 2, z0: -6, z1: -2 },
@@ -482,6 +483,26 @@ try {
   }, { x: CAVE_X - 2.6, z: -0.9, yaw: -0.28, scale: 1.35, order: 18, res: 1.4 });
   fanHinge.group.name = 'bajiaoshan';
   fanHinge.group.userData.fan = true;
+
+  // 从扇子的方向看过去，近层火焰向两侧倒伏，中间露出一段赭色通路。
+  const fireBreak = CAVE_X - 4.1;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 5; i++) {
+      const distance = 2.6 + i * 1.22;
+      const leaningFlame = flamePts.map(([x, y]) => [x + side * y * (0.52 - i * 0.047), y]);
+      H.popup(leaningFlame, flamePaint, {
+        x: fireBreak + side * distance, z: -7.0 - i * 1.05,
+        yaw: side * 0.13, scale: 1.12 + i * 0.21, res: 0.86, order: 11 + i,
+      });
+    }
+  }
+  for (const [shift, depth, scale] of [[-0.54, -5.7, 1], [0.7, -6.9, 0.83]]) {
+    H.popup([[-1.9, 0.05], [-0.8, 0.68], [0.2, 0.84], [1.82, 0.54],
+      [0.45, 0.62], [-0.65, 0.47]], (P) => { P.fill('#edbf81'); }, {
+      x: fireBreak + shift, z: depth, yaw: -0.37, scale, res: 0.8, order: 16,
+    });
+  }
+
   const pickFan = (ev) => {
     if (!canvas) return false;
     const r = canvas.getBoundingClientRect();
@@ -574,6 +595,12 @@ try {
     });
   }
 
+  addHotspots(H, dialog, [
+    ...people.map((p) => ({
+      name: p.name, position: [p.x, 5.8 * p.scale + 0.8, p.z], open: () => openPerson(p.id), talk: true,
+    })),
+    { name: '芭蕉扇', position: [fanHinge.x, 3.5, fanHinge.z], open: openFan },
+  ]);
   H.start();
 } catch (err) {
   // WebGL 不可用或运行时缺失：给出说明文字，不把控制台错误抛给用户

@@ -14,6 +14,7 @@ import { createHarness } from 'papercraft/harness.js';
 import { withPrint } from '../huoyan/print.js?v=5';
 import { buildWukong } from '../huoyan/wukong.js?v=13';
 import { createDialog } from '../shared/dialog.js?v=2';
+import { addHotspots } from '../shared/hotspots.js?v=1';
 import { createQuest } from '../shared/quest.js?v=1';
 
 const C = {
@@ -194,6 +195,21 @@ try {
     }, C, 'wall'), {
       x: CAVE_X + side * (4.2 + d), z: CAVE_Z - (i % 3) * 0.7, scale: s, res: 0.6, order: 8,
     });
+  }
+
+  // 近树把视线向洞口收拢，洞前中心留给袈裟、熊罴怪和走动路线。
+  const pineScreen = [[-0.90, 0], [-0.50, 1.65], [-0.63, 2.65], [-2.42, 3.22],
+    [-1.02, 3.63], [-2.68, 4.48], [-0.85, 4.58], [-1.34, 5.50], [-0.10, 5.28],
+    [0.48, 6.18], [0.69, 4.88], [2.50, 4.55], [1.25, 4.18], [2.65, 3.72],
+    [0.75, 3.28], [0.55, 1.9], [0.65, 0]];
+  for (const [x, z, scale, yaw, fill] of [[-8.7, -1.4, 1.42, 0.32, '#263e36'],
+    [9.1, -2.55, 1.56, -0.24, '#2c4438'], [-11.0, -9.2, 1.33, -0.14, '#385044'],
+    [10.5, -11.0, 1.20, 0.16, '#3a5042']]) {
+    H.popup(pineScreen, (P) => {
+      P.fill(fill);
+      P.innerShade(C.ink, { alpha: 0.43, blurPx: 7 });
+      P.outline('#647663', { widthPx: 0.11, alpha: 0.55 });
+    }, { x, z, yaw, scale, res: 0.9, order: 45 });
   }
 
   // ---- 山上的枯树与乱石（近中景，站在清晰带里） ----------------------------------
@@ -496,6 +512,10 @@ try {
   const tagV = new THREE.Vector3();
   const HEAD_Y = 2.62 * BEAR.scale;
 
+  addHotspots(H, dialog, [
+    { name: CASHA.name, position: [CAVE_X, 3.6, CAVE_Z - 0.66], open: openCasha },
+    { name: BEAR.name, position: [BEAR.x, HEAD_Y + 0.8, BEAR.z], open: openBear, talk: true },
+  ]);
   H.start();
 
   const clock = () => {

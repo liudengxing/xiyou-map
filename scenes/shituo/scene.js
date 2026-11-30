@@ -11,6 +11,7 @@ import { createHarness } from 'papercraft/harness.js';
 import { withPrint } from '../huoyan/print.js?v=5';
 import { buildWukong } from '../huoyan/wukong.js?v=13';
 import { createDialog } from '../shared/dialog.js?v=2';
+import { addHotspots } from '../shared/hotspots.js?v=1';
 import { createQuest } from '../shared/quest.js?v=1';
 
 const C = {
@@ -136,25 +137,33 @@ try {
 
   // ---- 岭上的骨塔：骷髅若岭，骸骨如林 ----------------------------------------
   const skullPts = [[-0.34, 0], [-0.4, 0.42], [-0.22, 0.66], [0.22, 0.66], [0.4, 0.42], [0.34, 0]];
-  const boneStack = (cx, cz, base, order) => {
+  const boneStack = (cx, cz, base, order, layers = 4) => {
     let s = 0;
-    const layers = 4;
     for (let L = 0; L < layers; L++) {
       const n = layers - L + 1;
       for (let i = 0; i < n; i++) {
         const off = (i - (n - 1) / 2) * 0.42;
-        H.popup(skullPts, withPrint((P) => {
+        const scale = base * (1 - L * 0.065);
+        const lift = L * 0.53 * base / scale;
+        const stackedSkull = skullPts.map(([x, y]) => [x, y + lift]);
+        H.popup(stackedSkull, withPrint((P) => {
           P.fill(s % 3 === 0 ? C.bone : C.boneD);
           P.innerShade(C.ink, { alpha: 0.4, blurPx: 5 });
-          P.outline(C.ink, { widthPx: 1.8, misregPx: [0.5, -0.6], alpha: 0.34 });
-          P.g.fillStyle = 'rgba(42,36,28,0.75)';
-          P.g.fillRect(P.box.x0 + P.box.w * 0.3, P.box.y0 + P.box.h * 0.45, 3, 3);
-          P.g.fillRect(P.box.x0 + P.box.w * 0.6, P.box.y0 + P.box.h * 0.45, 3, 3);
+          P.outline(C.ink, { widthPx: 0.05, misregPx: [0.01, -0.01], alpha: 0.72 });
+          P.draw((g, { box }) => {
+            g.fillStyle = '#382e25';
+            for (const side of [-1, 1]) {
+              g.beginPath();
+              g.ellipse(side * 0.145, box.y0 + box.h * 0.61, 0.085, 0.074, side * 0.16, 0, Math.PI * 2);
+              g.fill();
+            }
+            g.fillRect(-0.032, box.y0 + box.h * 0.36, 0.064, 0.072);
+          });
         }, C, 'hide'), {
           x: cx + off * base,
           z: cz + L * 0.06 - s * 0.004,
-          y: L * 0.52 * base,
-          scale: base * (1 - L * 0.08),
+          yaw: 0,
+          scale,
           res: 0.9,
           order: order + L,
         });
@@ -162,7 +171,7 @@ try {
       }
     }
   };
-  boneStack(-6.4, -13.2, 1.15, 18);
+  boneStack(-4.8, -12.8, 1.47, 18, 6);
   boneStack(7.2, -12.6, 0.95, 22);
   boneStack(-0.6, -16.4, 0.8, 26);
   boneStack(-10.8, -15.6, 1.0, 27);
@@ -173,27 +182,28 @@ try {
   const polePts = [[-0.07, 0], [-0.05, 4.4], [0.05, 4.4], [0.07, 0]];
   const flagPts = [[0, 0], [1.5, 0.12], [1.34, 0.8], [1.1, 1.34], [0.1, 1.42]];
   const flagHinges = [];     // 三面旗的旗面卡：点它就是「认这位大王」
-  const flagAt = (x, z, s, fill, order) => {
+  const flagAt = (x, z, s, fill, order, cut = flagPts) => {
     H.popup(polePts, withPrint((P) => {
       P.fill(C.ochreD);
       P.innerShade(C.ink, { alpha: 0.36, blurPx: 5 });
     }, C, 'hide'), { x, z, scale: s, res: 0.8, order, solid: 0.14 });
-    const banner = H.popup(flagPts, (P) => {
+    const banner = H.popup(cut.map(([px, py]) => [px, py + 3.0]), (P) => {
       P.fill(fill);
       P.innerShade(C.ink, { alpha: 0.24, blurPx: 5 });
+      P.outline('#b39154', { widthPx: 0.06, misregPx: [0.02, -0.01], alpha: 0.65 });
       P.g.strokeStyle = 'rgba(243,231,205,0.6)';
-      P.g.lineWidth = 2;
+      P.g.lineWidth = 0.05;
       P.g.beginPath();
-      P.g.moveTo(P.box.x0 + 3, P.box.y0 + P.box.h * 0.7);
-      P.g.lineTo(P.box.x1 - 4, P.box.y0 + P.box.h * 0.62);
+      P.g.moveTo(P.box.x0 + 0.14, P.box.y0 + P.box.h * 0.7);
+      P.g.lineTo(P.box.x1 - 0.34, P.box.y0 + P.box.h * 0.62);
       P.g.stroke();
-    }, { x: x + 0.1 * s, z: z - 0.1, y: 3.0 * s, scale: s, res: 0.9, order: order + 1, sway: 0.02 });
+    }, { x: x + 0.1 * s, z: z - 0.1, yaw: 0, scale: s, res: 0.9, order: order + 1, sway: 0.02 });
     flagHinges.push(banner);
     return banner;
   };
-  flagAt(-9.4, -10.8, 1.0, C.jade, 30);
-  flagAt(9.6, -10.2, 0.95, C.bone, 33);
-  flagAt(0.4, -14.4, 1.15, C.ember, 36);
+  flagAt(-9.4, -10.8, 1.24, '#33594b', 30);
+  flagAt(9.6, -10.2, 1.07, '#e3d8b0', 33, [[0, 0], [1.7, 0.1], [1.11, 0.7], [1.72, 1.22], [0, 1.35]]);
+  flagAt(0.4, -14.4, 1.42, C.ember, 36, [[0, 0], [1.72, 0.55], [1.89, 0.87], [1.24, 1.27], [0, 1.48]]);
 
   // ---- P3-05：三位大王各一面旗，点旗认人（第 74–77 回） -----------------------
   // 三面旗任意顺序可认；文案按第 74–77 回改写，不是原文。
@@ -515,6 +525,12 @@ try {
   const tagV = new THREE.Vector3();
   const HEAD_Y = 2.6 * LION.scale;
 
+  addHotspots(H, dialog, [
+    ...KINGS.map((king, i) => ({
+      name: king.entry.name, position: [king.flag.x + 0.8, 4.7, king.flag.z], open: () => openKing(i),
+    })),
+    { name: LION.name, position: [LION.x, HEAD_Y + 0.8, LION.z], open: openLion, talk: true },
+  ]);
   H.start();
 
   const tick = () => {

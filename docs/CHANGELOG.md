@@ -5,6 +5,9 @@
 
 | 轮次 | 时间 | 做了什么 | 涉及文件 | 改动单元 |
 | --- | --- | --- | --- | --- |
+| 095 | 2026-11-30 | 舆图取经队伍换分层纸偶，按既有西行曲线走动并随回目更新成员 | `assets/js/{app,paper-party}.js`、`assets/css/style.css`、`index.html`、交付清单、`docs/ITERATIONS/095-paper-party-walk.md` | U-095-01…U-095-02 |
+| 094 | 2026-11-30 | 九景增加 ✦ 互动提示，新建两界山「心猿归正」，时间轴区分开纸模和看回目，修窄屏书签遮挡 | `scenes/`、`assets/js/app.js`、`assets/css/style.css`、`index.html`、交付清单、`docs/ITERATIONS/094-scene-hotspots-timeline.md` | U-094-01…U-094-03 |
+| 093 | 2026-11-30 17:23 | 八景重构主画面，天庭增加雷将合围与王灵官，修复殿前键盘读线索，首次引导改八景 | 八个场景的 `scene.js` / `index.html`、主站 `assets/js/app.js` / `index.html`、`docs/ITERATIONS/093-scene-visual-revision.md` | U-093-01…U-093-03 |
 | 092 | 2026-11-30 15:52 | 补做三座纸模场景：花果山 · 水帘洞（109 卡，水帘+仙石 2/2）、天庭 · 大闹天宫（99 卡，灵霄殿+蟠桃园+八卦炉 3/3）、通天河 · 落水（103 卡，祭赛+破冰+老鼋 3/3）；四表注册主站与 `SCENE_API`、清单加 6 个文件、包内 README 改八座、修通天河两处真缺陷 | `scenes/{huaguo,tianting,tongtian}/`、`assets/js/app.js`、`index.html`、`scripts/{pack-manifest.json,pack-delivery.py}`、`README.md`、`docs/PAPERCRAFT-IMPLEMENTATION.md`、`西游记时序图-小米 vibeCoding 大赛/校验摘要.md`、`docs/ITERATIONS/092-three-new-scenes.md` | U-092-01…U-092-04 |
 | 091 | 2026-11-30 13:20 | `file://` 降级弹窗焦点闭环：iframe 挂 `tabindex=-1`/`aria-hidden` 退出 Tab 顺序，Tab 分支降级态无条件接管（返回 ⇄ 关闭），正常路径恢复 iframe 落点；包内 `file://` 实测 Tab/Shift+Tab 只在两按钮间循环 | `assets/js/app.js`、`index.html`、`docs/ITERATIONS/091-file-gate-focus.md` | U-091-01、U-091-02 |
 | 090 | 2026-11-30 12:40 | Codex 统一验收后五项返工：三景删 `focus` 并放宽 `focusBand`（主角边缘能量 6.0–6.8 → 30.2–33.7）、搜索回目分支补 `declutter()`（hit 2→0）、主站 Esc 先收子页对话 + Tab 在关闭按钮与 iframe 间循环 + 250ms 焦点兜底、`pack-manifest.json` 让 `check-pack` 查仓库/dist/zip 三处缺件（负向 6 例）、README 改 WebGL 2 与 `data.js?v=57`、重打 37 文件 SHA `6cedb05d…` | `assets/js/app.js`、`index.html`、`README.md`、`scripts/{pack-manifest.json,pack-delivery.py,check-pack.mjs,check-pack-negative.py}`、`scenes/{heifeng,baihu,shituo}/scene.js`、`西游记时序图-小米 vibeCoding 大赛/校验摘要.md`、`docs/ITERATIONS/090-rework-after-review.md` | U-090-01…U-090-05 |

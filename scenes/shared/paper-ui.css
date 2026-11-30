@@ -174,6 +174,58 @@
   display: block;
 }
 
+.pd-hotspots {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+.pd-hotspot {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fdf3df;
+  font: 12px/1.3 var(--pd-serif);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.pd-hotspot[hidden] { display: none; }
+.pd-hotspot::before {
+  content: '✦';
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #fdf3df;
+  border-radius: 50%;
+  background: #8c2b22;
+  box-shadow: 0 0 0 1px #8c2b22;
+}
+.pd-hotspot span {
+  position: absolute;
+  left: 37px;
+  padding: 4px 6px;
+  border: 1px solid #8c2b22;
+  background: #fdf3df;
+  color: #2a241c;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.pd-hotspot.right span { left: auto; right: 37px; }
+.pd-hotspot:hover span, .pd-hotspot:focus-visible span { opacity: 1; }
+.pd-hotspot:focus-visible { outline: none; }
+.pd-hotspot:focus-visible::before { outline: 2px solid #8c2b22; outline-offset: 3px; }
+.dialog-open .pd-hotspot { opacity: .16; pointer-events: none; }
+.dialog-open .pd-hotspot span { opacity: 0; }
+
 /* 启动闸门（P1-02）：模块没跑起来时也看得见的一段提示。 */
 .scene-gate[hidden] { display: none; }
 .scene-gate { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center;

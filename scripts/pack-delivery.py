@@ -37,9 +37,9 @@ README = """# 西游时序 · 取经路线交互舆图
 主舆图、时间轴、搜索、行程表、八十一难、人物行迹、古今地图切换都可正常使用。
 地图数据已内联在 `assets/vendor/geo-inline.js` 里，不会再发 JSON 请求。
 
-**二、本地静态服务**（八座纸模场景需要它）
+**二、本地静态服务**（九座纸模场景需要它）
 浏览器出于安全限制，不允许 `file://` 页面加载 ES Module（场景用的是 importmap + module），
-所以「火焰山 · 三调芭蕉扇」等八座 3D 纸模场景必须用下面这种方式打开：
+所以「火焰山 · 三调芭蕉扇」等九座 3D 纸模场景必须用下面这种方式打开：
 
 ```bash
 cd <本目录>
@@ -55,7 +55,7 @@ python -m http.server 8123 --bind 127.0.0.1
 - `assets/css/style.css` 样式
 - `assets/js/data.js` 回目/难号/站点/人物数据，`assets/js/app.js` 交互与绘制
 - `assets/vendor/` d3 v7、topojson-client、陆地与省级边界数据（含九段线，均本地）
-- `scenes/` 八座纸模场景：`huaguo/` 花果山、`tianting/` 天庭、`tongtian/` 通天河、`huoyan/` 火焰山、`heifeng/` 黑风山、`baihu/` 白虎岭、`pansi/` 盘丝洞、`shituo/` 狮驼岭；`scenes/shared/` 是场景共用的纸片对话框、目标条、纸面样式与启动闸门
+- `scenes/` 九座纸模场景：`huaguo/` 花果山、`tianting/` 天庭、`liangjie/` 两界山、`tongtian/` 通天河、`huoyan/` 火焰山、`heifeng/` 黑风山、`baihu/` 白虎岭、`pansi/` 盘丝洞、`shituo/` 狮驼岭。点场景内的 ✦ 纸签查看线索或对话。
 - `scenes/vendor/` three.js 与纸模运行时（含 `lib/`）
 
 ## 边界数据说明

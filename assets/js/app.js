@@ -507,44 +507,9 @@
       .style("font-size", (7.6 * U) + "px")
       .text(function (n) { return n.actIndex + 1; });
 
-    // 站上的小人：此刻队伍里有几个人就站几个（纸模剪影，排成一队，网游里那种「身边跟着」的感觉）
-    var partyG = pinSel.append("g").attr("class", "party").attr("aria-hidden", "true");
-    partyG.each(function (n) {
-      var mates = partyOf(n);
-      if (!mates.length) return;
-      var g = d3.select(this);
-      var figW = 3.5, gap = 1.6;
-      var totalW = mates.length * figW + (mates.length - 1) * gap;
-      mates.forEach(function (c, i) {
-        var x = -totalW / 2 + i * (figW + gap) + figW / 2;
-        var f = g.append("g").attr("class", "fig fig-" + c.id + (c.away ? " fig-away" : "") + (c.part ? " fig-part" : ""))
-          .attr("title", c.part ? c.name + "（第 " + c.back + " 回归队）" : null)
-          .attr("transform", "translate(" + (x * U) + "," + (9.4 * U) + ") scale(" + U + ")");
-        f.append("path").attr("d", "M-1.75,0 L1.75,0 L1.3,-4.7 L-1.3,-4.7 Z")
-          .attr("fill", c.color).attr("stroke", "rgba(42,36,28,.55)").attr("stroke-width", 0.32);
-        f.append("circle").attr("cx", 0).attr("cy", -5.95).attr("r", 1.4)
-          .attr("fill", c.color).attr("stroke", "rgba(42,36,28,.55)").attr("stroke-width", 0.32);
-        if (c.id === "wukong") {
-          // 金箍：一根朱砂短线，远看也能从队伍里认出猴王
-          f.append("path").attr("d", "M-1.5,-6.55 L1.5,-6.55")
-            .attr("stroke", "#b03a2e").attr("stroke-width", 0.5).attr("fill", "none");
-        }
-        if (c.id === "bailong") {
-          // 白龙马画成侧身小兽：多一个头颈与尾巴，别混进人形
-          f.append("path").attr("d", "M-2.2,-4.4 L-2.9,-6.2 L-2.05,-6.3 L-1.5,-4.9")
-            .attr("fill", c.color).attr("stroke", "rgba(42,36,28,.5)").attr("stroke-width", 0.3);
-        }
-      });
-    });
-
     // 标签单独一层，便于反缩放与避让
   }
 
-  /* 队伍：按 characters.from 的站序判断此刻谁已在队里 */
-  var charColors = {
-    tang: "#efe2c0", wukong: "#cf9a52", bailong: "#d9e2e6",
-    bajie: "#b3a394", shaseng: "#a98b5f"
-  };
   /* 一站往往跨几回（如长安 12–13、灵山 98–100），所以「在不在队伍」不能拿单个回目去比，
      要看角色在场区间与这一站回目区间有没有交集：有交集就算在场。 */
   function stationSpan(n) {
@@ -623,12 +588,86 @@
     return presentAt(n).map(function (c) {
       var st = charStatus(n, c.id);
       return {
-        id: c.id, name: c.short, color: charColors[c.id] || "#d7bd93",
+        id: c.id, name: c.short,
         away: !!st && st.kind === "away",
         part: !!st && st.kind === "part",
         back: st && st.kind === "part" ? st.back : 0
       };
     });
+  }
+
+  var partyLayer, partyRow, partyPoint, partyFacing = 1, partyFrame = 0;
+  var partyCharacters = ["wukong", "tang", "bailong", "bajie", "shaseng"];
+  var partyMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var routeSections = [];
+
+  function partyScale() {
+    return U * (W <= 620 ? 0.53 : 0.74);
+  }
+
+  function positionParty() {
+    if (!partyPoint) return;
+    var size = partyScale();
+    partyLayer.attr("transform", "translate(" + partyPoint.x + "," + partyPoint.y + ") scale(" + (1 / S.k) + ")");
+    partyRow.attr("transform", "translate(0," + (6 * U) + ") scale(" + (size * partyFacing) + "," + size + ")");
+  }
+
+  function drawParty(n) {
+    var mates = partyOf(n);
+    mates.sort(function (a, b) { return partyCharacters.indexOf(a.id) - partyCharacters.indexOf(b.id); });
+    partyLayer.attr("display", mates.length ? null : "none");
+    partyRow.selectAll(".fig").data(mates, function (c) { return c.id; }).join(function (enter) {
+      return enter.append("g")
+        .html(function (c) { return window.xiyouPaperFigure(c.id); });
+    }).attr("class", function (c) {
+      return "fig fig-" + c.id + (c.away ? " fig-away" : "") + (c.part ? " fig-part" : "");
+    }).style("--step-delay", function (_, i) { return (-0.21 * i) + "s"; })
+      .attr("transform", function (_, i) { return "translate(" + (i * 29 - (mates.length - 1) * 14.5 - 15) + ",0)"; });
+  }
+
+  function moveParty(from, next, animate) {
+    cancelAnimationFrame(partyFrame);
+    partyFrame = 0;
+    var previous = nodes[from];
+    var target = nodes[next];
+    var lo = Math.min(from, next), hi = Math.max(from, next);
+    var east = target._x > previous._x;
+    function settle() {
+      partyFrame = 0;
+      partyPoint = { x: target._x, y: target._y };
+      partyLayer.classed("walking", false);
+      drawParty(target);
+      positionParty();
+    }
+    if (!animate || partyMotion.matches || previous.act !== "journey" ||
+        target.act !== "journey" || lo === hi || hi - lo > 3 ||
+        routeSections.length !== nodes.length - JOURNEY_START - 1) {
+      // A map jump updates the formation directly at the selected chapter.
+      var onward = nodes[next + 1];
+      partyFacing = onward && onward.act === "journey" && onward._x > target._x ? -1 : 1;
+      settle();
+      return;
+    }
+    partyFacing = east ? -1 : 1;
+    var start = nodes[lo];
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M" + start._x + "," + start._y +
+      routeSections.slice(lo - JOURNEY_START, hi - JOURNEY_START).join(""));
+    var length = path.getTotalLength();
+    var duration = S.playing ? 2050 : 860;
+    var began = performance.now();
+    drawParty(previous);
+    partyLayer.classed("walking", true);
+    var forward = next > from;
+    function step(now) {
+      var progress = Math.min(1, (now - began) / duration);
+      if (progress >= 1 || partyMotion.matches) { settle(); return; }
+      var travelled = d3.easeCubicInOut(progress) * length;
+      partyPoint = path.getPointAtLength(forward ? travelled : length - travelled);
+      positionParty();
+      partyFrame = requestAnimationFrame(step);
+    }
+    step(began);
   }
 
   var labelSel;
@@ -658,6 +697,7 @@
     if (labelSel) labelSel.attr("transform", function (n) {
       return "translate(" + n._x + "," + n._y + ") scale(" + inv + ")";
     });
+    positionParty();
   }
 
   /* 标签避让：屏幕坐标下贪心去重叠 */
@@ -695,10 +735,12 @@
       var psx = n._x * t.k + t.x;
       var psy = n._y * t.k + t.y;
       if (psx < -60 || psx > W + 60 || psy < -40 || psy > H + 40) return;
-      // 队伍小人站在钉子下方约 9–15px 处，障碍框要一并盖住，否则标签会压到小人脸上
-      // 小人只站在「当前这一站」脚下：队伍人数随行进变化，全都摆出来反而看不出「此刻有谁」。
-      var partyH = (n.act === "journey" && n.order === S.idx) ? 15 * U : 0;
-      pinBoxes.push({ x: psx - pinR, y: psy - pinR, w: pinR * 2, h: pinR * 2 + partyH });
+      pinBoxes.push({ x: psx - pinR, y: psy - pinR, w: pinR * 2, h: pinR * 2 });
+      if (n.order === S.idx && n.act === "journey") {
+        var size = partyScale();
+        var width = partyOf(n).length * 29 * size;
+        if (width) pinBoxes.push({ x: psx - width / 2, y: psy + 7 * U, w: width, h: 42 * size });
+      }
     });
 
 
@@ -1133,9 +1175,9 @@
 
   var sceneModal = null, sceneFrame = null, sceneIframe = null, sceneReturn = null, sceneVeil = null;
   // 哪些站「有纸模世界」：点进这几站就把纸模摊开（用户第 5 条后半）。
-  var SCENE_STATIONS = { huoyan: "huoyan", heifeng: "heifeng", baihu: "baihu", pansi: "pansi", shituo: "shituo", huaguo: "huaguo", tianting: "tianting", tongtian: "tongtian" };
-  var SCENE_LABEL = { huoyan: "火焰山", heifeng: "黑风山", baihu: "白虎岭", pansi: "盘丝洞", shituo: "狮驼岭", huaguo: "花果山", tianting: "天庭", tongtian: "通天河" };
-  // 场景弹窗的标题与各自的对话钩子名：五个场景不是同一个模块，钩子名也不同。
+  var SCENE_STATIONS = { huoyan: "huoyan", heifeng: "heifeng", baihu: "baihu", pansi: "pansi", shituo: "shituo", huaguo: "huaguo", tianting: "tianting", tongtian: "tongtian", liangjie: "liangjie" };
+  var SCENE_LABEL = { huoyan: "火焰山", heifeng: "黑风山", baihu: "白虎岭", pansi: "盘丝洞", shituo: "狮驼岭", huaguo: "花果山", tianting: "天庭", tongtian: "通天河", liangjie: "两界山" };
+  // 场景弹窗的标题与各自的对话钩子名。
   var SCENE_TITLE = {
     huoyan: "火焰山 · 三调芭蕉扇",
     heifeng: "黑风山 · 袈裟失窃（16–17 回）",
@@ -1144,9 +1186,10 @@
     shituo: "狮驼岭 · 八百里骷髅（74–77 回）",
     huaguo: "花果山 · 水帘洞（第 1 回）",
     tianting: "天庭 · 大闹天宫（4–7 回）",
-    tongtian: "通天河 · 落水（47–49 回）"
+    tongtian: "通天河 · 落水（47–49 回）",
+    liangjie: "两界山 · 心猿归正（第 14 回）"
   };
-  var SCENE_API = { huoyan: "__huoyan", heifeng: "__heifengshan", baihu: "__baihuling", pansi: "__pansidong", shituo: "__shituo", huaguo: "__huaguoshan", tianting: "__tianting", tongtian: "__tongtianhe" };
+  var SCENE_API = { huoyan: "__huoyan", heifeng: "__heifengshan", baihu: "__baihuling", pansi: "__pansidong", shituo: "__shituo", huaguo: "__huaguoshan", tianting: "__tianting", tongtian: "__tongtianhe", liangjie: "__liangjie" };
   // iframe 里的 Esc 会同时被主文档收到一份（Chromium 把按键送进聚焦的子文档后，
   // 同一个 keydown 还会以 iframe 元素为目标冒到主文档）。子文档那一下已经把对话收了，
   // 主文档这一份再问 dialogOpen() 就是 false，于是顺手把整幕关掉。用一个短窗口挡住第二下。
@@ -1526,14 +1569,18 @@
         }
         if (idx < 0) return "";
         var pct = n === 1 ? 0 : (idx / (n - 1)) * 100;
-        return '<button class="tl-key" style="left:' + pct + '%" data-order="' + idx +
-          '" title="' + k.name + '">' + k.name + "</button>";
+        var kind = SCENE_STATIONS[k.id] ? "scene" : "chapter";
+        var action = kind === "scene" ? "打开纸模" : "查看回目";
+        return '<button type="button" class="tl-key" style="left:' + pct + '%" data-order="' + idx +
+          '" data-kind="' + kind + '" title="' + k.name + ' · ' + action +
+          '" aria-label="' + k.name + '，' + action + '">' + k.name + "</button>";
       }).join("");
 
       // 真假美猴王（第 56–58 回）和大闹火焰山（第 59–61 回）挨得很近，字会压住。
       // 排两行道：装不下的往第二行错开，不靠改字号硬挤。
       var btns = keyEl.children;
       var lanes = [-1e9, -1e9];
+      var gap = W <= 620 ? 1 : 4;
       for (var bi = 0; bi < btns.length; bi++) {
         var btn = btns[bi];
         var cx = (parseFloat(btn.style.left) / 100) * keyEl.clientWidth;
@@ -1541,9 +1588,14 @@
         var left = cx - half;
         var lane = -1;
         for (var li = 0; li < 2; li++) {
-          if (lanes[li] + 4 <= left) { lane = li; break; }
+          if (lanes[li] + gap <= left) { lane = li; break; }
         }
         if (lane < 0) lane = lanes[0] <= lanes[1] ? 0 : 1;
+        if (W <= 620 && lanes[lane] + gap > left) {
+          var shift = lanes[lane] + gap - left;
+          btn.style.marginLeft = shift + "px";
+          left += shift;
+        }
         lanes[lane] = left + btn.offsetWidth;
         btn.style.top = lane * 15 + "px";
       }
@@ -1581,13 +1633,16 @@
     opts = opts || {};
     i = Math.max(0, Math.min(nodes.length - 1, i));
     if (i === S.idx && !opts.force) {
+      if (opts.expand) S.detailExpanded = true;
       renderDetail();
       // 已经站在这一站上再点一次（图钉/行程表）：详情不必重画，但纸模世界该摊开。
       if (opts.enter) enterSceneFor(nodes[i]);
       return;
     }
+    var from = S.idx;
     S.idx = i;
-    S.detailExpanded = false; // 换站回到「只露站名」，别把上一站的展开状态带过去
+    if (partyLayer) moveParty(from, i, !opts.force && opts.pan !== false);
+    S.detailExpanded = !!opts.expand;
     updateRoute();
     updatePins();
     renderDetail();
@@ -1653,10 +1708,12 @@
     S.playing = true;
     $(".tl-play").textContent = "❚❚";
     $(".tl-play").classList.add("playing");
-    S.timer = setInterval(function () {
+    function advance() {
       if (S.idx >= nodes.length - 1) { stop(); return; }
       select(S.idx + 1);
-    }, 2500);
+    }
+    S.timer = setInterval(advance, 2500);
+    advance();
   }
 
   function stop() {
@@ -1820,6 +1877,8 @@
     U = Math.max(0.82, Math.min(1.9, Math.min(W / 1340, H / 800)));
     document.documentElement.style.setProperty("--u", U);
 
+    cancelAnimationFrame(partyFrame);
+    partyPoint = null;
     d3.select("#map").selectAll("*").remove();
     svg = d3.select("#map").attr("viewBox", null).attr("width", W).attr("height", H);
 
@@ -1834,8 +1893,11 @@
 
     drawBase();
     drawRoutes();
+    routeSections = routeEls.base.attr("d").match(/[CL][^CL]+/g) || [];
     drawPins();
     drawLabels();
+    partyLayer = gRoot.append("g").attr("class", "party map-party").attr("aria-hidden", "true");
+    partyRow = partyLayer.append("g");
 
     zoom = d3.zoom()
       .scaleExtent([1, 7])
@@ -1920,7 +1982,8 @@
         var b = ev.target.closest ? ev.target.closest(".tl-key") : null;
         if (!b) return;
         ev.stopPropagation();
-        select(parseInt(b.getAttribute("data-order"), 10), { dive: true, enter: true });
+        var scene = b.getAttribute("data-kind") === "scene";
+        select(parseInt(b.getAttribute("data-order"), 10), { dive: true, enter: scene, expand: !scene });
       });
     }
 
@@ -2148,7 +2211,7 @@
     },
     {
       title: "进一个纸模场景看看",
-      body: "火焰山、黑风山、白虎岭、盘丝洞、狮驼岭五站有纸模场景。主站双击就能开，但场景要本地 HTTP 服务与 WebGL 2；进不去时会告诉你怎么补。",
+      body: "地图上有九座纸模场景，包括两界山心猿归正。时间轴上朱红签打开纸模，蓝灰签查看回目。纸模内可点 ✦ 互动，需本地 HTTP 服务与 WebGL 2。",
       spot: function () { return $(".pin.active"); }
     }
   ];

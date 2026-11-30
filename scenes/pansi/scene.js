@@ -11,6 +11,7 @@ import { createHarness } from 'papercraft/harness.js';
 import { withPrint } from '../huoyan/print.js?v=5';
 import { buildWukong } from '../huoyan/wukong.js?v=13';
 import { createDialog } from '../shared/dialog.js?v=2';
+import { addHotspots } from '../shared/hotspots.js?v=1';
 import { createQuest } from '../shared/quest.js?v=1';
 
 const C = {
@@ -36,7 +37,7 @@ try {
     ground: C.page,
     heroHeight: 3.6,
     view: { pitch: 43, dist: 60, target: [0, 1.7, -7] },
-    lens: { fov: 28 },
+    lens: { fov: 28, focusBand: 0.86, ramp: 0.56, maxBlur: 11 },
     bounds: { x0: -50, x1: 50, z0: -42, z1: 30 },
     walkArea: { x0: -13, x1: 13, z0: -15, z1: 8 },
     camBox: { x0: -2, x1: 2, z0: -6, z1: -2 },
@@ -96,7 +97,7 @@ try {
   ridge(skyPts.map((p, i) => [p[0] * 0.7, p[1] * (0.5 + (i % 3) * 0.14)]), C.jade, -31, 3);
 
   // 洞口：三层收口 + 立面挖洞（照火焰山芭蕉洞的做法）
-  const CAVE_Z = -20;
+  const CAVE_Z = -17;
   const arch = (s) => {
     const w = 5.2 * s, h = 7.2 * s;
     const p = [];
@@ -134,9 +135,10 @@ try {
   };
   for (let i = 0; i < 17; i++) {
     const a = Math.PI * (0.06 + (i / 16) * 0.88);
-    webHinges.push(H.popup(spoke(a, 6.4, 0.058), withPrint((P) => {
-      P.fill(C.silk);
-      P.innerShade(C.silkD, { alpha: 0.5, blurPx: 3 });
+    webHinges.push(H.popup(spoke(a, 6.4, i % 4 === 0 ? 0.15 : 0.09), withPrint((P) => {
+      P.fill('#f4e5af');
+      P.outline('#8d694b', { widthPx: 0.029, alpha: 0.52 });
+      P.innerShade(C.silkD, { alpha: 0.32, blurPx: 3 });
     }, C, 'cloth'), { x: 0, z: webZ + i * 0.02, scale: 1, res: 1.1, order: 9 }));
   }
   // 三层弧丝
@@ -149,12 +151,12 @@ try {
     }
     for (let i = n; i >= 0; i--) {
       const a = Math.PI * (0.1 + (i / n) * 0.8);
-      pts.push([hub[0] + Math.cos(a) * r, hub[1] + Math.sin(a) * r * 0.78 + Math.sin((i / n) * Math.PI) * sag - 0.075]);
+      pts.push([hub[0] + Math.cos(a) * r, hub[1] + Math.sin(a) * r * 0.78 + Math.sin((i / n) * Math.PI) * sag - (r > 4 ? 0.14 : 0.1)]);
     }
     return pts;
   };
   [1.2, 2.2, 3.2, 4.2, 5.2, 6.1].forEach((r, i) => {
-    webHinges.push(H.popup(arcCard(r, 0.16), (P) => { P.fill(C.silk); }, {
+    webHinges.push(H.popup(arcCard(r, 0.16), (P) => { P.fill('#e6d4a7'); }, {
       x: 0, z: webZ + 0.3 + i * 0.02, scale: 1, res: 1.1, order: 10,
     }));
   });
@@ -171,7 +173,7 @@ try {
       P.g.ellipse(P.box.x0 + P.box.w * 0.5, P.box.y0 + P.box.h * 0.55, P.box.w * 0.09 * i, P.box.h * 0.08 * i, 0, 0, 6.2832);
       P.g.stroke();
     }
-  }, C, 'wall'), { x: 0, z: 2.2, scale: 1, res: 0.9, order: 14, solid: 0 });
+  }, C, 'wall'), { x: 0, z: 2.2, yaw: 0, scale: 1, res: 0.9, order: 14, solid: 0 });
   // 水面反光的两小片
   [[-3.4, 2.8], [2.6, 1.2]].forEach(([x, z], i) => {
     H.popup([[-0.9, 0], [-0.3, 0.34], [0.9, 0.3], [0.8, -0.12]], (P) => {
@@ -453,6 +455,11 @@ try {
   const tagV = new THREE.Vector3();
   const HEAD_Y = 2.5 * SPIDER.scale;
 
+  addHotspots(H, dialog, [
+    { name: SPOTS.web.name, position: [0, 5.5, CAVE_Z + 0.9], open: () => openSpot('web') },
+    { name: SPOTS.spring.name, position: [0, 1.1, 2.2], open: () => openSpot('spring') },
+    { name: SPIDER.name, position: [SPIDER.x, HEAD_Y + 0.8, SPIDER.z], open: openSpider, talk: true },
+  ]);
   H.start();
 
   const tick = () => {

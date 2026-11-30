@@ -11,6 +11,7 @@ import { createHarness } from 'papercraft/harness.js';
 import { withPrint } from '../huoyan/print.js?v=5';
 import { buildWukong } from '../huoyan/wukong.js?v=13';
 import { createDialog } from '../shared/dialog.js?v=2';
+import { addHotspots } from '../shared/hotspots.js?v=1';
 import { createQuest } from '../shared/quest.js?v=1';
 
 const C = {
@@ -38,7 +39,7 @@ try {
     ground: C.page,
     heroHeight: 3.6,
     view: { pitch: 43, dist: 58, target: [0, 1.9, -7] },
-    lens: { fov: 28 },
+    lens: { fov: 28, focusBand: 0.76, ramp: 0.55, maxBlur: 12 },
     bounds: { x0: -52, x1: 52, z0: -44, z1: 32 },
     walkArea: { x0: -12, x1: 12, z0: -14, z1: 6 },
     camBox: { x0: -2, x1: 2, z0: -6, z1: -2 },
@@ -51,6 +52,7 @@ try {
     if (hint) hint.hidden = true;
   }
 
+  const HOLE = { x: 1.0, z: -8.2 };
   // ---- 地面：冻住的河 ----------------------------------------------------------
   H.printGround((d) => {
     const { g, rnd, X, Z, ppu } = d;
@@ -58,7 +60,36 @@ try {
       scales: [[120, 220, 560, 0.12], [280, 70, 170, 0.08], [700, 12, 32, 0.05]],
     });
 
-    // 冰裂：主裂纹几条长折线，旁边再散些短茬
+    // 冷色冰带横过画面，裂口所在的中心比两岸更深。
+    g.beginPath();
+    [[-52, -16], [-21, -12], [-8, -11.2], [2, -12.7], [18, -13.2], [52, -17],
+      [52, -6], [19, -2.5], [2, -4.9], [-9, -4.4], [-22, -7], [-52, -8]]
+      .forEach(([x, z], i) => i ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z)));
+    g.closePath();
+    g.fillStyle = 'rgba(84,132,151,0.36)';
+    g.fill();
+
+    const cracks = [
+      [[-14, -6.0], [-9, -7.8], [-5, -7.2], [-2.6, -8.5], [0, 0]],
+      [[0, 0], [3.0, -1.5], [5.0, -1.1], [8.1, -3.5], [13.0, -4.2]],
+      [[0, 0], [2.2, 1.1], [4.3, 0.7], [7.3, 2.7], [11.2, 2.1]],
+      [[0, 0], [-0.5, 2.4], [1.8, 3.7], [0.6, 5.8]],
+      [[0, 0], [-3.3, 0.9], [-5.4, 3.1], [-8.2, 2.7]],
+    ];
+    for (const [shade, width, shift] of [['rgba(40,76,96,0.78)', 0.13, 0],
+      ['rgba(232,239,240,0.84)', 0.075, 0.14]]) {
+      g.strokeStyle = shade;
+      g.lineWidth = width * ppu;
+      for (const branch of cracks) {
+        g.beginPath();
+        branch.forEach(([x, z], i) => i
+          ? g.lineTo(X(HOLE.x + x), Z(HOLE.z + z + shift))
+          : g.moveTo(X(HOLE.x + x), Z(HOLE.z + z + shift)));
+        g.stroke();
+      }
+    }
+
+    // 细碎冰裂在主裂纹之外零散铺开
     g.lineWidth = 2;
     for (let i = 0; i < 22; i++) {
       let x = X(-40 + rnd() * 80), z = Z(-28 + rnd() * 52);
@@ -246,12 +277,13 @@ try {
   }, { x: 7.4, z: 5.0, scale: 1, res: 0.8, order: 47 });
 
   // ---- 冰上裂口：唐僧落水处 ----------------------------------------------------
-  const HOLE = { x: 1.0, z: -8.2 };
   // 破冰：几块翘起的冰片围着一汪黑水
-  const holeCard = H.popup([[-2.6, 0], [-2.0, 0.5], [1.6, 0.7], [2.7, 0.1], [1.2, -0.6], [-1.4, -0.5]], (P) => {
-    P.fill(C.waterD);
+  const holeCard = H.popup([[-3.2, 0], [-2.4, 0.73], [-0.48, 0.86], [1.4, 1.02], [3.1, 0.24],
+    [2.22, -0.43], [0.87, -0.51], [-0.4, -0.69], [-2.09, -0.62]], (P) => {
+    P.fill('#18394b');
+    P.outline('#e8eff0', { widthPx: 0.095, alpha: 0.88 });
     P.innerShade(C.ink, { alpha: 0.4, blurPx: 7 });
-  }, { x: HOLE.x, z: HOLE.z, scale: 1, res: 0.9, order: 24, solid: 0 });
+  }, { x: HOLE.x, z: HOLE.z, yaw: 0, scale: 1, res: 1.05, order: 24, solid: 0 });
 
   const shard = (dx, dz, w, h, rot, order) => {
     H.popup([[-w, 0], [-w * 0.4, h], [w * 0.5, h * 0.86], [w, 0]], (P) => {
@@ -259,9 +291,11 @@ try {
       P.innerShade(C.iceD, { alpha: 0.5, blurPx: 4 });
     }, { x: HOLE.x + dx, z: HOLE.z + dz, yaw: rot, scale: 1, res: 0.9, order });
   };
-  shard(-2.5, -0.6, 0.7, 0.9, -0.4, 25);
-  shard(2.4, -0.5, 0.6, 1.1, 0.5, 26);
-  shard(0.4, 0.9, 0.5, 0.5, 0.2, 27);
+  shard(-2.8, -0.42, 1.02, 1.36, -0.38, 25);
+  shard(2.65, -0.48, 0.92, 1.35, 0.43, 26);
+  shard(0.4, 0.84, 0.57, 0.57, 0.2, 27);
+  shard(-1.35, -1.12, 0.46, 0.93, -0.21, 26);
+  shard(1.38, -0.95, 0.55, 0.83, 0.37, 26);
 
   // 落水的包袱：一小卷湿纸
   H.popup([[-0.4, 0], [-0.34, 0.4], [0.34, 0.44], [0.4, 0.04]], (P) => {
@@ -607,6 +641,12 @@ try {
   const tagV = new THREE.Vector3();
   const HEAD_Y = 2.56 * ELDER.scale;
 
+  addHotspots(H, dialog, [
+    ...Object.keys(ANCH).map((key) => ({
+      name: SPOTS[key].name, position: ANCH[key], open: () => openSpot(key),
+    })),
+    { name: ELDER.name, position: [ELDER.x, HEAD_Y + 0.8, ELDER.z], open: openElder, talk: true },
+  ]);
   H.start();
 
   const tick = () => {

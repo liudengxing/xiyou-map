@@ -11,6 +11,7 @@ import { createHarness } from 'papercraft/harness.js';
 import { withPrint } from '../huoyan/print.js?v=5';
 import { buildWukong } from '../huoyan/wukong.js?v=13';
 import { createDialog } from '../shared/dialog.js?v=2';
+import { addHotspots } from '../shared/hotspots.js?v=1';
 import { createQuest } from '../shared/quest.js?v=1';
 
 const C = {
@@ -209,6 +210,38 @@ try {
   ];
   const graveQuest = createQuest('看完岭下三座坟冢', GRAVE_CLUES.length, '完成 · 白骨精三变都看清了（3 / 3）');
   const graveSeen = GRAVE_CLUES.map(() => false);
+  const disguises = [
+    // 提饭罐的女子、弯腰的老妇、白须拄杖的老翁。
+    [[-0.63, 0], [-0.31, 1.26], [-0.64, 1.12], [-1.03, 0.99], [-1.19, 1.56],
+      [-0.8, 1.7], [-0.58, 1.5], [-0.34, 1.75], [-0.21, 2.08], [-0.24, 2.37],
+      [0.05, 2.52], [0.29, 2.27], [0.18, 2.0], [0.35, 1.67], [0.65, 0]],
+    [[-0.58, 0], [-0.34, 1.2], [-0.13, 1.69], [0.28, 1.93], [0.4, 2.16],
+      [0.78, 2.20], [0.94, 1.94], [0.69, 1.72], [0.50, 1.49], [0.64, 1.18],
+      [1.01, 1.04], [1.09, 0], [0.95, 0], [0.87, 0.88], [0.40, 1.02], [0.47, 0]],
+    [[-0.56, 0], [-0.43, 1.45], [-0.65, 1.87], [-0.28, 2.08], [-0.34, 2.36],
+      [-0.17, 2.65], [0.24, 2.65], [0.38, 2.39], [0.31, 2.11], [0.57, 1.83],
+      [0.86, 1.66], [0.94, 2.13], [1.07, 2.13], [1.01, 0], [0.88, 0],
+      [0.89, 1.46], [0.50, 1.52], [0.58, 0]],
+  ];
+  const graveShadows = disguises.map((pts, i) => {
+    const mound = graveHinges[i];
+    const shadow = H.popup(pts, (P) => {
+      P.fill(['#514b53', '#454d58', '#393e48'][i]);
+      P.outline('#e1d7b0', { widthPx: 0.095, alpha: 0.82 });
+      if (i === 2) {
+        const { g, box } = P;
+        g.fillStyle = '#e1d7b0';
+        g.beginPath();
+        g.moveTo(box.x0 + box.w * 0.35, box.y0 + box.h * 0.15);
+        g.lineTo(box.x0 + box.w * 0.62, box.y0 + box.h * 0.15);
+        g.lineTo(box.x0 + box.w * 0.51, box.y0 + box.h * 0.40);
+        g.fill();
+      }
+    }, { x: mound.x - 0.75, z: mound.z - 0.49, yaw: 0, scale: 1.62, res: 1.3, order: 23 });
+    shadow.group.name = 'grave-shadow-' + i;
+    shadow.group.visible = false;
+    return shadow.group;
+  });
 
   // ---- 枯树、乱石、骨片 ---------------------------------------------------------
   const trunkPts = [[-0.3, 0], [-0.22, 2.2], [-0.05, 3.1], [0.1, 3.0], [0.2, 2.0], [0.28, 0]];
@@ -366,7 +399,12 @@ try {
 
   // ---- 对话 ------------------------------------------------------------------
   let frozen = false;
-  const dialog = createDialog({ onClose: () => { frozen = false; } });
+  let visibleShadow = null;
+  const dialog = createDialog({ onClose: () => {
+    frozen = false;
+    if (visibleShadow) visibleShadow.visible = false;
+    visibleShadow = null;
+  } });
 
   const openBone = () => {
     if (frozen) return null;
@@ -380,6 +418,8 @@ try {
     const clue = GRAVE_CLUES[i];
     if (!clue) return null;
     frozen = true;
+    visibleShadow = graveShadows[i];
+    visibleShadow.visible = true;
     if (!graveSeen[i]) {
       graveSeen[i] = true;
       graveQuest.read();
@@ -474,6 +514,12 @@ try {
   const tagV = new THREE.Vector3();
   const HEAD_Y = 2.58 * BONE.scale;
 
+  addHotspots(H, dialog, [
+    ...graveHinges.map((h, i) => ({
+      name: GRAVE_CLUES[i].name, position: [h.x, 2.1, h.z], open: () => openGrave(i),
+    })),
+    { name: BONE.name, position: [BONE.x, HEAD_Y + 0.8, BONE.z], open: openBone, talk: true },
+  ]);
   H.start();
 
   const tick = () => {

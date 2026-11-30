@@ -2,8 +2,8 @@
 //
 // 回目：第四回「官封弼马心何足　名注齐天意未宁」、第五回「乱蟠桃大圣偷丹」、
 // 第七回「八卦炉中逃大圣　五行山下定心猿」。
-// 这一站的关键不是打，是「有官无禄」四个字：凌霄殿上的空衔、蟠桃园里不给他的一张帖子、
-// 八卦炉里四十九日。所以场景做三处：殿前的台基与朱柱、园里的三株蟠桃、老君那口炉。
+// 开场取第七回灵霄殿外的一幕：王灵官拦殿，雷将从两翼围住悟空。
+// 殿、蟠桃园和八卦炉继续作为可独立探索的三处线索。
 //
 // 台词据第四、五、七回情节改写，非原著原文；徽标写明「据第 4–5 回改写」那一类。
 
@@ -12,6 +12,7 @@ import { createHarness } from 'papercraft/harness.js';
 import { withPrint } from '../huoyan/print.js?v=5';
 import { buildWukong } from '../huoyan/wukong.js?v=13';
 import { createDialog } from '../shared/dialog.js?v=2';
+import { addHotspots } from '../shared/hotspots.js?v=1';
 import { createQuest } from '../shared/quest.js?v=1';
 
 const C = {
@@ -34,15 +35,16 @@ const fail = (err) => {
 };
 
 try {
+  const courtyard = { x: 0, z: -2.6 };
   const H = createHarness({
     ground: C.page,
     heroHeight: 3.6,
-    view: { pitch: 42, dist: 60, target: [0, 2.0, -7] },
-    lens: { fov: 28 },
+    view: { pitch: 34, dist: 55, target: [0, 2.0, -7] },
+    lens: { fov: 28, focusBand: 0.82, ramp: 0.56, maxBlur: 11 },
     bounds: { x0: -54, x1: 54, z0: -46, z1: 32 },
     walkArea: { x0: -12, x1: 12, z0: -14, z1: 6 },
     camBox: { x0: -2, x1: 2, z0: -6, z1: -2 },
-    subject: [0, 3],
+    subject: [courtyard.x, courtyard.z],
     play: true,
   });
 
@@ -159,19 +161,16 @@ try {
   column(-3.0, HALL_Z + 0.5, 0.22, 6.6, 14);
   column(3.0, HALL_Z + 0.5, 0.22, 6.6, 15);
 
-  // 檐：一条压下来的深色瓦线
-  H.popup([[-11, 0], [-9.6, 0.9], [9.6, 0.9], [11, 0]], withPrint((P) => {
-    P.fill(C.ink);
-    P.g.strokeStyle = 'rgba(184,147,74,0.55)';
-    P.g.lineWidth = 2;
-    for (let i = 0; i < 14; i++) {
-      const x = P.box.x0 + P.box.w * ((i + 0.5) / 14);
-      P.g.beginPath();
-      P.g.moveTo(x, P.box.y0 + 4);
-      P.g.lineTo(x, P.box.y1 - 3);
-      P.g.stroke();
-    }
-  }, C, 'hide'), { x: 0, z: HALL_Z + 0.3, scale: 1, res: 0.8, order: 16 });
+  // 两道上翘的屋檐以金线分层，让殿前的对峙有清楚的背景轮廓。
+  const roof = [[-11.2, 8.0], [-9.6, 8.05], [-7.9, 9.0], [-5.2, 10.2],
+    [0, 10.7], [5.2, 10.2], [7.9, 9.0], [9.6, 8.05], [11.2, 8.0],
+    [10.2, 7.37], [6.6, 7.02], [0, 6.86], [-6.6, 7.02], [-10.2, 7.37]];
+  for (const [scale, offset, depth, fill] of [[0.73, 4.4, -0.15, '#3d4551'], [1, 0, 0.72, '#253744']]) {
+    H.popup(roof.map(([x, y]) => [x * scale, y * scale + offset]), (P) => {
+      P.fill(fill);
+      P.outline('#b98f51', { widthPx: 0.16, alpha: 0.85 });
+    }, { x: 0, z: HALL_Z + depth, yaw: 0, res: 0.8, order: 16 });
+  }
 
   // 金匾「齐天」的位置只给一块金底与两道墨线，不写字
   const hallHinge = H.popup([[-2.6, 0], [-2.6, 1.5], [2.6, 1.5], [2.6, 0]], (P) => {
@@ -280,7 +279,7 @@ try {
   // ---- 云头、旗、灯 ------------------------------------------------------------
   const cloudPuff = [[-1.8, 0], [-1.5, 0.9], [-0.7, 1.4], [0.2, 1.2], [1.0, 1.5], [1.7, 0.8], [1.8, 0]];
   let cs = 0;
-  [[-11.6, 2.4], [11.6, 1.6], [-8.4, -2.0], [9.4, 3.6], [-2.6, -20.6], [4.6, -20.2], [0.8, 4.2]].forEach(([x, z]) => {
+  [[-11.6, 2.4], [11.6, 1.6], [-8.4, -2.0], [9.4, 3.6], [-2.6, -20.6], [4.6, -20.2], [-9.8, 4.2]].forEach(([x, z]) => {
     H.popup(cloudPuff, withPrint((P) => {
       P.fill(C.cloud);
       P.innerShade(C.ink, { alpha: 0.2, blurPx: 6 });
@@ -308,9 +307,9 @@ try {
     rail++;
   });
 
-  // ---- 补景：云头、栏板、丹丸、天兵 ---------------------------------------------
+  // ---- 补景：云头、栏板、丹丸 --------------------------------------------------
   // 只印这几件主景，画面会空（实测首发 62 卡），云海里再铺一层云头、殿前补栏板，
-  // 炉边撒几粒丹，山道两侧站四个天兵——都是远景纸件，res 压到 0.6 不抢主角。
+  // 炉边撒几粒丹，外围云件用低分辨率纸片。
   let puff = 0;
   for (let i = 0; i < 16; i++) {
     const x = -20 + ((i * 37) % 41);
@@ -344,28 +343,62 @@ try {
     }, { x: FURNACE.x + dx, z: FURNACE.z + dz, scale: 1, res: 1.0, order: 36 + i });
   });
 
-  // 天兵：甲片两块、盔一块、戟一根，站成两列
-  const guard = (x, z, order, flip) => {
-    const sgn = flip ? -1 : 1;
-    H.popup([[-0.3, 0.4], [0.3, 0.4], [0.24, 1.6], [-0.24, 1.6]], (P) => {
-      P.fill(C.azurite);
-      P.innerShade(C.ink, { alpha: 0.32, blurPx: 5 });
-    }, { x, z, scale: 1, res: 0.8, order });
-    H.popup([[-0.2, 1.58], [0.2, 1.58], [0.24, 1.92], [0.06, 2.04], [-0.06, 2.04], [-0.24, 1.92]], (P) => {
-      P.fill(C.silkD);
-      P.innerShade(C.ink, { alpha: 0.3, blurPx: 4 });
-      P.g.fillStyle = C.cinnabar;
-      P.g.fillRect(P.box.x0 + P.box.w * 0.2, P.box.y0 + P.box.h * 0.1, P.box.w * 0.6, 3);
-    }, { x, z: z - 0.05, scale: 1, res: 0.8, order: order + 1 });
-    H.popup([[0, 0.2], [0.06, 3.1], [0.16, 3.1], [0.1, 0.2]], (P) => {
-      P.fill(C.ochreD);
-      P.innerShade(C.ink, { alpha: 0.3, blurPx: 4 });
-    }, { x: x + sgn * 0.42, z: z + 0.06, scale: 1, res: 0.7, order: order + 2 });
+  // 近侧留出口，两翼向中庭收紧。外圈纸将是布景，点击透过纸片落到原来的走动平面。
+  const soldier = [[-0.48, 0], [-0.67, 0.82], [-0.82, 1.52], [-0.44, 1.82],
+    [-0.29, 1.82], [-0.34, 2.13], [-0.18, 2.37], [0.16, 2.37], [0.33, 2.13],
+    [0.25, 1.82], [0.48, 1.82], [0.85, 1.52], [0.66, 0.82], [0.48, 0]];
+  const guardPrints = [false, true].map((rear) => H.printed(soldier, (P) => {
+      P.fill(rear ? '#49636d' : '#294a60');
+      P.outline(C.silkD, { widthPx: 0.07, alpha: 0.72 });
+      const { g, box } = P;
+      g.fillStyle = rear ? C.goldD : C.gold;
+      g.fillRect(box.x0 + box.w * 0.27, box.y0 + box.h * 0.47, box.w * 0.46, 0.10);
+      g.fillStyle = C.cinnabar;
+      g.fillRect(box.x0 + box.w * 0.39, box.y0 + box.h * 0.12, box.w * 0.22, 0.14);
+  }, { res: 0.92 }));
+  const guard = (x, z, scale, rear = false) => {
+    const inward = x < 0 ? 1 : -1;
+    H.popup(soldier, null, { x, z, yaw: inward * 0.35, scale, order: 82, materials: guardPrints[rear ? 1 : 0] });
+    H.popup([[0, 0.6], [0.72, 2.65], [0.62, 2.66], [0.95, 3.35], [1.04, 2.61],
+      [0.86, 2.63], [0.16, 0.6]].map(([px, py]) => [px * inward, py]),
+    (P) => { P.fill(rear ? C.ochreD : C.ink); }, {
+      x: x + inward * 0.45, z: z + 0.16, yaw: inward * 0.21, scale, res: 0.65, order: 83,
+    });
   };
-  guard(-5.4, 0.6, 80, false);
-  guard(5.4, 0.6, 84, true);
-  guard(-8.2, -4.2, 88, false);
-  guard(8.2, -4.2, 92, true);
+  for (const side of [-1, 1]) {
+    [[4.3, 0.5, 1.32], [5.45, -2.35, 1.35], [5.35, -5.25, 1.27], [4.55, -8, 1.22]]
+      .forEach(([x, z, scale]) => guard(x * side, z, scale));
+    [[2.6, -10.1], [4.2, -10.7], [6, -9.8], [7.25, -7.4], [7.5, -4.8]]
+      .forEach(([x, z]) => guard(x * side, z, 1.02, true));
+    H.popup([[-0.08, 0], [0.07, 0], [0.1, 5.15], [-0.08, 5.15]], (P) => { P.fill(C.ink); },
+      { x: side * 5.8, z: -6.25, yaw: 0, res: 0.7, order: 84 });
+    H.popup([[0, 4.9], [1.8, 4.64], [1.38, 4.13], [1.62, 3.7], [0, 3.9]]
+      .map(([x, y]) => [-side * x, y]), (P) => {
+      P.fill('#28536c');
+      P.outline(C.gold, { widthPx: 0.11, alpha: 0.82 });
+    }, { x: side * 5.8, z: -6.19, yaw: 0, res: 1, order: 85 });
+  }
+
+  // 王灵官立在殿门与悟空之间，朱甲、金边和独立的斜鞭把他从两翼分出来。
+  const marshal = { x: 0.05, z: -8.7 };
+  H.popup([[-0.88, 0], [-1, 1.02], [-1.12, 2.25], [-0.52, 2.52], [-0.43, 3.02],
+    [-0.64, 3.37], [-0.26, 3.83], [0, 3.62], [0.26, 3.83], [0.64, 3.37],
+    [0.43, 3.02], [0.52, 2.52], [1.12, 2.25], [1, 1.02], [0.88, 0]], (P) => {
+    P.fill('#721e23');
+    P.innerShade(C.ink, { alpha: 0.38, blurPx: 8 });
+    P.outline('#e1b970', { widthPx: 0.11, alpha: 0.85 });
+  }, { ...marshal, yaw: 0, scale: 1.24, res: 1.4, order: 87 });
+  H.popup([[-0.43, 2.42], [-0.37, 3.17], [0.37, 3.17], [0.43, 2.42], [0, 2.23]], (P) => {
+    P.fill(C.ember);
+    const { g, box } = P;
+    g.fillStyle = C.ink;
+    g.fillRect(box.x0 + box.w * 0.16, box.y0 + box.h * 0.28, box.w * 0.68, 0.095);
+    g.fillRect(box.x0 + box.w * 0.28, box.y0 + box.h * 0.63, box.w * 0.44, 0.075);
+  }, { x: marshal.x, z: marshal.z + 0.14, yaw: 0, scale: 1.24, res: 1.3, order: 88 });
+  H.popup([[0.54, 1.66], [1.14, 2.12], [2.42, 3.67], [2.6, 3.57], [1.42, 1.92], [0.73, 1.44]], (P) => {
+    P.fill('#ba8636');
+    P.outline(C.ink, { widthPx: 0.055, alpha: 0.7 });
+  }, { x: marshal.x, z: marshal.z + 0.24, yaw: 0, scale: 1.24, res: 1.15, order: 89 });
 
   // ---- 太白金星 ----------------------------------------------------------------
   const STAR = {
@@ -373,14 +406,14 @@ try {
     name: '太白金星',
     role: '天庭 · 太白金星',
     badge: '据第4、5、6回改写，非原文',
-    x: -2.4,
-    z: -8.4,
+    x: -8.1,
+    z: -4.1,
     scale: 1.0,
     lines: [
       '老臣两次下界，都是替玉帝传话：先封你弼马温，再封你齐天大圣。（第4、5回）',
       '「齐天大圣」四个字，有官无禄——蟠桃会上没有你的座次。（第5回）',
       '你若嫌官小，老臣也没别的法子：天兵天将已经在路上了。（第5、6回）',
-      '这一回闹到八卦炉，玉帝只好差人去请西天佛祖。（第6、7回）',
+      '大圣出炉打到灵霄殿外，王灵官拦住他，雷将这才从四面合围。（第7回）',
     ],
   };
 
@@ -421,7 +454,7 @@ try {
   });
 
   // ---- 主角 ------------------------------------------------------------------
-  const wk = buildWukong(H, { x: 0, z: 3 });
+  const wk = buildWukong(H, courtyard);
   H.scene.add(wk.handle.pivot);
   H.setHero(wk.handle, { stride: wk.stride });
   wk.handle.pivot.scale.setScalar(1.12);
@@ -598,7 +631,8 @@ try {
     if ((ev.key === 'e' || ev.key === 'E') && !dialog.isOpen()) {
       const at = wk.handle.group.position;
       const d = {
-        hall: Math.hypot(0 - at.x, HALL_Z - at.z),
+        // 距离按殿前台阶算，殿身本身在可行走边界外。
+        hall: Math.hypot(at.x, HALL_Z + 2.2 - at.z),
         peach: Math.hypot(PEACH.x - at.x, PEACH.z - at.z),
         furnace: Math.hypot(FURNACE.x - at.x, FURNACE.z - at.z),
       };
@@ -628,6 +662,12 @@ try {
   const tagV = new THREE.Vector3();
   const HEAD_Y = 2.62 * STAR.scale;
 
+  addHotspots(H, dialog, [
+    { name: SPOTS.hall.name, position: [0, 5, HALL_Z + 2.2], open: () => openSpot('hall') },
+    { name: SPOTS.peach.name, position: [PEACH.x, PEACH.y + 1.2, PEACH.z], open: () => openSpot('peach') },
+    { name: SPOTS.furnace.name, position: [FURNACE.x, FURNACE.y + 1.4, FURNACE.z], open: () => openSpot('furnace') },
+    { name: STAR.name, position: [STAR.x, HEAD_Y + 0.8, STAR.z], open: openStar, talk: true },
+  ]);
   H.start();
 
   const tick = () => {
@@ -642,7 +682,9 @@ try {
     tagV.set(heroAt.x, heroAt.y + 4.7, heroAt.z).project(H.camera);
     const hx = (tagV.x * 0.5 + 0.5) * window.innerWidth;
     const hy = (-tagV.y * 0.5 + 0.5) * window.innerHeight;
-    const hdx = dStar < 4.6 ? 64 : 0;
+    // 开场两人投影上下相接，悟空名牌略让开王灵官的甲片。
+    const inCourtyard = Math.hypot(heroAt.x - courtyard.x, heroAt.z - courtyard.z) < 2.2;
+    const hdx = dStar < 4.6 ? 64 : inCourtyard ? -44 : 0;
     heroTag.style.transform = 'translate(-50%,-100%) translate(' + (hx + hdx).toFixed(1) + 'px,' + hy.toFixed(1) + 'px)';
     heroTag.classList.toggle('off', tagV.z >= 1);
     requestAnimationFrame(tick);

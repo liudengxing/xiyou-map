@@ -12,6 +12,7 @@ import { createHarness } from 'papercraft/harness.js';
 import { withPrint } from '../huoyan/print.js?v=5';
 import { buildWukong } from '../huoyan/wukong.js?v=13';
 import { createDialog } from '../shared/dialog.js?v=2';
+import { addHotspots } from '../shared/hotspots.js?v=1';
 import { createQuest } from '../shared/quest.js?v=1';
 
 const C = {
@@ -37,8 +38,8 @@ try {
   const H = createHarness({
     ground: C.page,
     heroHeight: 3.6,
-    view: { pitch: 44, dist: 58, target: [0, 1.9, -7] },
-    lens: { fov: 28 },
+    view: { pitch: 40, dist: 58, target: [0, 2.8, -7.1] },
+    lens: { fov: 28, focusBand: 0.86, ramp: 0.56, maxBlur: 11 },
     bounds: { x0: -52, x1: 52, z0: -44, z1: 32 },
     walkArea: { x0: -13, x1: 13, z0: -15, z1: 8 },
     camBox: { x0: -2, x1: 2, z0: -6, z1: -2 },
@@ -99,7 +100,7 @@ try {
   ridge(skyPts.map((p, i) => [p[0] * 0.42, p[1] * (0.3 + (i % 2) * 0.2)]), C.pine, -25, 4);
 
   // ---- 崖与石洞 ---------------------------------------------------------------
-  const CAVE_Z = -20;
+  const CAVE_Z = -17;
   const arch = (s) => {
     const w = 5.0 * s, h = 7.0 * s;
     const p = [];
@@ -129,28 +130,46 @@ try {
 
   // ---- 水帘：一道竖直的水，落在洞口之前 ---------------------------------------
   const FALL_Z = CAVE_Z + 0.85;
-  const fallPts = [[-4.3, 0.6], [-4.3, 12.4], [-2.2, 13.0], [0.2, 13.2], [2.6, 12.9], [4.3, 12.3], [4.3, 0.6]];
+  const fallPts = [[-4.7, 0.7], [-4.2, 5.1], [-4.5, 12.1], [-1.9, 13.0], [1.9, 13.1],
+    [2.2, 10.0], [0.9, 7.6], [-0.1, 5.0], [-0.7, 0.9], [-2.6, 0.45]];
   const fallHinge = H.popup(fallPts, (P) => {
-    P.fill(C.azurite);
-    P.innerShade(C.pineD, { alpha: 0.3, blurPx: 9 });
+    P.fill('#668ea0');
+    P.outline('#e7edd2', { widthPx: 0.105, alpha: 0.82 });
+    P.innerShade(C.pineD, { alpha: 0.30, blurPx: 6 });
     // 垂下来的水线：竖纹 + 帘脚的碎沫
     P.g.strokeStyle = 'rgba(239,233,220,0.5)';
-    P.g.lineWidth = 2;
+    P.g.lineWidth = 0.055;
     for (let i = 0; i < 22; i++) {
       const x = P.box.x0 + (P.box.w * (i + 0.5)) / 22;
       P.g.beginPath();
       P.g.moveTo(x, P.box.y0);
-      P.g.lineTo(x + (i % 3) - 1, P.box.y1);
+      P.g.lineTo(x + (i % 3 - 1) * 0.16, P.box.y1);
       P.g.stroke();
     }
     P.g.fillStyle = 'rgba(239,233,220,0.55)';
     for (let i = 0; i < 16; i++) {
       const x = P.box.x0 + (P.box.w * (i + 0.5)) / 16;
       P.g.beginPath();
-      P.g.ellipse(x, P.box.y1 - 4, 3.2, 2.2, 0, 0, 6.2832);
+      P.g.ellipse(x, P.box.y1 - 0.26, 0.32, 0.20, 0, 0, 6.2832);
       P.g.fill();
     }
   }, { x: 0, z: FALL_Z, scale: 1, res: 0.9, order: 11, solid: 0 });
+
+  // 第二折水从另一侧落下，两股之间露出洞口的暗部。
+  const fallSide = H.popup([[2.2, 0.8], [3.0, 7.1], [2.8, 12.8], [4.7, 12.3],
+    [4.5, 6.1], [4.2, 0.54]], (P) => {
+    P.fill('#9cb7ac');
+    P.outline('#e7edd2', { widthPx: 0.10, alpha: 0.9 });
+    P.innerShade(C.azurite, { alpha: 0.38, blurPx: 5 });
+  }, { x: 0, z: FALL_Z + 0.17, yaw: 0, res: 1.05, order: 12 });
+
+  for (const [x, z, scale] of [[-2.6, 3.82, 1.18], [-0.5, 4.02, 0.9], [2.45, 3.74, 1.1]]) {
+    H.popup([[-1.34, 0], [-1.05, 0.54], [-0.64, 0.29], [-0.12, 0.92],
+      [0.3, 0.38], [0.7, 0.58], [1.3, 0]], (P) => {
+      P.fill('#dce7cc');
+      P.outline(C.azurite, { widthPx: 0.09, alpha: 0.76 });
+    }, { x, z: CAVE_Z + z, yaw: 0, scale, res: 0.95, order: 13 });
+  }
 
   // 水帘脚下的潭
   const poolPts = [[-6.4, 0], [-5.6, 1.6], [-2.4, 2.6], [1.8, 2.7], [5.2, 1.9], [6.4, 0.5], [-5.2, -0.5]];
@@ -167,20 +186,20 @@ try {
   }, C, 'wall'), { x: 0, z: CAVE_Z + 3.4, scale: 1, res: 0.9, order: 12, solid: 0 });
 
   // 铁板桥：横在潭上，往洞口里伸
-  const bridgePts = [[-0.7, 0], [-0.7, 0.5], [0.7, 0.5], [0.7, 0]];
+  const bridgePts = [[-2.8, 0.03], [-2.8, 0.38], [2.8, 0.38], [2.8, 0.03]];
   H.popup(bridgePts, (P) => {
     P.fill(C.stone);
     P.innerShade(C.ink, { alpha: 0.36, blurPx: 5 });
     P.g.strokeStyle = 'rgba(42,36,28,0.5)';
-    P.g.lineWidth = 2;
-    for (let i = 0; i < 5; i++) {
-      const y = P.box.y0 + (P.box.h * (i + 0.5)) / 5;
+    P.g.lineWidth = 0.04;
+    for (let i = 0; i < 10; i++) {
+      const x = P.box.x0 + P.box.w * (i + 0.5) / 10;
       P.g.beginPath();
-      P.g.moveTo(P.box.x0 + 2, y);
-      P.g.lineTo(P.box.x1 - 2, y);
+      P.g.moveTo(x, P.box.y0);
+      P.g.lineTo(x, P.box.y1);
       P.g.stroke();
     }
-  }, { x: 0, z: CAVE_Z + 2.0, yaw: 0, scale: 9.4, res: 0.8, order: 13, solid: 0.1 });
+  }, { x: 0, z: CAVE_Z + 2.0, yaw: 0, res: 1.0, order: 13 });
 
   // ---- 洞里的石家当：石桌、石碗、石盆 ------------------------------------------
   const stoneTablePts = [[-1.7, 0], [-1.4, 0.9], [-0.2, 1.05], [1.4, 0.92], [1.7, 0], [-1.2, 0.14]];
@@ -486,7 +505,7 @@ try {
     );
     const ray = new THREE.Raycaster();
     ray.setFromCamera(p, H.camera);
-    if (ray.intersectObjects([fallHinge.group, poolHinge.group], true).length) return 'fall';
+    if (ray.intersectObjects([fallHinge.group, fallSide.group, poolHinge.group], true).length) return 'fall';
     if (ray.intersectObjects([xianHinge.group], true).length) return 'stone';
     const near = (ax, ay, az) => {
       const v = new THREE.Vector3(ax, ay, az).project(H.camera);
@@ -559,6 +578,11 @@ try {
   const tagV = new THREE.Vector3();
   const HEAD_Y = 2.3 * MONKEY.scale;
 
+  addHotspots(H, dialog, [
+    { name: SPOTS.fall.name, position: [0, 6.5, FALL_Z], open: () => openSpot('fall') },
+    { name: SPOTS.stone.name, position: [STONE_X, 3.8, STONE_Z], open: () => openSpot('stone') },
+    { name: MONKEY.name, position: [MONKEY.x, HEAD_Y + 0.8, MONKEY.z], open: openMonkey, talk: true },
+  ]);
   H.start();
 
   const tick = () => {

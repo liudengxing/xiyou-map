@@ -18,7 +18,7 @@ python -m http.server 8123
 两种打开方式底图等价：`http://` 下 `app.js` 同样直接用内联包，只有内联包缺失（例如只单独引用了 `app.js`）时才回退到 `fetch`。
 （第 57 轮 Q10 把第 35 轮的「必须起服务器」改回双击即开；`geo-inline.js` 是生成的，改了那两份 json 就重跑一次脚本。）
 
-**八座纸模场景要 HTTP + WebGL 2**。主站双击就能看，但场景是 ES Module + three.js：`file://` 下浏览器会把模块请求当跨域拦掉，
+**九座纸模场景要 HTTP + WebGL 2**。主站双击就能看，但场景是 ES Module + three.js：`file://` 下浏览器会把模块请求当跨域拦掉，
 所以点进场景会先给你一段提示（命令行、访问地址、返回舆图），而不是一块空白。要进场景就用上面的本地服务，
 地址写成 `http://127.0.0.1:8123/index.html`；浏览器没有 WebGL 2 时也会看到对应的说明。
 
@@ -91,7 +91,7 @@ scripts/check-china.mjs     省界与九段线、国界数据集不再加载（n
 scripts/check-pack.mjs      交付包 dist/zip 与仓库文件逐条对 SHA-256 与 CRC-32（无包则 SKIP）
 scripts/check-all.mjs        一次跑完上面五条校验（node，无第三方依赖）
 scripts/pack-delivery.py     重打小米交付包（dist + zip + 校验摘要；需要 Python）
-scenes/                 八座纸模场景（huaguo / tianting / tongtian / huoyan / heifeng / baihu / pansi / shituo + shared + vendor）
+scenes/                 九座纸模场景（huaguo / tianting / liangjie / tongtian / huoyan / heifeng / baihu / pansi / shituo + shared + vendor）
 docs/                   迭代记录、状态、路线图、调研（ITERATIONS/ 逐轮）
 pic/                    宣传图（横屏 / 竖屏 / 压缩版）
 .tmp/                   调试图（iframe 预览页），可删
