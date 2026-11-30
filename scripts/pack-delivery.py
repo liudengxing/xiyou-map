@@ -7,6 +7,7 @@ just a copy. Run: python scripts/pack-delivery.py
 """
 import hashlib
 import io
+import json
 import os
 import shutil
 import sys
@@ -17,44 +18,11 @@ OUT_DIR = os.path.join(ROOT, '西游记时序图-小米 vibeCoding 大赛')
 DIST = os.path.join(OUT_DIR, 'dist')
 ZIP = os.path.join(OUT_DIR, '西游时序-取经路线交互舆图.zip')
 
-FILES = [
-    'index.html',
-    'assets/css/style.css',
-    'assets/js/app.js',
-    'assets/js/data.js',
-    'assets/vendor/d3.min.js',
-    'assets/vendor/topojson-client.min.js',
-    'assets/vendor/land-110m.json',
-    'assets/vendor/china-provinces.json',
-    'assets/vendor/geo-inline.js',
-    'scenes/huoyan/index.html',
-    'scenes/huoyan/scene.js',
-    'scenes/huoyan/wukong.js',
-    'scenes/huoyan/people.js',
-    'scenes/huoyan/props.js',
-    'scenes/huoyan/print.js',
-    'scenes/heifeng/index.html',
-    'scenes/heifeng/scene.js',
-    'scenes/baihu/index.html',
-    'scenes/baihu/scene.js',
-    'scenes/pansi/index.html',
-    'scenes/pansi/scene.js',
-    'scenes/shituo/index.html',
-    'scenes/shituo/scene.js',
-    'scenes/shared/boot.js',
-    'scenes/shared/dialog.js',
-    'scenes/shared/paper-ui.css',
-    'scenes/shared/quest.js',
-    'scenes/vendor/three.module.js',
-    'scenes/vendor/three.core.js',
-    'scenes/vendor/papercraft/harness.js',
-    'scenes/vendor/papercraft/lights.json',
-    'scenes/vendor/papercraft/lib/paperkit-2d.js',
-    'scenes/vendor/papercraft/lib/paperkit-3d.js',
-    'scenes/vendor/papercraft/lib/paper-motion.js',
-    'scenes/vendor/papercraft/lib/paper-life.js',
-    'scenes/vendor/papercraft/lib/paper-sound.js',
-]
+# 清单在 scripts/pack-manifest.json：打包与校验共用一份，谁少列一个文件都会在对账里露出来
+# （第 89 轮就吃过一次亏：白名单漏了 scenes/shared/quest.js，包里黑风山直接 404）。
+MANIFEST = os.path.join(ROOT, 'scripts', 'pack-manifest.json')
+with io.open(MANIFEST, encoding='utf-8') as f:
+    FILES = json.load(f)['files']
 
 BANNED_EXT = {'.exe', '.sh', '.bat', '.cmd', '.php', '.jsp', '.py', '.map', '.env', '.zip'}
 
@@ -79,7 +47,7 @@ python -m http.server 8123 --bind 127.0.0.1
 ```
 
 然后访问 http://127.0.0.1:8123/index.html ，点时间轴上的火焰山、黑风山、白虎岭、盘丝洞、狮驼岭，或详情卡里的入口即可进入。
-场景需要 WebGL；浏览器不支持时场景区给出降级提示，舆图部分不受影响。
+场景需要 WebGL 2（three r187 只支持 WebGL 2）；浏览器不支持时场景区给出降级提示，舆图部分不受影响。
 
 ## 目录
 

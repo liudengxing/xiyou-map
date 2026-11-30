@@ -143,12 +143,34 @@ def case_crc_mismatch():
     return code == 1 and hit
 
 
+def case_missing_required_file():
+    """必需文件被双侧同时删掉：dist 与 zip 里都没有 scenes/shared/quest.js。
+
+    这是第 89 轮真发生过的漏件（包里黑风山 404）：只比「包与仓库一致」时，
+    两边一起缺就永远对得上，必须按清单点名。
+    """
+    d = fresh_dir('missing-required')
+    rel = 'scenes/shared/quest.js'
+    os.remove(os.path.join(d, 'dist', 'scenes', 'shared', 'quest.js'))
+    zpath = os.path.join(d, '西游时序-取经路线交互舆图.zip')
+    with zipfile.ZipFile(zpath) as z:
+        order = z.namelist()
+        packed = {n: z.read(n) for n in order if n != rel}
+    with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_DEFLATED) as z:
+        for n in order:
+            if n == rel:
+                continue
+            z.writestr(n, packed[n])
+    return expect_fail('必需文件双侧删除（dist 与 zip 都缺 quest.js）', d, '缺必需文件')
+
+
 def main():
     if not os.path.isdir(DIST) or not os.path.isfile(ZIP):
         print('SKIP 交付包不存在（先跑 scripts/pack-delivery.py）')
         return 0
     os.makedirs(WORK, exist_ok=True)
-    results = [case_equal_length_content(), case_equal_length_zip_entry(), case_corrupt_archive(), case_crc_flip(), case_crc_mismatch()]
+    results = [case_equal_length_content(), case_equal_length_zip_entry(), case_corrupt_archive(),
+               case_crc_flip(), case_crc_mismatch(), case_missing_required_file()]
     print('──────── 负向用例 ────────')
     for name, code, hit, lines in CASES:
         print(('✅ ' if code == 1 and hit else '❌ ') + name + f'　退出码 {code}，命中预期：{hit}')
@@ -160,7 +182,7 @@ def main():
     print('──────── 对照 ────────')
     print(('✅ ' if clean_ok else '❌ ') + '干净包通过：' + out.strip().splitlines()[0])
     if all(results) and clean_ok:
-        print('\nOK：5 个负向用例都能被识别，干净包通过')
+        print('\nOK：6 个负向用例都能被识别，干净包通过')
         return 0
     print('\nFAIL：负向用例或干净包对照不成立')
     return 1

@@ -4,7 +4,16 @@
 
 ## 迭代记录
 
-_（新的在上；第 89 轮为最新）_
+### 第 90 轮（Codex 统一验收后的五项返工）
+
+- ① 三景主角虚化：根因是景深 `focus` 对准中景地标（`harness.js:467` 的 `focusBand 0.3`），主角在虚化带里；删 `focus` + `lens.focusBand 0.9 / ramp 0.55 / maxBlur 12`。边缘能量：黑风山 6.4→31.2、白虎岭 6.8→33.7、狮驼岭 6.0→30.2（盘丝洞参照 32.6）。
+- ② 搜索残留：`doSearch()` 回目分支补 `declutter()`；包内 `.pinlabel.hit` 2→0→0。
+- ③ 焦点：主文档 Esc 先 `closeDialog()` 再关幕；Tab 自行排序（关闭按钮 ⇄ iframe）；`sceneFocusGuard` 250ms 轮询兜 body/documentElement。
+- ④ 必需文件：`scripts/pack-manifest.json`（36 项）成为打包与校验的唯一清单，`check-pack` 查仓库/dist/zip 三处；负向用例 6 例全命中。
+- ⑤ WebGL 2 文案（README 两处 + 包内模板）、`data.js?v=57`、`app.js?v=96`；重打 37 文件 / 4,380,914 B / ZIP 1,208,952 B / SHA `6cedb05d34fd436d49cbf278957b2d7832e80154a212d5f417ff17bc330e4731`。
+- 复验：包内 HTTP 五景 ready（190/129/126/118/200，clips 0）、`file://` 双击 48 钉 81 格、引导自动出现、`check-all` 5 项。
+- 未覆盖：中景地标只量化未人眼看、Safari 焦点、真机与旧 WebView。
+_（新的在上；第 90 轮为最新）_
 ### 第 89 轮（最终发布复验）
 
 - 重打交付包：37 文件 / 解压 4,376,188 B / ZIP 1,207,130 B / SHA-256 `881e3391…`；解压到 `.tmp/release-check2/` 复验。

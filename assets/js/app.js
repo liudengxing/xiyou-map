@@ -1233,6 +1233,7 @@
     if (sceneIframe) sceneIframe.setAttribute("title", (SCENE_LABEL[id] || "纸模") + "纸模场景");
     sceneModal.hidden = false;
     document.body.classList.add("scene-open");
+    startSceneFocusGuard();
     playSceneEnter();
     // 双击打开（file://）时，iframe 里的 ES Module 请求会被浏览器当跨域拦掉，
     // 结果是「一块底纸 + 什么都不发生」。这种事在主站这一层就说清楚（P1-02）：
@@ -1302,10 +1303,36 @@
     if (closeBtn) closeBtn.focus();
   }
 
+  // 焦点兜底（第 90 轮返工）：从 iframe 里按 Tab 走到子文档末尾时，浏览器会把焦点交回
+  // 主文档的 body —— 这一下既不进 iframe 也不进弹窗，focusin 也接不住（body 不触发）。
+  // 兜住它，别让 Tab 落到弹窗背后的工具栏。
+  function sceneFocusGuard() {
+    if (!S.scene || !sceneModal || sceneModal.hidden) return;
+    var a = document.activeElement;
+    // 只兜 body / html：iframe 元素本身是正常的「键盘交给场景」状态，
+    // 把它也算跑出去会把「关闭按钮 → 场景」这一跳立刻弹回来（第 90 轮实测）。
+    // 用轮询而不是 focusout：焦点从 iframe 落回主文档 body 时不会触发焦点事件，
+    // 只有轮询能看见（Chromium 实测）。
+    if (a === document.body || a === document.documentElement) {
+      var cb = sceneModal.querySelector("#scene-close");
+      if (cb) cb.focus();
+    }
+  }
+
+  var sceneFocusTimer = null;
+  function startSceneFocusGuard() {
+    stopSceneFocusGuard();
+    sceneFocusTimer = window.setInterval(sceneFocusGuard, 250);
+  }
+  function stopSceneFocusGuard() {
+    if (sceneFocusTimer) { window.clearInterval(sceneFocusTimer); sceneFocusTimer = null; }
+  }
+
   function closeScene() {
     if (!S.scene) return;
     var goneId = S.scene;
     S.scene = null;
+    stopSceneFocusGuard();
     if (sceneModal) sceneModal.hidden = true;
     document.body.classList.remove("scene-open");
     // 卸掉 src：WebGL 上下文和渲染循环一起停，回舆图不留一个后台在跑的页面
@@ -1664,7 +1691,9 @@
     }
 
     /* 回目直达：数字或汉字回目号优先于关键字匹配 */
-    if (S.searchOrders) { S.searchOrders = null; }
+    // 切到回目分支时必须就地重绘：只把 searchOrders 置空不会摘掉上一支留下的 .hit，
+    // 再清空输入时又因为 searchOrders 已是空而跳过 declutter，高亮就留在图上（第 90 轮返工）。
+    if (S.searchOrders) { S.searchOrders = null; declutter(); }
     var chq = parseChapterQuery(q);
     if (chq != null) {
       if (isNaN(chq)) {
@@ -1988,8 +2017,34 @@
           // 主站先问一句「纸片对话开着吗」，开着就让这一下只关对话，别把整幕一起关掉（第 84 轮）。
           var apiIn = null;
           try { apiIn = sceneIframe && sceneIframe.contentWindow[SCENE_API[S.scene] || "__huoyan"]; } catch (e) { apiIn = null; }
-          if (apiIn && typeof apiIn.dialogOpen === "function" && apiIn.dialogOpen()) return;
+          if (apiIn && typeof apiIn.dialogOpen === "function" && apiIn.dialogOpen()) {
+            // 焦点在主站（多半是「关闭场景」按钮）时，子文档收不到这一下：主站替它把对话收了。
+            // 原来这里只 return，结果是「既不收对话，也不关场景」（第 90 轮返工）。
+            ev.preventDefault();
+            try { apiIn.closeDialog(); } catch (e) { /* 场景没暴露就不管 */ }
+            return;
+          }
           closeScene();
+        } else if (ev.key === "Tab") {
+          // 跨 iframe 的焦点循环：关闭按钮 ↔ 场景。原生 Tab 从关闭按钮会走到弹窗外，
+          // 落到浏览器界面时 focusin 接不住，所以这里把这一跳自己接住（第 90 轮返工）。
+          var cb = sceneModal && sceneModal.querySelector("#scene-close");
+          var gate = sceneModal && sceneModal.querySelector(".scene-gate");
+          var backBtn = gate && !gate.hidden ? gate.querySelector(".sg-back-btn") : null;
+          var onIframe = document.activeElement === sceneIframe;
+          if (backBtn) {
+            // file:// 降级时只有两个落点：返回舆图 ⇄ 关闭
+            if (document.activeElement === backBtn && !ev.shiftKey) { ev.preventDefault(); if (cb) cb.focus(); }
+            else if (document.activeElement === cb && ev.shiftKey) { ev.preventDefault(); backBtn.focus(); }
+            return;
+          }
+          if (!onIframe && cb && document.activeElement === cb) {
+            ev.preventDefault();
+            try { sceneIframe.contentWindow.focus(); } catch (e) { /* 忽略 */ }
+          } else if (onIframe && ev.shiftKey && cb) {
+            ev.preventDefault();
+            cb.focus();
+          }
         }
         return;
       }

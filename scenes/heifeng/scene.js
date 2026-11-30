@@ -39,8 +39,12 @@ try {
     ground: C.page,
     heroHeight: 3.6,
     view: { pitch: 44, dist: 62, target: [0, 1.6, -8] },
-    focus: [0, 2.4, -12],          // 焦点落在主角与黑风洞之间，两边同时进清晰带
-    lens: { fov: 28 },
+    // 入场帧的第一要件是看清主角：createHarness 的 focus 会把清晰面对准地标，
+    // 站在 z=3 的悟空离它十几步，恰好落进 PaperPost 的虚化带（第 90 轮返工）。
+    // 不给 focus，镜头从第一帧就跟着他；中景地标靠 target 与 haze 兜住。
+    // 清晰带（focusBand）放宽到 0.9、过渡拉到 0.55：主角在焦平面（零虚化），
+    // 十几步外的洞口只吃到九分之一，远景丘峦仍虚。只压 maxBlur 不够（洞口的边缘能量只有原来的四分之一）。
+    lens: { fov: 28, focusBand: 0.9, ramp: 0.55, maxBlur: 12 },
     bounds: { x0: -52, x1: 52, z0: -44, z1: 32 },
     walkArea: { x0: -13, x1: 13, z0: -14, z1: 8 },
     camBox: { x0: -2, x1: 2, z0: -6, z1: -2 },

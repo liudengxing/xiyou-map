@@ -5,6 +5,7 @@
 
 | 轮次 | 时间 | 做了什么 | 涉及文件 | 改动单元 |
 | --- | --- | --- | --- | --- |
+| 090 | 2026-11-30 12:40 | Codex 统一验收后五项返工：三景删 `focus` 并放宽 `focusBand`（主角边缘能量 6.0–6.8 → 30.2–33.7）、搜索回目分支补 `declutter()`（hit 2→0）、主站 Esc 先收子页对话 + Tab 在关闭按钮与 iframe 间循环 + 250ms 焦点兜底、`pack-manifest.json` 让 `check-pack` 查仓库/dist/zip 三处缺件（负向 6 例）、README 改 WebGL 2 与 `data.js?v=57`、重打 37 文件 SHA `6cedb05d…` | `assets/js/app.js`、`index.html`、`README.md`、`scripts/{pack-manifest.json,pack-delivery.py,check-pack.mjs,check-pack-negative.py}`、`scenes/{heifeng,baihu,shituo}/scene.js`、`西游记时序图-小米 vibeCoding 大赛/校验摘要.md`、`docs/ITERATIONS/090-rework-after-review.md` | U-090-01…U-090-05 |
 | 001 | 2026-11-26 18:20 | 建立 docs 归档体系（STATE / BACKLOG / CHANGELOG / ITERATIONS），把此前散在会话里的实现状态、实测数据与待办固化成文件 | `docs/STATE.md`、`docs/BACKLOG.md`、`docs/CHANGELOG.md`、`docs/ITERATIONS/001-docs-baseline.md` | U-001-01 |
 | 002 | 2026-11-26 18:34 | 标签重叠归零：图钉障碍与标签障碍拆成两个数组（选中站只清标签框）、`text-anchor` 改行内样式绕开 CSS 覆盖、盒模型按 `getBoundingClientRect` 实测校准并留 0.08em 余量；1440/1200/390 三档 `overlapPairs=0`、`pinBite=0`、48 标签全可见 | `assets/js/app.js`、`docs/STATE.md`、`docs/BACKLOG.md`、`docs/ITERATIONS/002-label-overlap-zero.md` | U-002-01（失败）、U-002-02 |
 | 003 | 2026-11-26 18:45 | 回目直达：搜索框支持 `27` / `第27回` / `第二十七回` 按回目号反查站点（`parseChapterQuery` 三态返回 + `stationByChapter` 区间匹配，等距取靠后一站），空档回目提示「最近为某站」，越界给 1–100 提示；实测 `27`→白虎岭 `#s=17`、`一百`→灵山 `#s=47`、`8`→天庭，关键字搜索无回归 | `assets/js/app.js`、`index.html`、`README.md`、`docs/STATE.md`、`docs/BACKLOG.md`、`docs/ITERATIONS/003-chapter-jump.md` | U-003-01 |

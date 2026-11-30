@@ -9,7 +9,10 @@
  *   1. dist/ 里每个文件与仓库同名文件比 SHA-256（比大小弱，等长改动也抓得到）；
  *   2. zip 条目名与 dist 一一对应；
  *   3. 解开 zip 每个条目，比 SHA-256 与内记录的 CRC-32；
- *   4. 入口与安全（README/index、绝对路径、禁用扩展名）。
+ *   4. 入口与安全（README/index、绝对路径、禁用扩展名）；
+ *   5. 必需文件清单（scripts/pack-manifest.json）：仓库、dist、zip 三处都得齐，
+ *      多一个少一个都算失败。第 89 轮白名单漏了 scenes/shared/quest.js、包里黑风山 404，
+ *      而当时只比「包与仓库一致」，两边同时缺件就查不出来（第 90 轮返工）。
  *
  * 目录不存在时输出 SKIP 并以 0 退出：交付包是本地产物，克隆下来的仓库本来就没有它。
  * 负向用例由 `scripts/check-pack-negative.py` 用 PACK_ROOT 指到隔离副本上跑。
@@ -105,6 +108,13 @@ function walk(dir, base = dir) {
   return files;
 }
 
+// 0. 必需文件清单：仓库、dist 三处先对齐（zip 那一段要等条目解析完）
+const MANIFEST = JSON.parse(readFileSync(join(ROOT, "scripts/pack-manifest.json"), "utf8")).files;
+for (const rel of MANIFEST) {
+  if (!existsSync(join(ROOT, rel))) note(`仓库缺必需文件：${rel}（scripts/pack-manifest.json 里列着它）`);
+  if (!existsSync(join(DIST, rel))) note(`dist 缺必需文件：${rel}（重跑 scripts/pack-delivery.py）`);
+}
+
 // 1. dist 里每个文件都得与仓库同名文件内容一致（README.md 是打包脚本生成的，仓库里没有）
 const distFiles = walk(DIST).sort();
 for (const rel of distFiles) {
@@ -121,6 +131,12 @@ for (const rel of distFiles) {
   }
 }
 
+// 1b. dist 里不该有清单外的文件（README.md 是打包脚本生成的）
+for (const rel of distFiles) {
+  if (rel === "README.md") continue;
+  if (!MANIFEST.includes(rel)) note(`dist 有清单外的文件：${rel}（scripts/pack-manifest.json 没列它）`);
+}
+
 // 2. zip 条目必须与 dist 一一对应（名称）
 let zipNames = [];
 let entries = [];
@@ -134,6 +150,9 @@ try {
   note(`zip 无法解析（归档损坏？）：${err.message}`);
 }
 if (buf) {
+  for (const rel of MANIFEST) {
+    if (!zipNames.includes(rel)) note(`zip 缺必需文件：${rel}`);
+  }
   if (zipNames.join("\n") !== distFiles.join("\n")) {
     const missing = distFiles.filter((n) => !zipNames.includes(n));
     const extra = zipNames.filter((n) => !distFiles.includes(n));
