@@ -276,13 +276,16 @@
 ## P6 其它场景（用户 m07937 授权加入）
 
 > 纸模模板在 `scenes/_template/`，火焰山为样板（`scenes/huoyan/`）。一个场景约 2–3 轮：骨架+地面/主景 → 人物（2–3 人各 6 卡）→ 台词/名牌/验收。
-> **场景选择待定**（见 `docs/DECISIONS-PENDING.md` D-04）：默认按下列四站做，若要换站在开工前改本表即可。
+> **场景选择已定**（见 `docs/DECISIONS-PENDING.md` D-04）：四站已做；第 92 轮又补做原列「不做」的花果山、天庭、通天河三座，现共八景。
 
 - [x] **P6-1 黑风山（第 60 轮）**：`scenes/heifeng/`，`cards 111 / clips [] / buildMs 640`，主站 `#s=12` 可进入
 - [x] **P6-2 白虎岭（第 61 轮）**：`scenes/baihu/`，`cards 108 / clips [] / buildMs 2176`，主站 `#s=17` 可进入
 - [x] **P6-3 盘丝洞（第 62 轮）**：`scenes/pansi/`，`cards 100 / clips [] / buildMs 2207`，主站 `#s=35` 可进入
 - [x] **P6-4 狮驼岭（第 63 轮）**：`scenes/shituo/`，`cards 180 / clips [] / buildMs 723`，主站 `#s=37` 可进入
 - [x] **火焰山「看不到主角」（第 64 轮）**：镜头拉近到 56、纸偶 1.12、名牌常亮、卡面加浅色裁切边；主角屏幕高 61 → 81 px，`measure.py` 4 → 3 WARN。
+- [x] **P6-5 花果山 · 水帘洞（第 92 轮）**：`scenes/huaguo/`，`cards 109 / clips [] / buildMs 2370`，水帘 + 仙石 2/2，NPC 老猴；主站 `#s=0&scene=huaguo`，点图钉即进。
+- [x] **P6-6 天庭 · 大闹天宫（第 92 轮）**：`scenes/tianting/`，`cards 99 / clips [] / buildMs 558`，灵霄殿 + 蟠桃园 + 八卦炉 3/3，NPC 太白金星；`#s=24&scene=tianting`。
+- [x] **P6-7 通天河 · 落水（第 92 轮）**：`scenes/tongtian/`，`cards 103 / clips [] / buildMs 1524`，陈家庄 + 冰面 + 老鼋 3/3，NPC 陈清；西行第 20 站 `scene=tongtian`。
 - [x] **其余四场景套用主角可见性三件（第 65 轮）**：四个 `scene.js` 抬到 `wukong.js?v=13`、纸偶 1.12、补常亮名牌；主角屏幕高 72–78 px（验收 ≥70），`cards 111/108/100/181`、`clips []`。
 - [ ] **场景名牌重复实现**（20 min）：`scenes/{heifeng,baihu,pansi,shituo}` 各自手写 `clock()` 投影名牌，与火焰山 `placeTag()` 重复；抽到 `scenes/shared/` 一份。
 - [ ] **白虎岭 buildMs 2558 ms**（15 min）：五场景最慢（门槛 < 5 s 仍满足）；查 `res` 与峰卡数量，能压到 2000 以内。

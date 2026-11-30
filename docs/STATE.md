@@ -4,6 +4,15 @@
 
 ## 迭代记录
 
+### 第 92 轮（补做三座纸模场景：花果山 / 天庭 / 通天河）
+
+- 新增 `scenes/huaguo`（第 1 回，109 卡，水帘 + 仙石 2/2，NPC 老猴）、`scenes/tianting`（4–7 回，99 卡，灵霄殿 + 蟠桃园 + 八卦炉 3/3，NPC 太白金星）、`scenes/tongtian`（47–49 回，103 卡，陈家庄 + 冰面 + 老鼋 3/3，NPC 陈清）；结构照既有五景，点击走动各写一份。
+- 主站：`app.js` 四表加 `huaguo/tianting/tongtian`，详情卡按钮文案改「3D · 需 WebGL 2」，`app.js?v=99`；图钉点开即进场景（天庭 `#s=24`、通天河第 20 站）。
+- 修两个真缺陷：通天河碎冰函数漏 `return` → `hinges.ice` 为 `undefined`，点画面即抛 `TypeError`（改给黑水卡具名）；通天河 E 键先判 spot 导致站在陈清跟前读到「陈家庄」（改先比人距）。
+- 清单：`scripts/pack-manifest.json` 36 → 42 项；重打 43 文件 / 解压 4,467,566 B / ZIP 1,239,484 B / SHA-256 `74c1772d…`；`check-all` 5 项、负向 6 例通过。
+- 复验：解压干净目录八景全 200，包内三景 `ready true / clips 0`；三景嵌入两层 Esc、390×844 无横向溢出；`file://` 双击 48 图钉 + 引导自动出现。
+- 文档：README 与 `PAPERCRAFT-IMPLEMENTATION.md` 改八景，包内 README 模板同步；`校验摘要.md` 更新包值与第 92 轮小节。
+- 未覆盖：真机触屏、旧 Android WebView、目标条读屏播报；三景只做 Pillow 量化，没有人眼判读。
 ### 第 91 轮（`file://` 降级弹窗焦点闭环）
 
 - 问题：双击打开后降级弹窗里，从「返回舆图」Tab 两次会落到空白 iframe（反向同）；原因是 `about:blank` 的 iframe 默认仍在 Tab 顺序里，第 90 轮的 Tab 分支只接管了两个具体落点。
@@ -20,7 +29,7 @@
 - ⑤ WebGL 2 文案（README 两处 + 包内模板）、`data.js?v=57`、`app.js?v=96`；重打 37 文件 / 4,380,914 B / ZIP 1,208,952 B / SHA `6cedb05d34fd436d49cbf278957b2d7832e80154a212d5f417ff17bc330e4731`。
 - 复验：包内 HTTP 五景 ready（190/129/126/118/200，clips 0）、`file://` 双击 48 钉 81 格、引导自动出现、`check-all` 5 项。
 - 未覆盖：中景地标只量化未人眼看、Safari 焦点、真机与旧 WebView。
-_（新的在上；第 91 轮为最新）_
+_（新的在上；第 92 轮为最新）_
 ### 第 89 轮（最终发布复验）
 
 - 重打交付包：37 文件 / 解压 4,376,188 B / ZIP 1,207,130 B / SHA-256 `881e3391…`；解压到 `.tmp/release-check2/` 复验。

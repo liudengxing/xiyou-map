@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>花果山 · 水帘洞纸模场景</title>
+<link rel="stylesheet" href="../shared/paper-ui.css?v=8">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #eee6cd; }
+  canvas { display: block; }
+  #hint {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    padding: 6px 14px; border: 1px solid rgba(42,36,28,.5); border-radius: 2px;
+    background: rgba(243,231,205,.86); color: #2a241c;
+    font: 12px/1.6 "Songti SC", "SimSun", serif; letter-spacing: .04em;
+    pointer-events: none;
+  }
+  #fallback {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: 40px; text-align: center; background: #f3e7cd; color: #2a241c;
+    font: 14px/1.9 "Songti SC", "SimSun", serif;
+  }
+  .fallback { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; font: 15px/1.7 Georgia, "Noto Serif SC", serif;
+    color: #2a241c; background: #f3e7cd; }
+  .fallback[hidden] { display: none; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three.module.js",
+    "papercraft/": "../vendor/papercraft/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="hint">点水帘或仙石看故事 · 点老猴（或按 E）听它说话 · WASD 走动</div>
+<div class="fallback" id="fallback" hidden>纸模场景需要 WebGL 2 与本地静态服务：换一个支持 WebGL 2 的浏览器，或用本地服务器打开这一页。</div>
+<script src="../shared/boot.js?v=3"></script>
+<script type="module" src="./scene.js?v=2" onerror="window.__boot&amp;&amp;window.__boot.fail('module')"></script>
+</body>
+</html>

@@ -1030,7 +1030,7 @@
     // 免得点开是空页。iframe 平时没有 src，进场景之前不会请求 three。
     // 哪些站有纸模世界（第 60 轮加黑风山）：按钮文案带站名，免得两站都写「进入纸模场景」。
     var sceneBtn = SCENE_LABEL[n.id]
-      ? '<div class="d-scene"><button class="d-scene-btn" data-scene="' + n.id + '">进入' + SCENE_LABEL[n.id] + '纸模场景<span>3D · 需 WebGL</span></button></div>'
+      ? '<div class="d-scene"><button class="d-scene-btn" data-scene="' + n.id + '">进入' + SCENE_LABEL[n.id] + '纸模场景<span>3D · 需 WebGL 2</span></button></div>'
       : "";
 
     var badgeText = n.act === "journey" ? nanBadgeLabel(n) : "";
@@ -1133,17 +1133,20 @@
 
   var sceneModal = null, sceneFrame = null, sceneIframe = null, sceneReturn = null, sceneVeil = null;
   // 哪些站「有纸模世界」：点进这几站就把纸模摊开（用户第 5 条后半）。
-  var SCENE_STATIONS = { huoyan: "huoyan", heifeng: "heifeng", baihu: "baihu", pansi: "pansi", shituo: "shituo" };
-  var SCENE_LABEL = { huoyan: "火焰山", heifeng: "黑风山", baihu: "白虎岭", pansi: "盘丝洞", shituo: "狮驼岭" };
+  var SCENE_STATIONS = { huoyan: "huoyan", heifeng: "heifeng", baihu: "baihu", pansi: "pansi", shituo: "shituo", huaguo: "huaguo", tianting: "tianting", tongtian: "tongtian" };
+  var SCENE_LABEL = { huoyan: "火焰山", heifeng: "黑风山", baihu: "白虎岭", pansi: "盘丝洞", shituo: "狮驼岭", huaguo: "花果山", tianting: "天庭", tongtian: "通天河" };
   // 场景弹窗的标题与各自的对话钩子名：五个场景不是同一个模块，钩子名也不同。
   var SCENE_TITLE = {
     huoyan: "火焰山 · 三调芭蕉扇",
     heifeng: "黑风山 · 袈裟失窃（16–17 回）",
     baihu: "白虎岭 · 三打白骨精（27 回）",
     pansi: "盘丝洞 · 濯垢泉（72–73 回）",
-    shituo: "狮驼岭 · 八百里骷髅（74–77 回）"
+    shituo: "狮驼岭 · 八百里骷髅（74–77 回）",
+    huaguo: "花果山 · 水帘洞（第 1 回）",
+    tianting: "天庭 · 大闹天宫（4–7 回）",
+    tongtian: "通天河 · 落水（47–49 回）"
   };
-  var SCENE_API = { huoyan: "__huoyan", heifeng: "__heifengshan", baihu: "__baihuling", pansi: "__pansidong", shituo: "__shituo" };
+  var SCENE_API = { huoyan: "__huoyan", heifeng: "__heifengshan", baihu: "__baihuling", pansi: "__pansidong", shituo: "__shituo", huaguo: "__huaguoshan", tianting: "__tianting", tongtian: "__tongtianhe" };
   // iframe 里的 Esc 会同时被主文档收到一份（Chromium 把按键送进聚焦的子文档后，
   // 同一个 keydown 还会以 iframe 元素为目标冒到主文档）。子文档那一下已经把对话收了，
   // 主文档这一份再问 dialogOpen() 就是 false，于是顺手把整幕关掉。用一个短窗口挡住第二下。

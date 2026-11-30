@@ -1,6 +1,6 @@
 # 《西游记》纸模场景 · 实现文档（v2 · 已执行）
 
-> 状态：**已执行。** 本文第 0–6 步全部落地，五座纸模场景已在主站可进：火焰山（`scenes/huoyan/`）、黑风山（`scenes/heifeng/`）、白虎岭（`scenes/baihu/`）、盘丝洞（`scenes/pansi/`）、狮驼岭（`scenes/shituo/`）；共用运行时在 `scenes/vendor/`（three r187 + papercraft），场景共用部件在 `scenes/shared/`。逐轮实现见 `docs/ITERATIONS/045`–`063`（五景本体）与 `075`–`081`（验收与优化）。下文保留开工时的原始设计与 15 行 paper spec，**不再改动**，作为对照。
+> 状态：**已执行。** 本文第 0–6 步全部落地，八座纸模场景已在主站可进：花果山（`scenes/huaguo/`）、天庭（`scenes/tianting/`）、通天河（`scenes/tongtian/`）、火焰山（`scenes/huoyan/`）、黑风山（`scenes/heifeng/`）、白虎岭（`scenes/baihu/`）、盘丝洞（`scenes/pansi/`）、狮驼岭（`scenes/shituo/`）；共用运行时在 `scenes/vendor/`（three r187 + papercraft），场景共用部件在 `scenes/shared/`（`boot.js` / `dialog.js` / `quest.js` / `paper-ui.css`）。逐轮实现见 `docs/ITERATIONS/045`–`063`（前五景本体）、`075`–`081`（验收与优化）、`092`（补做原列不做的三景：花果山、天庭、通天河）。原「不做其它四个场景」一条已作废——其中三座已补做，只剩大闹天宫之外的「通天河落水、花果山水帘洞」原列项也已落地；真正没做的只剩规划里点到但未立项的站位。下文保留开工时的原始设计与 15 行 paper spec，**不再改动**，作为对照。
 > 依据：`xikhar/papercraft` v0.6.0（MIT，pop-up papercraft 立体书风格编码 agent skill）+ 本工作区现状（纯静态站点，无构建/无依赖/无 CDN）。
 > 用户已确认（m00141）：① 用 3D；② 先做到主角走动，然后主要人物互动各有一段对话；③ 场景按候选名单，先做火焰山；④ 安装进来。
 
