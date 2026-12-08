@@ -1,6 +1,6 @@
 # 西游时序 · 取经路线交互舆图
 
-![西游时序 · 取经路线交互舆图 横屏宣传图](<pic/宣传图/西游时序：取经互动舆图 横屏宣传图.png>)
+![西游时序 · 取经路线交互舆图 横屏宣传图](<pic/西游时序：取经互动舆图 横屏宣传图.png>)
 
 <p align="center">
   <a href="https://liudengxing.github.io/xiyou-map/"><img src="https://img.shields.io/badge/%E2%96%B6_%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-%E8%A5%BF%E6%B8%B8%E6%97%B6%E5%BA%8F%C2%B7%E5%8F%96%E7%BB%8F%E8%88%86%E5%9B%BE-D4A017?style=for-the-badge&labelColor=8C2F1F" alt="在线体验" height="44"></a>
@@ -115,7 +115,7 @@ scripts/build-pages.mjs      从 main 生成 gh-pages 站点内容到 _pages/，
 scripts/pack-delivery.py     重打小米交付包（dist + zip + 校验摘要；需要 Python）
 scenes/                 九座纸模场景（huaguo / tianting / liangjie / tongtian / huoyan / heifeng / baihu / pansi / shituo + shared + vendor）
 docs/                   迭代记录、状态、路线图、调研（ITERATIONS/ 逐轮），不上线
-pic/                    宣传图（参考图/ 与 宣传图/ 两个子目录；README 顶部那张用 宣传图/ 里的横屏原图，会随站点发布）
+pic/                    宣传图（横屏 / 竖屏 / 压缩版）；README 顶部那张用其中的横屏原图，会随站点发布
 .tmp/                   调试图（iframe 预览页），可删
 ```
 

@@ -37,7 +37,8 @@
 - `/` 200、`/scenes/baihu/index.html` 200、`/scenes/_template/index.html` 200、`/scenes/vendor/three.core.js` 200、`assets/js/app.js` 200。
 - `docs/` 与 `角色详设/` 不在发布内容里；`pic/` 下 main 平铺的四张宣传图随站点发布。
 - 本地 `check-all` 五项全通过（交付包与仓库一致）。
-- 注意：`origin/main` 上的宣传图仍是平铺路径，`pic/` 拆子目录只在本地与 `optimization/roadmap` 上，README 已经改指 `pic/宣传图/…`；等 `pic/` 重组进入 main 后两者对齐。
+- 宣传图：`pic/` 拆成 `参考图/`、`宣传图/` 只在工作区，任何分支都没有提交过这两个子目录（`git log --all -- pic/宣传图/*` 为空）。README 顶部那张图仍指平铺路径 `pic/西游时序：取经互动舆图 横屏宣传图.png`，与仓库里的实际位置一致、图片能正常渲染；等 `pic/` 重组真正提交后再改 README 路径。
+- 第 100 轮续：README 在宣传图下面加了一枚 shields 徽章按钮（`img.shields.io/badge/…`，朱砂/纸黄配色），点击直达在线版；`main` 已从 `e44fb42` 快进到 `a303f04`（`optimization/roadmap` 是其祖先、0 个反向提交），所以仓库首页显示的就是带按钮的新 README。
 
 ## 涉及文件
 
