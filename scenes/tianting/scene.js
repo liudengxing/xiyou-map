@@ -10,7 +10,8 @@
 import * as THREE from 'three';
 import { createHarness } from 'papercraft/harness.js';
 import { withPrint } from '../huoyan/print.js?v=5';
-import { buildWukong } from '../huoyan/wukong.js?v=13';
+import { buildWukong } from '../huoyan/wukong.js?v=14';
+import { tier, buildArmy } from './army.js?v=2';
 import { createDialog } from '../shared/dialog.js?v=2';
 import { addHotspots } from '../shared/hotspots.js?v=1';
 import { createQuest } from '../shared/quest.js?v=1';
@@ -35,15 +36,16 @@ const fail = (err) => {
 };
 
 try {
-  const courtyard = { x: 0, z: -2.6 };
+  // 开场：悟空立在近侧云岩上，背对镜头面向天兵；机位压低到 25°，让兵阵一层层堆到殿后。
+  const courtyard = { x: 0, z: 4.0 };
   const H = createHarness({
     ground: C.page,
     heroHeight: 3.6,
-    view: { pitch: 34, dist: 55, target: [0, 2.0, -7] },
-    lens: { fov: 28, focusBand: 0.82, ramp: 0.56, maxBlur: 11 },
+    view: { pitch: 26, dist: 52, target: [0, 2.8, -8] },
+    lens: { fov: 30, focusBand: 0.82, ramp: 0.56, maxBlur: 11 },
     bounds: { x0: -54, x1: 54, z0: -46, z1: 32 },
-    walkArea: { x0: -12, x1: 12, z0: -14, z1: 6 },
-    camBox: { x0: -2, x1: 2, z0: -6, z1: -2 },
+    walkArea: { x0: -12, x1: 12, z0: -14, z1: 8 },
+    camBox: { x0: -2, x1: 2, z0: -11, z1: -5 },
     subject: [courtyard.x, courtyard.z],
     play: true,
   });
@@ -82,6 +84,25 @@ try {
       g.ellipse(x, z, r, r * 0.62, rnd() * 3.14, 0, 6.2832);
       g.fill();
     }
+
+    // 漩涡云纹：以悟空脚下的云岩为心，一圈圈卷向殿前。
+    // 中庭原本是一大片空纸，这几道弧把视线从「一人」卷到「十万」。
+    const cx = 0, cz = 3.0;
+    for (let k = 0; k < 9; k++) {
+      const r0 = 3.2 + k * 2.6;
+      const a0 = -Math.PI * (0.95 + k * 0.035), a1 = -Math.PI * (0.05 - k * 0.03);
+      g.strokeStyle = k % 2 ? 'rgba(74,107,94,0.20)' : 'rgba(42,36,28,0.16)';
+      g.lineWidth = (0.16 + (k % 3) * 0.07) * ppu;
+      g.lineCap = 'round';
+      g.beginPath();
+      for (let s = 0; s <= 40; s++) {
+        const t = s / 40, a = a0 + (a1 - a0) * t;
+        const rr = r0 * (1 + 0.16 * t) + Math.sin(t * 9 + k) * 0.35;
+        const px = X(cx + Math.cos(a) * rr * 1.5), pz = Z(cz + Math.sin(a) * rr * 0.72);
+        if (s === 0) g.moveTo(px, pz); else g.lineTo(px, pz);
+      }
+      g.stroke();
+    }
   });
 
   // ---- 远山：三层云山 ----------------------------------------------------------
@@ -99,9 +120,7 @@ try {
     p.push([w, 0], [-w, 0]);
     return p;
   };
-  ridge(cloudHill(52, 15, 22), C.ochreD, -40, 2, 0.45);
-  ridge(cloudHill(42, 11, 18), C.jade, -33, 3, 0.45);
-  ridge(cloudHill(32, 8, 14), C.silkD, -27, 4, 0.55);
+  ridge(cloudHill(54, 16, 22), '#c9d2cc', -41, 2, 0.45);
 
   // ---- 灵霄殿：台基、朱柱、金匾 ------------------------------------------------
   const HALL_Z = -18.5;
@@ -185,15 +204,22 @@ try {
     }
   }, { x: 0, z: HALL_Z - 0.1, scale: 1, res: 1.1, order: 17 });
 
+  // ---- 十万天兵：云阵带 + 前景八天将 -----------------------------------------
+  // 殿前两翼朱红旗、殿后三层青灰剪影（漫过殿顶）、前景八名金甲天将。
+  const army = buildArmy(H, C, { hallZ: HALL_Z });
+
   // ---- 蟠桃园：三株树，果压枝低 ------------------------------------------------
   const PEACH = { x: -9.4, y: 3.0, z: -12.4 };
   const trunkPts = [[-0.34, 0], [-0.24, 2.4], [-0.06, 3.4], [0.12, 3.2], [0.24, 2.2], [0.32, 0]];
+  // 树冠：原来的轮廓以原点为心、半截埋在地下，读作「地上一个红盘」。
+  // 改成带上茎的轮廓：茎从地面起，树冠顶在 y≈3.3–4.6，印花再把茎涂成树干色。
   const crownPts = (r) => {
-    const p = [];
-    for (let i = 0; i < 14; i++) {
-      const a = (i / 14) * Math.PI * 2;
-      const rr = r * (0.7 + ((i * 5) % 5) / 14);
-      p.push([Math.cos(a) * rr, Math.sin(a) * rr * 0.66]);
+    const stem = 0.16, top = 3.3, p = [[-stem, 0], [stem, 0]];
+    const n = 14;
+    for (let i = 0; i <= n; i++) {
+      const a = -0.35 + (i / n) * (Math.PI + 0.7);          // 从右下绕到左下
+      const rr = r * (0.74 + ((i * 5) % 5) / 16);
+      p.push([Math.cos(a) * rr, top + Math.sin(a) * rr * 0.66]);
     }
     return p;
   };
@@ -205,21 +231,25 @@ try {
     return H.popup(crownPts(1.7), withPrint((P) => {
       P.fill(C.jade);
       P.innerShade(C.ink, { alpha: 0.3, blurPx: 7 });
+      const { g, box } = P;
+      // 茎：树冠以下那一截涂成树干色
+      g.fillStyle = C.ochreD;
+      g.fillRect(box.x0, box.y0, box.w, box.h * 0.58);
       if (detailed) {
         // 桃子：七八颗压在叶间
-        P.g.fillStyle = C.cinnabar;
+        g.fillStyle = C.cinnabar;
         for (let i = 0; i < 8; i++) {
-          const px = P.box.x0 + P.box.w * (0.18 + (i % 4) * 0.2);
-          const py = P.box.y0 + P.box.h * (0.32 + Math.floor(i / 4) * 0.26);
-          P.g.beginPath();
-          P.g.ellipse(px, py, 7, 8.4, 0.2, 0, 6.2832);
-          P.g.fill();
-          P.g.strokeStyle = 'rgba(42,36,28,0.4)';
-          P.g.lineWidth = 1.6;
-          P.g.beginPath();
-          P.g.moveTo(px, py - 7);
-          P.g.lineTo(px + 2, py - 11);
-          P.g.stroke();
+          const px = box.x0 + box.w * (0.2 + (i % 4) * 0.2);
+          const py = box.y0 + box.h * (0.68 + Math.floor(i / 4) * 0.13);
+          g.beginPath();
+          g.ellipse(px, py, 0.17, 0.2, 0.2, 0, 6.2832);
+          g.fill();
+          g.strokeStyle = 'rgba(42,36,28,0.4)';
+          g.lineWidth = 0.04;
+          g.beginPath();
+          g.moveTo(px, py - 0.17);
+          g.lineTo(px + 0.05, py - 0.27);
+          g.stroke();
         }
       }
     }, C, 'wall'), { x, z: z - 0.14, scale: s, res: detailed ? 1.2 : 0.8, order: order + 1, solid: 0 });
@@ -279,7 +309,7 @@ try {
   // ---- 云头、旗、灯 ------------------------------------------------------------
   const cloudPuff = [[-1.8, 0], [-1.5, 0.9], [-0.7, 1.4], [0.2, 1.2], [1.0, 1.5], [1.7, 0.8], [1.8, 0]];
   let cs = 0;
-  [[-11.6, 2.4], [11.6, 1.6], [-8.4, -2.0], [9.4, 3.6], [-2.6, -20.6], [4.6, -20.2], [-9.8, 4.2]].forEach(([x, z]) => {
+  [[-13, -8.6], [13, -8.2], [-17, -13], [17, -12.4], [-2.6, -20.6], [4.6, -20.2]].forEach(([x, z]) => {
     H.popup(cloudPuff, withPrint((P) => {
       P.fill(C.cloud);
       P.innerShade(C.ink, { alpha: 0.2, blurPx: 6 });
@@ -297,42 +327,20 @@ try {
   banner(-4.4, HALL_Z + 2.4, 45);
   banner(4.4, HALL_Z + 2.4, 46);
 
-  // 石栏
-  let rail = 0;
-  [-6, -2, 2, 6].forEach((x) => {
-    H.popup([[-0.9, 0], [-0.9, 0.9], [0.9, 0.9], [0.9, 0]], (P) => {
-      P.fill(C.silk);
-      P.innerShade(C.ink, { alpha: 0.26, blurPx: 5 });
-    }, { x, z: 3.4, scale: 1, res: 0.9, order: 50 + rail });
-    rail++;
-  });
+  // 石栏与栏板不再摆：前景要留给悟空一个人，栏板在中景读作一排砖，挡天将的脚。
 
   // ---- 补景：云头、栏板、丹丸 --------------------------------------------------
   // 只印这几件主景，画面会空（实测首发 62 卡），云海里再铺一层云头、殿前补栏板，
   // 炉边撒几粒丹，外围云件用低分辨率纸片。
   let puff = 0;
-  for (let i = 0; i < 16; i++) {
-    const x = -20 + ((i * 37) % 41);
-    const z = -24 + ((i * 23) % 30);
+  [[-16, -10.5], [16, -10.8], [-22, -6], [22, -6.4]].forEach(([x, z], i) => {
     H.popup(cloudPuff, withPrint((P) => {
       P.fill(i % 3 ? C.cloud : C.silkD);
       P.innerShade(C.ink, { alpha: 0.16, blurPx: 5 });
     }, C, 'wall'), {
-      x, z, scale: 0.7 + ((puff * 5) % 7) / 9, res: 0.6, order: 70 + (i % 6),
+      x, z, scale: 0.9 + ((puff * 5) % 7) / 9, res: 0.6, order: 70 + (i % 6),
     });
     puff++;
-  }
-
-  let panel = 0;
-  [-8, -5.2, -2.6, 2.6, 5.2, 8].forEach((x) => {
-    H.popup([[-1.05, 0], [-1.05, 0.62], [1.05, 0.62], [1.05, 0]], (P) => {
-      P.fill(C.silk);
-      P.innerShade(C.ink, { alpha: 0.24, blurPx: 4 });
-      P.g.strokeStyle = 'rgba(184,147,74,0.7)';
-      P.g.lineWidth = 2;
-      P.g.strokeRect(P.box.x0 + 3, P.box.y0 + 3, P.box.w - 6, P.box.h - 6);
-    }, { x, z: 3.2, scale: 1, res: 0.7, order: 54 + panel });
-    panel++;
   });
 
   // 炉边的丹：三粒金丸落在炉座上
@@ -343,41 +351,7 @@ try {
     }, { x: FURNACE.x + dx, z: FURNACE.z + dz, scale: 1, res: 1.0, order: 36 + i });
   });
 
-  // 近侧留出口，两翼向中庭收紧。外圈纸将是布景，点击透过纸片落到原来的走动平面。
-  const soldier = [[-0.48, 0], [-0.67, 0.82], [-0.82, 1.52], [-0.44, 1.82],
-    [-0.29, 1.82], [-0.34, 2.13], [-0.18, 2.37], [0.16, 2.37], [0.33, 2.13],
-    [0.25, 1.82], [0.48, 1.82], [0.85, 1.52], [0.66, 0.82], [0.48, 0]];
-  const guardPrints = [false, true].map((rear) => H.printed(soldier, (P) => {
-      P.fill(rear ? '#49636d' : '#294a60');
-      P.outline(C.silkD, { widthPx: 0.07, alpha: 0.72 });
-      const { g, box } = P;
-      g.fillStyle = rear ? C.goldD : C.gold;
-      g.fillRect(box.x0 + box.w * 0.27, box.y0 + box.h * 0.47, box.w * 0.46, 0.10);
-      g.fillStyle = C.cinnabar;
-      g.fillRect(box.x0 + box.w * 0.39, box.y0 + box.h * 0.12, box.w * 0.22, 0.14);
-  }, { res: 0.92 }));
-  const guard = (x, z, scale, rear = false) => {
-    const inward = x < 0 ? 1 : -1;
-    H.popup(soldier, null, { x, z, yaw: inward * 0.35, scale, order: 82, materials: guardPrints[rear ? 1 : 0] });
-    H.popup([[0, 0.6], [0.72, 2.65], [0.62, 2.66], [0.95, 3.35], [1.04, 2.61],
-      [0.86, 2.63], [0.16, 0.6]].map(([px, py]) => [px * inward, py]),
-    (P) => { P.fill(rear ? C.ochreD : C.ink); }, {
-      x: x + inward * 0.45, z: z + 0.16, yaw: inward * 0.21, scale, res: 0.65, order: 83,
-    });
-  };
-  for (const side of [-1, 1]) {
-    [[4.3, 0.5, 1.32], [5.45, -2.35, 1.35], [5.35, -5.25, 1.27], [4.55, -8, 1.22]]
-      .forEach(([x, z, scale]) => guard(x * side, z, scale));
-    [[2.6, -10.1], [4.2, -10.7], [6, -9.8], [7.25, -7.4], [7.5, -4.8]]
-      .forEach(([x, z]) => guard(x * side, z, 1.02, true));
-    H.popup([[-0.08, 0], [0.07, 0], [0.1, 5.15], [-0.08, 5.15]], (P) => { P.fill(C.ink); },
-      { x: side * 5.8, z: -6.25, yaw: 0, res: 0.7, order: 84 });
-    H.popup([[0, 4.9], [1.8, 4.64], [1.38, 4.13], [1.62, 3.7], [0, 3.9]]
-      .map(([x, y]) => [-side * x, y]), (P) => {
-      P.fill('#28536c');
-      P.outline(C.gold, { widthPx: 0.11, alpha: 0.82 });
-    }, { x: side * 5.8, z: -6.19, yaw: 0, res: 1, order: 85 });
-  }
+  // 两翼的十八员雷将改由云阵带与前景八天将承担（见 army.js），这里不再摆单张纸兵。
 
   // 王灵官立在殿门与悟空之间，朱甲、金边和独立的斜鞭把他从两翼分出来。
   const marshal = { x: 0.05, z: -8.7 };
@@ -454,10 +428,26 @@ try {
   });
 
   // ---- 主角 ------------------------------------------------------------------
-  const wk = buildWukong(H, courtyard);
+  const wk = buildWukong(H, { ...courtyard, cape: true });
   H.scene.add(wk.handle.pivot);
   H.setHero(wk.handle, { stride: wk.stride });
   wk.handle.pivot.scale.setScalar(1.12);
+  // 开场背对镜头、面向天兵（harness 以 group.rotation.y 作初始朝向）
+  wk.handle.group.rotation.y = Math.PI;
+
+  // 悟空脚下的云岩：一块矮石卡挡在脚前，读作「站在云岩上」（不动行走面）
+  H.popup([[-2.6, 0], [-2.3, 0.42], [-1.4, 0.62], [-0.4, 0.5], [0.6, 0.66], [1.6, 0.46], [2.4, 0.3], [2.7, 0]],
+    withPrint((P) => {
+      P.fill(C.ochreD);
+      P.innerShade(C.ink, { alpha: 0.34, blurPx: 7 });
+    }, C, 'wall'), { x: courtyard.x - 0.2, z: courtyard.z + 0.85, res: 1.0, order: 99, solid: 0 });
+
+  // 翎子随风轻晃（绕冠上的铰链）
+  H.onStep((t) => {
+    wk.parts.feathers.forEach((f, i) => {
+      f.rotation.z = (i ? 1 : -1) * (0.025 + Math.sin(t * 1.6 + i * 1.3) * 0.03);
+    });
+  });
 
   // ---- 对话与三处发现点 --------------------------------------------------------
   let frozen = false;

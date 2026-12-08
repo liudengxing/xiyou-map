@@ -1774,6 +1774,7 @@ body.scene-open #detail, body.scene-open .timeline { pointer-events: none; }
   background: transparent;
   color: var(--ink, #2a241c);
   cursor: pointer;
+  white-space: nowrap;   /* 末步主按钮文案长，窄屏也不折行 */
 }
 .tour-btn.ghost { border-color: transparent; color: rgba(42, 36, 28, .62) }
 .tour-btn.primary { border-color: rgba(140, 43, 34, .72); color: rgba(140, 43, 34, .95) }

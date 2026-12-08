@@ -12,5 +12,5 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# GitHub Pages 站点内容由 scripts/build-pages.mjs 生成到 _pages/，发布在 gh-pages 分支（见 README）
-_pages/
+# WorkBuddy 会话生成的发布副本（交付包以「西游记时序图-小米 vibeCoding 大赛/」为准）
+西游记时序图-workbuddy 发布/
