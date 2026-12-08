@@ -37,7 +37,20 @@
 <body>
 <div id="hint">点灵霄殿、蟠桃园或八卦炉看故事 · 点太白金星（或按 E）听他说 · WASD 走动</div>
 <div class="fallback" id="fallback" hidden>纸模场景需要 WebGL 2 与本地静态服务：换一个支持 WebGL 2 的浏览器，或用本地服务器打开这一页。</div>
-<script src="../shared/boot.js?v=3"></script>
-<script type="module" src="./scene.js?v=4" onerror="window.__boot&amp;&amp;window.__boot.fail('module')"></script>
+<script src="../shared/curtain.js?v=2"></script>
+<script src="../shared/boot.js?v=4"></script>
+<script>
+  // 场景模块等幕布放行再加载：构建会把 CSS 动画的时间线冻住（实测 17 秒的构建只推进了 1.8 秒动画），
+  // 所以入场动画必须先播完。?test / ?curtain=0 / 减少动态效果 / file:// 时幕布不播，curtain.js 会立刻放行。
+  (function () {
+    var s = document.createElement("script");
+    s.type = "module";
+    s.src = "./scene.js?v=6";
+    s.onerror = function () { window.__boot && window.__boot.fail("module"); };
+    function go() { document.body.appendChild(s); }
+    if (window.__curtain && window.__curtain.whenReleased) window.__curtain.whenReleased(go);
+    else go();
+  })();
+</script>
 </body>
 </html>

@@ -96,6 +96,9 @@
   function start() {
     if (location.protocol === "file:") { fail("file"); return; }
     if (!hasWebGL2()) { fail("webgl"); return; }
+    // 入场幕布在播时（curtain.js 置了 __curtainHold），模块还没开始加载：12 秒从放行之后才起算，
+    // 否则播着动画就被判成「超时」。没有幕布的页面这个标记是 undefined，直接往下走。
+    if (window.__curtainHold) { setTimeout(start, 120); return; }
     var t0 = Date.now();
     (function poll() {
       if (done) return;

@@ -48,7 +48,7 @@ const Z = {
  * 拼一只铰链版孙悟空，返回 { handle, stride, parts }。
  * 局部坐标：y 向上，脚底 y=0、头顶 3.6，面朝 +z；rig 交给 H.setHero(handle, { stride })。
  */
-export function buildWukong(H, { x = 0, z = 3 } = {}) {
+export function buildWukong(H, { x = 0, z = 3, cape = false } = {}) {
   const rig = new THREE.Group();
   rig.name = 'wukong';
   rig.position.set(x, 0, z);
@@ -344,6 +344,101 @@ export function buildWukong(H, { x = 0, z = 3 } = {}) {
   staff.add(staffCard);
   body.add(staff);
 
+  // ── 背身（可选）：红披风 + 后脑 + 两根翎子 ────────────────────────────────
+  // 悟空开场要背对镜头面向天兵，纸卡的背面是牛皮纸，从身后看会变成一个褐色剪影。
+  // 所以给「身后」补三件双面印的卡（back: 'mirror'，正反两面都有印花）：
+  // 披风从正面看是身后的一片红，从背面看盖住全身；后脑盖住脸的背面；翎子立在冠上。
+  // 层序：披风 -1.0、后脑 -0.86、翎子 -1.1（相邻两件至少隔一张卡厚 0.08；披风还要躲开走路时后摆的小腿）。
+  const backParts = { cape: null, feathers: [] };
+  if (cape) {
+    const backOpts = () => ({ ...opts(), back: 'mirror', folds: ['top'] });
+    const mk = (name, pts, paint, dz) => {
+      const m = makeCard(pts, { ...backOpts(), paint: withPrint(lit(paint), C, 'cloth') });
+      m.name = name;
+      m.position.z = dz;
+      m.castShadow = true;
+      m.receiveShadow = true;
+      body.add(m);
+      return m;
+    };
+
+    // 披风：肩上收、下摆外张，底边是一道波浪；下摆被风吹向一侧（左），读作「披风」而不是「裙子」
+    backParts.cape = mk('wukong-cape', [
+      [-0.54, 2.44], [0.54, 2.44], [0.78, 1.9], [0.96, 1.2], [1.02, 0.5],
+      [0.9, 0.24], [0.6, 0.38], [0.28, 0.18], [-0.1, 0.36], [-0.5, 0.16], [-0.92, 0.34], [-1.38, 0.2],
+      [-1.6, 0.56], [-1.36, 1.2], [-0.96, 1.9],
+    ], (P) => {
+      const { g, box } = P;
+      P.fill(C.ember);
+      // 褶：五道深褐斜笔，从肩往下摆散开
+      g.strokeStyle = C.deep; g.globalAlpha = 0.5; g.lineWidth = 0.09; g.lineCap = 'round';
+      for (let i = 0; i < 5; i++) {
+        const fx = 0.2 + i * 0.15;
+        g.beginPath();
+        g.moveTo(box.x0 + box.w * (0.5 + (fx - 0.5) * 0.35), box.y0 + box.h * 0.94);
+        g.quadraticCurveTo(box.x0 + box.w * fx, box.y0 + box.h * 0.5, box.x0 + box.w * (0.5 + (fx - 0.5) * 1.5), box.y0 + box.h * 0.08);
+        g.stroke();
+      }
+      // 下摆一道金边
+      g.globalAlpha = 0.85; g.strokeStyle = C.gold; g.lineWidth = 0.08;
+      g.beginPath();
+      g.moveTo(box.x0 + box.w * 0.04, box.y0 + box.h * 0.1);
+      g.quadraticCurveTo(box.x0 + box.w * 0.5, box.y0 + box.h * 0.02, box.x1 - box.w * 0.04, box.y0 + box.h * 0.1);
+      g.stroke();
+      g.globalAlpha = 1;
+      P.innerShade(C.deep, { alpha: 0.34, blurPx: 9 });
+    }, -1.0);
+
+    // 后脑：一团毛 + 一道金箍（从身后看不见脸）
+    mk('wukong-head-back', [
+      [-0.38, 2.42], [0.38, 2.42], [0.4, 3.16], [0.22, 3.36], [-0.22, 3.36], [-0.4, 3.16],
+    ], (P) => {
+      const { g, box } = P;
+      P.fill(C.deep);
+      g.fillStyle = C.ochre; g.globalAlpha = 0.4;
+      for (let i = 0; i < 4; i++) g.fillRect(box.x0 + box.w * (0.14 + i * 0.2), box.y0 + box.h * 0.14, box.w * 0.1, box.h * 0.4);
+      g.globalAlpha = 1;
+      g.fillStyle = C.gold;
+      g.fillRect(box.x0, box.y0 + box.h * 0.76, box.w, box.h * 0.14);
+      P.innerShade(C.ink, { alpha: 0.3, blurPx: 6 });
+    }, -0.86);
+
+    // 翎子：两根长翎从冠上向两侧上方弯出去（各挂一个冠上的铰链组，摇的是组不是卡）
+    for (const side of [-1, 1]) {
+      const hingeG = new THREE.Group();
+      hingeG.name = 'wukong-feather-' + (side < 0 ? 'l' : 'r');
+      hingeG.position.set(0, 3.18, -1.1);
+      body.add(hingeG);
+      const m = makeCard([
+        [-0.04, 3.18], [-0.3, 3.18], [-0.52, 3.8], [-0.8, 4.4], [-1.06, 4.95],
+        [-0.96, 5.25], [-0.62, 4.82], [-0.3, 4.2], [-0.08, 3.62],
+      ].map(([px, py]) => [side < 0 ? px - 0.06 : -px + 0.06, py - 3.18]), {
+        ...backOpts(),
+        paint: withPrint(lit((P) => {
+          const { g, box } = P;
+          P.fill(C.ochreL);
+          // 羽枝：一串斜笔
+          g.strokeStyle = C.deep; g.globalAlpha = 0.34; g.lineWidth = 0.05;
+          for (let i = 0; i < 9; i++) {
+            const y = box.y0 + box.h * (0.1 + i * 0.095);
+            g.beginPath();
+            g.moveTo(box.x0 + box.w * 0.2, y);
+            g.lineTo(box.x0 + box.w * 0.85, y + box.h * 0.05);
+            g.stroke();
+          }
+          g.globalAlpha = 1;
+          g.fillStyle = C.ember;
+          g.fillRect(box.x0, box.y1 - box.h * 0.12, box.w, box.h * 0.12);
+          P.innerShade(C.deep, { alpha: 0.28, blurPx: 5 });
+        }), C, 'cloth'),
+      });
+      m.castShadow = true;
+      m.receiveShadow = true;
+      hingeG.add(m);
+      backParts.feathers.push(hingeG);
+    }
+  }
+
   // ── 步态 ──────────────────────────────────────────────────────────────
   // 步幅按走过的距离算（脚不打滑）：一个周期 = 两步，支撑相线性、摆动相 smoothstep。
   const STEP = HERO_H * 0.58 / 2;
@@ -380,6 +475,6 @@ export function buildWukong(H, { x = 0, z = 3 } = {}) {
   return {
     handle: { group: rig, pivot },
     stride,
-    parts: { body, arms, elbows, legs, knees, staff },
+    parts: { body, arms, elbows, legs, knees, staff, ...backParts },
   };
 }

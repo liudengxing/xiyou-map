@@ -1175,8 +1175,8 @@
 
   var sceneModal = null, sceneFrame = null, sceneIframe = null, sceneReturn = null, sceneVeil = null;
   // 哪些站「有纸模世界」：点进这几站就把纸模摊开（用户第 5 条后半）。
-  var SCENE_STATIONS = { huoyan: "huoyan", heifeng: "heifeng", baihu: "baihu", pansi: "pansi", shituo: "shituo", huaguo: "huaguo", tianting: "tianting", tongtian: "tongtian", liangjie: "liangjie" };
-  var SCENE_LABEL = { huoyan: "火焰山", heifeng: "黑风山", baihu: "白虎岭", pansi: "盘丝洞", shituo: "狮驼岭", huaguo: "花果山", tianting: "天庭", tongtian: "通天河", liangjie: "两界山" };
+  var SCENE_STATIONS = { huoyan: "huoyan", heifeng: "heifeng", baihu: "baihu", pansi: "pansi", shituo: "shituo", huaguo: "huaguo", tianting: "tianting", tongtian: "tongtian", liangjie: "liangjie", haoshan: "haoshan" };
+  var SCENE_LABEL = { huoyan: "火焰山", heifeng: "黑风山", baihu: "白虎岭", pansi: "盘丝洞", shituo: "狮驼岭", huaguo: "花果山", tianting: "天庭", tongtian: "通天河", liangjie: "两界山", haoshan: "号山" };
   // 场景弹窗的标题与各自的对话钩子名。
   var SCENE_TITLE = {
     huoyan: "火焰山 · 三调芭蕉扇",
@@ -1187,9 +1187,10 @@
     huaguo: "花果山 · 水帘洞（第 1 回）",
     tianting: "天庭 · 大闹天宫（4–7 回）",
     tongtian: "通天河 · 落水（47–49 回）",
-    liangjie: "两界山 · 心猿归正（第 14 回）"
+    liangjie: "两界山 · 心猿归正（第 14 回）",
+    haoshan: "号山 · 大战红孩儿（40–42 回）"
   };
-  var SCENE_API = { huoyan: "__huoyan", heifeng: "__heifengshan", baihu: "__baihuling", pansi: "__pansidong", shituo: "__shituo", huaguo: "__huaguoshan", tianting: "__tianting", tongtian: "__tongtianhe", liangjie: "__liangjie" };
+  var SCENE_API = { huoyan: "__huoyan", heifeng: "__heifengshan", baihu: "__baihuling", pansi: "__pansidong", shituo: "__shituo", huaguo: "__huaguoshan", tianting: "__tianting", tongtian: "__tongtianhe", liangjie: "__liangjie", haoshan: "__haoshan" };
   // iframe 里的 Esc 会同时被主文档收到一份（Chromium 把按键送进聚焦的子文档后，
   // 同一个 keydown 还会以 iframe 元素为目标冒到主文档）。子文档那一下已经把对话收了，
   // 主文档这一份再问 dialogOpen() 就是 false，于是顺手把整幕关掉。用一个短窗口挡住第二下。
@@ -1344,9 +1345,21 @@
     window.addEventListener("message", function (ev) {
       if (ev.origin !== location.origin) return;
       var d = ev.data;
-      if (!d || d.type !== "xy-scene-close") return;
-      if (!sceneIframe || ev.source !== sceneIframe.contentWindow) return;
-      if (sceneModal && !sceneModal.hidden) closeScene();
+      if (!d || !sceneIframe || ev.source !== sceneIframe.contentWindow) return;
+      if (d.type === "xy-scene-close") {
+        if (sceneModal && !sceneModal.hidden) closeScene();
+        return;
+      }
+      // 场景自带入场幕布（天庭的悟空进场）时，那张宣纸遮罩会盖住动画开头：
+      // 立刻撤掉，别让 0.58 秒的纸挡在悟空前头（第 99 轮）。
+      if (d.type === "xy-curtain-start") {
+        if (sceneVeil) {
+          sceneVeil.classList.add("gone");
+          if (sceneVeil.parentNode) sceneVeil.parentNode.removeChild(sceneVeil);
+          sceneVeil = null;
+        }
+        if (sceneModal) sceneModal.classList.remove("opening");
+      }
     });
   }
 
@@ -2190,7 +2203,7 @@
 
   /* ────────────────────────────────────────────── 首次使用引导（P2-02） */
 
-  var TOUR_KEY = "xy-tour-1";
+  var TOUR_KEY = "xy-tour-2";
   // 载入时就带深链的访问不算「首次」，也不弹引导（init 之后 writeHash 会补上 #s=，所以要在文件头记）
   var DEEP_AT_LOAD = !!(window.location.hash && /s=|scene=/.test(window.location.hash));
   var tourMemSeen = false;
@@ -2213,6 +2226,12 @@
       title: "进一个纸模场景看看",
       body: "地图上有九座纸模场景，包括两界山心猿归正。时间轴上朱红签打开纸模，蓝灰签查看回目。纸模内可点 ✦ 互动，需本地 HTTP 服务与 WebGL 2。",
       spot: function () { return $(".pin.active"); }
+    },
+    {
+      title: "先看大闹天宫",
+      body: "悟空一人面对十万天兵天将：披风一抖，幕布落下，就是天庭纸模。这一景最完整，直接进来看。",
+      spot: function () { return $(".pin.active"); },
+      go: "tianting"
     }
   ];
 
@@ -2249,7 +2268,8 @@
     $("#tour-title").textContent = st.title;
     $("#tour-body").textContent = st.body;
     $("[data-tour='prev']").disabled = tourIdx === 0;
-    $("[data-tour='next']").textContent = tourIdx === TOUR_STEPS.length - 1 ? "知道了" : "下一步";
+    // 末步「先看大闹天宫」：右下角主按钮直接就是入口，不再另摆一个按钮
+    $("[data-tour='next']").textContent = st.go ? "进入大闹天宫纸模" : (tourIdx === TOUR_STEPS.length - 1 ? "知道了" : "下一步");
     tourClearSpot();
     var spot = st.spot();
     if (spot) {
@@ -2299,14 +2319,22 @@
       if (act === "skip") tourClose();
       else if (act === "prev") tourStep(-1);
       else if (act === "next") {
-        if (tourIdx === TOUR_STEPS.length - 1) tourClose();
+        // 末步的主按钮就是入口：先收引导（写「看过」标记），再开天庭纸模。
+        // file:// 下纸模起不来，openScene 自己会出闸门卡片，不用在这里另判。
+        var want = TOUR_STEPS[tourIdx] && TOUR_STEPS[tourIdx].go;
+        if (want) {
+          tourClose();
+          openScene(want, null);
+        } else if (tourIdx === TOUR_STEPS.length - 1) tourClose();
         else tourStep(1);
       }
     });
     box.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") { ev.preventDefault(); tourClose(); }
       if (ev.key === "Tab") {
-        var items = [].slice.call(box.querySelectorAll("button:not([disabled])"));
+        // 只在可见且可用的按钮里循环焦点
+        var items = [].slice.call(box.querySelectorAll("button:not([disabled])"))
+          .filter(function (b) { return b.offsetParent !== null; });
         if (!items.length) return;
         var first = items[0], last = items[items.length - 1];
         if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
