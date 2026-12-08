@@ -48,6 +48,13 @@ for (const path of tracked) {
   copied++;
 }
 
+// 发布时的一个坑（第 100 轮踩过一次）：本机 git 系统配置是 core.autocrlf=true，
+// 走「复制到分支工作树再 git add」的路子，CRLF 文件会被静默转成 LF 入库，
+// 线上 app.js 每个 \r 都消失（103299 字节 vs 仓库的 105660）。发布请用
+//   git hash-object --no-filters + git update-index --cacheinfo
+// 按字节直接入库，或先在这个工作树里 `git config core.autocrlf false`。
+// 本脚本写出的是 `git show` 的原始字节，不含工作区转换。
+
 // main 上 scenes/shared/ 只有 dialog.js 与 paper-ui.css；场景页里的 boot.js 引用是后续分支加进来的。
 // ref 上缺它时从工作区补一份，免得线上场景页 404、连兜底提示都没有。
 if (!existsSync(join(OUT, "scenes/shared/boot.js")) && existsSync(join(ROOT, "scenes/shared/boot.js"))) {

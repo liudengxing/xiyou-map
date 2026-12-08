@@ -11,7 +11,9 @@
 - 踩到的坑：**Pages 的 Jekyll 产出不发布以 `_` 开头的目录**。实测把场景改名 `_scenes/`、甚至另建一个 `_smoke/` 都是 404，而 `scenes/` 正常；加上空的 `.nojekyll` 之后 `_scenes/` 也立刻 200。最终保留 `scenes/` 原名（`app.js` 不用改路径，`scenes/_template/` 也能访问），发布根目录带 `.nojekyll`。
 - 新增 `scripts/build-pages.mjs`：从 `origin/main` 的 git 对象生成 `_pages/`（已 gitignore），只取运行所需文件，逐个核对主站与各场景页引用的资源；`scenes/shared/boot.js` 在 main 上缺失（来自后续分支）时从工作区补齐。`_pages/` 与线上 `gh-pages` 逐文件一致（`.gitignore`、`README.md` 因工作区改动暂停不同步）。
 - README：标题下加在线入口与一句话说明；新增「在线版（GitHub Pages）」一节（发布来源、`.nojekyll`、`boot.js` 补齐、更新流程）；文件结构补 `scripts/build-pages.mjs` 与 `pic/` 子目录；宣传图下面加一枚 shields 徽章按钮直达在线版；`main` 已快进到 `a303f04`（`optimization/roadmap` 是它的祖先），仓库首页显示新 README。
-- 已知不足：`scenes/shared/boot.js` 是补进去的，等它进 main 后脚本自动不再补；线上站点还没用新 main 重建，等下次跑 build-pages 再发。详见 `docs/ITERATIONS/100-github-pages.md`。
+- 线上站点已用新 main 重建（`gh-pages` `bb1498a`，Pages `built`）：九座纸模场景全部 200，线上 `app.js`/`data.js`/`style.css` 与 main 的 blob 逐一相同（`app.js` 105660 字节）。`scenes/haoshan/` 在 main 上本就不存在（第 96 轮的场景没进 git），线上没有它也一致。
+- 发布踩坑：本机 git 系统配置 `core.autocrlf=true`，把目录复制进分支工作树再 `git add` 会把 CRLF 文件转成 LF 入库（`app.js` 变 103299 字节、比仓库少 2361 个 `\r`），Pages 构建照常 `built`，肉眼看不出来。正确做法是按字节入库：`git hash-object --no-filters` + `git update-index --cacheinfo`，或先给该工作树 `git config core.autocrlf false`。`scripts/build-pages.mjs` 已把这条写进注释。
+- 已知不足：`scenes/shared/boot.js` 仍是脚本从工作区补进去的，等它进 main 后自动不再补。详见 `docs/ITERATIONS/100-github-pages.md`。
 
 ### 第 99 轮（首页进场动画修复 + 引导直达大闹天宫）
 

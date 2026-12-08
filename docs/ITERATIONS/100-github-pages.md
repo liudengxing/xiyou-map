@@ -46,3 +46,10 @@
 - `README.md`：在线入口、在线版一节、文件结构、宣传图路径
 - `.gitignore`：`_pages/`
 - 远端 `gh-pages` 分支、仓库 Pages 设置与 Homepage
+
+## 第 100 轮续：线上重建与一个入库坑
+
+- `main` 快进到 `a303f04`（`optimization/roadmap` 是其祖先，0 个反向提交），仓库首页显示带按钮的 README；README 顶图回到平铺路径 `pic/西游时序：取经互动舆图 横屏宣传图.png`（`pic/宣传图/` 只存在于本地工作区，从未入库）。
+- `gh-pages` 重建到 `bb1498a`：九座纸模场景（huoyan / heifeng / baihu / pansi / shituo / huaguo / tianting / tongtian / liangjie）全部 200，线上 `app.js`、`data.js`、`style.css`、`paper-party.js` 与 `origin/main` 的 blob 逐字节相同。
+- **踩坑**：本机 git 系统配置 `core.autocrlf=true`，发布时「复制进分支工作树 → `git add`」会把 CRLF 转成 LF 入库，`app.js` 从 105660 字节变成 103299 字节，Pages 依然显示 `built`，只能靠对比 blob 才发现。解法：`git hash-object --no-filters` 写对象 + `git update-index --cacheinfo` 建索引，或先给该工作树 `git config core.autocrlf false`。脚本注释里已记录。
+- `scenes/haoshan/`：第 96 轮号称新增的号山场景在 `main` 上并不存在（`git ls-tree origin/main -- scenes` 没有它），线上没有它属于一致，不是漏发布。
