@@ -1,8 +1,12 @@
 # 西游时序 · 取经路线交互舆图
 
-**在线版：[liudengxing.github.io/xiyou-map](https://liudengxing.github.io/xiyou-map/)** —— 不用下载、不用起服务，点开就是舆图；九座纸模场景在线上同样是 HTTP 页面，点进站点即开。
-
 ![西游时序 · 取经路线交互舆图 横屏宣传图](<pic/宣传图/西游时序：取经互动舆图 横屏宣传图.png>)
+
+<p align="center">
+  <a href="https://liudengxing.github.io/xiyou-map/"><img src="https://img.shields.io/badge/%E2%96%B6_%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-%E8%A5%BF%E6%B8%B8%E6%97%B6%E5%BA%8F%C2%B7%E5%8F%96%E7%BB%8F%E8%88%86%E5%9B%BE-D4A017?style=for-the-badge&labelColor=8C2F1F" alt="在线体验" height="44"></a>
+</p>
+
+不用下载、不用起服务，点上面的按钮直接打开在线版；九座纸模场景在线上同样是 HTTP 页面，点进站点即开。
 
 把《西游记》一百回读成一条时间线：拖动底部的回目刻度，地图上的朱砂路线就会随取经队伍推进；点任一站点，右侧展开这一站的回目、难数、妖怪与情节。
 
