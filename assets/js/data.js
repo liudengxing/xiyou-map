@@ -199,7 +199,11 @@ window.XIYOU_DATA = {
     { n: 78, name: "天竺招婚", ch: 93, station: "tianzhu" },
     { n: 79, name: "铜台府监禁", ch: 96, station: "tongtai" },
     { n: 80, name: "凌云渡脱胎", ch: 98, station: "lingshan" },
-    { n: 81, name: "通天河遇鼋", ch: 99, station: "tongtian" },
+
+    // 第 81 难是「归途」，不在西行线上：事发在通天河（第 99 回回程），
+    // 难簿点击时的地图锚点落在灵山——否则读者会被送回第 47–49 回的去程站。
+    // station 仍是通天河：它才是发生地点，第 36–38 难也在这里。
+    { n: 81, name: "通天河遇鼋", ch: 99, station: "tongtian", anchor: "lingshan", returnTrip: true, note: "归途再渡通天河，老鼋驮经到河心问起寿数；得知不曾替它问佛祖，便把师徒连人带经淬下水去，经卷尽湿。" },
   ],
 
   /* 前传：石猴出世到大闹天宫（第 1—7 回） */

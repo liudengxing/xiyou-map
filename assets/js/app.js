@@ -29,6 +29,7 @@
     base: "ancient",   // ancient 古舆图 / modern 今图（同一条示意路线，只换底图信息层）
     showPrologue: true,
     focusChar: null,             // 当前选定人物的 id
+    searchOrders: null,          // 搜索命中的站点 order 集合（标签密度用，P2-01）
     detailExpanded: false,       // 窄屏详情卡是否已展开（窄屏默认只露站名 + 回目）
     timer: null,
     hoverNan: null,
@@ -95,8 +96,11 @@
   function stationByNan(n) {
     var hit = D.nan.filter(function (x) { return x.n === n; })[0];
     if (!hit) return null;
+    // 归途的难挂 anchor：第 81 难事发通天河，但导航锚点是灵山（第 99 回回程），
+    // 直接按发生地点跳会把读者送回第 47–49 回的去程（路线图 P1-01）。
+    var sid = hit.anchor || hit.station;
     for (var i = 0; i < nodes.length; i++) {
-      if (nodes[i].id === hit.station) return i;
+      if (nodes[i].id === sid) return i;
     }
     return null;
   }
@@ -180,6 +184,47 @@
     var set = {};
     charOrders(c).forEach(function (n) { set[n.order] = true; });
     return set;
+  }
+
+  /* 标签密度三档（P2-01）：全图只留重点站与每三站一标，中度每两站一标，近距全出。
+     档位按当前缩放的 k 值判，不按画布尺寸 —— 同一部手机放大到 k>=1.5 就进近距档。 */
+  var KEY_ORDER_SET = null;
+  function keyOrderSet() {
+    if (KEY_ORDER_SET) return KEY_ORDER_SET;
+    var set = {};
+    var keys = (D.keyScenes || []);
+    for (var i = 0; i < keys.length; i++) {
+      for (var j = 0; j < nodes.length; j++) {
+        if (nodes[j].id === keys[i].id) { set[nodes[j].order] = true; break; }
+      }
+    }
+    KEY_ORDER_SET = set;
+    return set;
+  }
+
+  function labelTier() {
+    var k = (S.t && S.t.k) || 1;
+    if (k >= 1.5) return 2;
+    if (k >= 1.22) return 1;
+    return 0;
+  }
+
+  /* 0 当前站 / 1 搜索命中 / 2 重点站与人物行迹 / 3 沿线抽样 / -1 本档不出 */
+  function labelRank(n, tier, routeSet) {
+    if (n.order === S.idx) return 0;
+    if (S.searchOrders && S.searchOrders[n.order]) return 1;
+    if (keyOrderSet()[n.order]) return 2;
+    if (routeSet && routeSet[n.order]) return 2;
+    if (n.act === "journey") {
+      var j = n.order - JOURNEY_START;
+      if (tier === 0) {
+        // 矮屏（640×360）的走廊被压成一条，抽样反而更容易全撞在一起：全部参与，交给避让去裁
+        if (window.innerHeight <= 480) return 3;
+        return j % 4 === 0 ? 3 : -1;
+      }
+      if (tier === 1) return j % 2 === 0 ? 3 : -1;
+    }
+    return tier === 2 ? 3 : -1;
   }
 
   /* ────────────────────────────────────────────── 地图 */
@@ -424,8 +469,11 @@
       .attr("tabindex", function (n) { return n.order === S.idx ? 0 : -1; })
       .attr("role", "button")
       .attr("aria-label", function (n) {
-        return n.short + "，" + (n.act === "prologue" ? "悟空前传第 " + (n.actIndex + 1) + " 站" : "西行第 " + (n.actIndex + 1) + " 站")
+        var base = n.short + "，" + (n.act === "prologue" ? "悟空前传第 " + (n.actIndex + 1) + " 站" : "西行第 " + (n.actIndex + 1) + " 站")
           + "，第 " + n.chapter[0] + (n.chapter[0] === n.chapter[1] ? "" : " – " + n.chapter[1]) + " 回";
+        // 归途事件的锚点站（第 81 难在通天河发生、锚点在此）：读屏也要听出这一层
+        var isAnchor = D.nan.some(function (x) { return x.anchor === n.id; });
+        return isAnchor ? base + "，也是取经归途事件的地图锚点" : base;
       })
       .on("click", function (ev, n) {
         ev.stopPropagation();
@@ -459,44 +507,9 @@
       .style("font-size", (7.6 * U) + "px")
       .text(function (n) { return n.actIndex + 1; });
 
-    // 站上的小人：此刻队伍里有几个人就站几个（纸模剪影，排成一队，网游里那种「身边跟着」的感觉）
-    var partyG = pinSel.append("g").attr("class", "party").attr("aria-hidden", "true");
-    partyG.each(function (n) {
-      var mates = partyOf(n);
-      if (!mates.length) return;
-      var g = d3.select(this);
-      var figW = 3.5, gap = 1.6;
-      var totalW = mates.length * figW + (mates.length - 1) * gap;
-      mates.forEach(function (c, i) {
-        var x = -totalW / 2 + i * (figW + gap) + figW / 2;
-        var f = g.append("g").attr("class", "fig fig-" + c.id + (c.away ? " fig-away" : "") + (c.part ? " fig-part" : ""))
-          .attr("title", c.part ? c.name + "（第 " + c.back + " 回归队）" : null)
-          .attr("transform", "translate(" + (x * U) + "," + (9.4 * U) + ") scale(" + U + ")");
-        f.append("path").attr("d", "M-1.75,0 L1.75,0 L1.3,-4.7 L-1.3,-4.7 Z")
-          .attr("fill", c.color).attr("stroke", "rgba(42,36,28,.55)").attr("stroke-width", 0.32);
-        f.append("circle").attr("cx", 0).attr("cy", -5.95).attr("r", 1.4)
-          .attr("fill", c.color).attr("stroke", "rgba(42,36,28,.55)").attr("stroke-width", 0.32);
-        if (c.id === "wukong") {
-          // 金箍：一根朱砂短线，远看也能从队伍里认出猴王
-          f.append("path").attr("d", "M-1.5,-6.55 L1.5,-6.55")
-            .attr("stroke", "#b03a2e").attr("stroke-width", 0.5).attr("fill", "none");
-        }
-        if (c.id === "bailong") {
-          // 白龙马画成侧身小兽：多一个头颈与尾巴，别混进人形
-          f.append("path").attr("d", "M-2.2,-4.4 L-2.9,-6.2 L-2.05,-6.3 L-1.5,-4.9")
-            .attr("fill", c.color).attr("stroke", "rgba(42,36,28,.5)").attr("stroke-width", 0.3);
-        }
-      });
-    });
-
     // 标签单独一层，便于反缩放与避让
   }
 
-  /* 队伍：按 characters.from 的站序判断此刻谁已在队里 */
-  var charColors = {
-    tang: "#efe2c0", wukong: "#cf9a52", bailong: "#d9e2e6",
-    bajie: "#b3a394", shaseng: "#a98b5f"
-  };
   /* 一站往往跨几回（如长安 12–13、灵山 98–100），所以「在不在队伍」不能拿单个回目去比，
      要看角色在场区间与这一站回目区间有没有交集：有交集就算在场。 */
   function stationSpan(n) {
@@ -575,12 +588,86 @@
     return presentAt(n).map(function (c) {
       var st = charStatus(n, c.id);
       return {
-        id: c.id, name: c.short, color: charColors[c.id] || "#d7bd93",
+        id: c.id, name: c.short,
         away: !!st && st.kind === "away",
         part: !!st && st.kind === "part",
         back: st && st.kind === "part" ? st.back : 0
       };
     });
+  }
+
+  var partyLayer, partyRow, partyPoint, partyFacing = 1, partyFrame = 0;
+  var partyCharacters = ["wukong", "tang", "bailong", "bajie", "shaseng"];
+  var partyMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var routeSections = [];
+
+  function partyScale() {
+    return U * (W <= 620 ? 0.53 : 0.74);
+  }
+
+  function positionParty() {
+    if (!partyPoint) return;
+    var size = partyScale();
+    partyLayer.attr("transform", "translate(" + partyPoint.x + "," + partyPoint.y + ") scale(" + (1 / S.k) + ")");
+    partyRow.attr("transform", "translate(0," + (6 * U) + ") scale(" + (size * partyFacing) + "," + size + ")");
+  }
+
+  function drawParty(n) {
+    var mates = partyOf(n);
+    mates.sort(function (a, b) { return partyCharacters.indexOf(a.id) - partyCharacters.indexOf(b.id); });
+    partyLayer.attr("display", mates.length ? null : "none");
+    partyRow.selectAll(".fig").data(mates, function (c) { return c.id; }).join(function (enter) {
+      return enter.append("g")
+        .html(function (c) { return window.xiyouPaperFigure(c.id); });
+    }).attr("class", function (c) {
+      return "fig fig-" + c.id + (c.away ? " fig-away" : "") + (c.part ? " fig-part" : "");
+    }).style("--step-delay", function (_, i) { return (-0.21 * i) + "s"; })
+      .attr("transform", function (_, i) { return "translate(" + (i * 29 - (mates.length - 1) * 14.5 - 15) + ",0)"; });
+  }
+
+  function moveParty(from, next, animate) {
+    cancelAnimationFrame(partyFrame);
+    partyFrame = 0;
+    var previous = nodes[from];
+    var target = nodes[next];
+    var lo = Math.min(from, next), hi = Math.max(from, next);
+    var east = target._x > previous._x;
+    function settle() {
+      partyFrame = 0;
+      partyPoint = { x: target._x, y: target._y };
+      partyLayer.classed("walking", false);
+      drawParty(target);
+      positionParty();
+    }
+    if (!animate || partyMotion.matches || previous.act !== "journey" ||
+        target.act !== "journey" || lo === hi || hi - lo > 3 ||
+        routeSections.length !== nodes.length - JOURNEY_START - 1) {
+      // A map jump updates the formation directly at the selected chapter.
+      var onward = nodes[next + 1];
+      partyFacing = onward && onward.act === "journey" && onward._x > target._x ? -1 : 1;
+      settle();
+      return;
+    }
+    partyFacing = east ? -1 : 1;
+    var start = nodes[lo];
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M" + start._x + "," + start._y +
+      routeSections.slice(lo - JOURNEY_START, hi - JOURNEY_START).join(""));
+    var length = path.getTotalLength();
+    var duration = S.playing ? 2050 : 860;
+    var began = performance.now();
+    drawParty(previous);
+    partyLayer.classed("walking", true);
+    var forward = next > from;
+    function step(now) {
+      var progress = Math.min(1, (now - began) / duration);
+      if (progress >= 1 || partyMotion.matches) { settle(); return; }
+      var travelled = d3.easeCubicInOut(progress) * length;
+      partyPoint = path.getPointAtLength(forward ? travelled : length - travelled);
+      positionParty();
+      partyFrame = requestAnimationFrame(step);
+    }
+    step(began);
   }
 
   var labelSel;
@@ -610,6 +697,7 @@
     if (labelSel) labelSel.attr("transform", function (n) {
       return "translate(" + n._x + "," + n._y + ") scale(" + inv + ")";
     });
+    positionParty();
   }
 
   /* 标签避让：屏幕坐标下贪心去重叠 */
@@ -620,7 +708,17 @@
     // 若两者共用一个数组，图钉障碍会被一并冲掉，标签就会压到钉子上。
     var pinBoxes = [];
     var labelBoxes = [];
-    var order = nodes.map(function (n) { return n; }).sort(function (a, b) {
+    var tier = labelTier();
+    var focusChar = S.focusChar ? charById(S.focusChar) : null;
+    var routeSet = focusChar ? charOrderSet(focusChar) : null;
+    var rankOf = {};
+    var order = nodes.map(function (n) { return n; }).filter(function (n) {
+      var r = labelRank(n, tier, routeSet);
+      rankOf[n.order] = r;
+      return r >= 0;
+    }).sort(function (a, b) {
+      var ra = rankOf[a.order], rb = rankOf[b.order];
+      if (ra !== rb) return ra - rb;
       var da = Math.abs(a.order - S.idx), db = Math.abs(b.order - S.idx);
       if (da !== db) return da - db;
       return a.order - b.order;
@@ -637,10 +735,12 @@
       var psx = n._x * t.k + t.x;
       var psy = n._y * t.k + t.y;
       if (psx < -60 || psx > W + 60 || psy < -40 || psy > H + 40) return;
-      // 队伍小人站在钉子下方约 9–15px 处，障碍框要一并盖住，否则标签会压到小人脸上
-      // 小人只站在「当前这一站」脚下：队伍人数随行进变化，全都摆出来反而看不出「此刻有谁」。
-      var partyH = (n.act === "journey" && n.order === S.idx) ? 15 * U : 0;
-      pinBoxes.push({ x: psx - pinR, y: psy - pinR, w: pinR * 2, h: pinR * 2 + partyH });
+      pinBoxes.push({ x: psx - pinR, y: psy - pinR, w: pinR * 2, h: pinR * 2 });
+      if (n.order === S.idx && n.act === "journey") {
+        var size = partyScale();
+        var width = partyOf(n).length * 29 * size;
+        if (width) pinBoxes.push({ x: psx - width / 2, y: psy + 7 * U, w: width, h: 42 * size });
+      }
     });
 
 
@@ -724,13 +824,14 @@
       { dx: 0, dy: 70, anchor: "middle" },
       { dx: 44, dy: -6, anchor: "start" },
       { dx: -44, dy: -6, anchor: "end" }    ];
-    var CAND = H <= 480 ? CAND_BASE.concat(CAND_EXTRA) : CAND_BASE;
+    // 近距档站距拉开、标签更长，十二位够不着时就沿垂直方向再退一格（沿用第 56 轮的扩展位）
+    var CAND = (H <= 480 || tier === 2) ? CAND_BASE.concat(CAND_EXTRA) : CAND_BASE;
 
     order.forEach(function (n) {
       var sx = n._x * t.k + t.x;
       var sy = n._y * t.k + t.y;
       if (sx < -50 || sx > W + 50 || sy < -30 || sy > H + 30) return;
-      var label = n.short;
+      var label = n.short;
       var fs = labelSel.node() ? parseFloat(getComputedStyle(labelSel.node()).fontSize) || 10.5 * U : 10.5 * U;
       // 盒模型按实测校准：字形盒宽 = len*1.05em（含 letter-spacing .04em），
       // 高 = 1.42em，上缘在基线上方 1.15em（基线下缘另有 0.27em 下伸）。
@@ -790,6 +891,9 @@
     });
 
     labelSel
+      .classed("cur", function (n) { return n.order === S.idx; })
+      .classed("hit", function (n) { return !!(S.searchOrders && S.searchOrders[n.order]); })
+      .classed("route", function (n) { return !!(routeSet && routeSet[n.order]); })
       .style("display", function (n) {
         if (n.act === "prologue" && !S.showPrologue) return "none";
         return visible[n.order] ? null : "none";
@@ -910,6 +1014,18 @@
         }).join("") + "</div>";
     }
 
+    // 归途：这一站只是「地图锚点」，事件本身发生在别处（如第 81 难在通天河）。
+    var ret = "";
+    var returns = D.nan.filter(function (x) { return x.anchor === n.id; });
+    if (returns.length) {
+      ret = returns.map(function (x) {
+        var at = nodes.filter(function (s) { return s.id === x.station; })[0];
+        return '<div class="d-return" title="锚点在此站，事件发生在别的回目">' +
+          "<b>第 " + x.ch + " 回 · 取经归途</b><span>" + x.name +
+          (at ? " —— 发生在" + at.name : "") + "，此站只是回程的地图锚点</span></div>";
+      }).join("");
+    }
+
     // 分期：这一站跨的回目里有谁单独行动去了（只录能对着回目说清的那几条）
     var away = "";
     var apart = awayAt(n);
@@ -956,7 +1072,7 @@
     // 免得点开是空页。iframe 平时没有 src，进场景之前不会请求 three。
     // 哪些站有纸模世界（第 60 轮加黑风山）：按钮文案带站名，免得两站都写「进入纸模场景」。
     var sceneBtn = SCENE_LABEL[n.id]
-      ? '<div class="d-scene"><button class="d-scene-btn" data-scene="' + n.id + '">进入' + SCENE_LABEL[n.id] + '纸模场景<span>3D · 需 WebGL</span></button></div>'
+      ? '<div class="d-scene"><button class="d-scene-btn" data-scene="' + n.id + '">进入' + SCENE_LABEL[n.id] + '纸模场景<span>3D · 需 WebGL 2</span></button></div>'
       : "";
 
     var badgeText = n.act === "journey" ? nanBadgeLabel(n) : "";
@@ -980,7 +1096,7 @@
       // 今地与「站 / 妖」两个标签放进独立的 .d-meta：窄屏展开态只有 .d-head 吸顶，
       // 若把这几行也塞进卡头，287px 的卡里光卡头就占掉 194px。
       '<div class="d-meta">' +
-        '<div class="d-modern">' + n.modern + "</div>" + era + folk + away +
+        '<div class="d-modern">' + n.modern + "</div>" + era + folk + away + ret +
         '<div class="d-tags">' + tags.join("") + "</div>" +
       "</div>" +
       '<div class="d-sec-title">情节</div>' +
@@ -1059,17 +1175,25 @@
 
   var sceneModal = null, sceneFrame = null, sceneIframe = null, sceneReturn = null, sceneVeil = null;
   // 哪些站「有纸模世界」：点进这几站就把纸模摊开（用户第 5 条后半）。
-  var SCENE_STATIONS = { huoyan: "huoyan", heifeng: "heifeng", baihu: "baihu", pansi: "pansi", shituo: "shituo" };
-  var SCENE_LABEL = { huoyan: "火焰山", heifeng: "黑风山", baihu: "白虎岭", pansi: "盘丝洞", shituo: "狮驼岭" };
-  // 场景弹窗的标题与各自的对话钩子名：五个场景不是同一个模块，钩子名也不同。
+  var SCENE_STATIONS = { huoyan: "huoyan", heifeng: "heifeng", baihu: "baihu", pansi: "pansi", shituo: "shituo", huaguo: "huaguo", tianting: "tianting", tongtian: "tongtian", liangjie: "liangjie" };
+  var SCENE_LABEL = { huoyan: "火焰山", heifeng: "黑风山", baihu: "白虎岭", pansi: "盘丝洞", shituo: "狮驼岭", huaguo: "花果山", tianting: "天庭", tongtian: "通天河", liangjie: "两界山" };
+  // 场景弹窗的标题与各自的对话钩子名。
   var SCENE_TITLE = {
     huoyan: "火焰山 · 三调芭蕉扇",
     heifeng: "黑风山 · 袈裟失窃（16–17 回）",
     baihu: "白虎岭 · 三打白骨精（27 回）",
     pansi: "盘丝洞 · 濯垢泉（72–73 回）",
-    shituo: "狮驼岭 · 八百里骷髅（74–77 回）"
+    shituo: "狮驼岭 · 八百里骷髅（74–77 回）",
+    huaguo: "花果山 · 水帘洞（第 1 回）",
+    tianting: "天庭 · 大闹天宫（4–7 回）",
+    tongtian: "通天河 · 落水（47–49 回）",
+    liangjie: "两界山 · 心猿归正（第 14 回）"
   };
-  var SCENE_API = { huoyan: "__huoyan", heifeng: "__heifengshan", baihu: "__baihuling", pansi: "__pansidong", shituo: "__shituo" };
+  var SCENE_API = { huoyan: "__huoyan", heifeng: "__heifengshan", baihu: "__baihuling", pansi: "__pansidong", shituo: "__shituo", huaguo: "__huaguoshan", tianting: "__tianting", tongtian: "__tongtianhe", liangjie: "__liangjie" };
+  // iframe 里的 Esc 会同时被主文档收到一份（Chromium 把按键送进聚焦的子文档后，
+  // 同一个 keydown 还会以 iframe 元素为目标冒到主文档）。子文档那一下已经把对话收了，
+  // 主文档这一份再问 dialogOpen() 就是 false，于是顺手把整幕关掉。用一个短窗口挡住第二下。
+  var sceneEscAt = 0;
 
   // 进站自动开纸模：只对图钉/键盘激活的站生效，时间轴扫过与前后站翻页不抢地盘。
   function enterSceneFor(n) {
@@ -1119,16 +1243,29 @@
       // iframe 里的按键不会冒泡到主站：Esc 靠 load 后再往子文档挂一个。
       // 场景自己开着纸片对话时让它先收（那是它的一层），否则才关整个场景。
       sceneIframe.addEventListener("load", function () {
+        // 关闭场景时把 src 置 about:blank 也会再触发一次 load；那时不该再把焦点
+        // 交给空文档（否则关完场景焦点落在 iframe 上，回焦等于没做，第 84 轮实测发现）。
+        if (!S.scene) return;
         try {
+          // 捕获阶段先问一句：对话框自己的 Esc 处理挂在同一个 document 上、注册得更早，
+          // 冒泡阶段问到的往往是「已经关掉」的对话，于是把整幕一起关了（第 84 轮实测）。
           sceneIframe.contentDocument.addEventListener("keydown", function (ev) {
             if (ev.key !== "Escape") return;
+            sceneEscAt = Date.now();
             // 与场景的最小契约：只问「纸片对话开着吗」。场景那边生产入口只暴露这两个函数，
             // 调试用的 people / props 等只在 ?test 下存在（第 53 轮 Q6）。
             var api = sceneIframe.contentWindow[SCENE_API[S.scene] || "__huoyan"];
             if (api && typeof api.dialogOpen === "function" && api.dialogOpen()) return;
             closeScene();
-          });
+          }, true);
         } catch (e) { /* 子文档还没就绪：下次 load 再说 */ }
+        // file:// 降级时 iframe 是 about:blank：焦点该在闸门的「返回舆图」上，不能交给空文档
+        var gateEl2 = sceneModal && sceneModal.querySelector(".scene-gate");
+        if (gateEl2 && !gateEl2.hidden) {
+          var backEl = gateEl2.querySelector(".sg-back-btn");
+          if (backEl) backEl.focus();
+          return;
+        }
         // 焦点交给场景，主站的 ←/→ 才不会在背后偷偷换站
         try { sceneIframe.contentWindow.focus(); } catch (e) { /* 忽略 */ }
       });
@@ -1142,20 +1279,129 @@
     if (sceneIframe) sceneIframe.setAttribute("title", (SCENE_LABEL[id] || "纸模") + "纸模场景");
     sceneModal.hidden = false;
     document.body.classList.add("scene-open");
+    startSceneFocusGuard();
     playSceneEnter();
-    var want = "_scenes/" + id + "/index.html?embed=1";
+    // 双击打开（file://）时，iframe 里的 ES Module 请求会被浏览器当跨域拦掉，
+    // 结果是「一块底纸 + 什么都不发生」。这种事在主站这一层就说清楚（P1-02）：
+    // 子页自己的闸门管的是「有服务、但模块被拦」这一类。
+    if (location.protocol === "file:") {
+      showSceneFileGate();
+      // 降级路径也要有落点：焦点放在「返回舆图」上，Tab 才不会跑到弹窗背后
+      var backBtn = sceneModal.querySelector(".sg-back-btn");
+      if (backBtn) backBtn.focus();
+      writeHash();
+      return;
+    }
+    var gateEl = sceneModal.querySelector(".scene-gate");
+    if (gateEl) gateEl.hidden = true;
+    // 回到正常路径：iframe 重新成为键盘落点（降级时被摘掉过）。
+    if (sceneIframe) {
+      sceneIframe.removeAttribute("tabindex");
+      sceneIframe.removeAttribute("aria-hidden");
+    }
+    var want = "scenes/" + id + "/index.html?embed=1";
     if (sceneIframe.getAttribute("src") !== want) sceneIframe.setAttribute("src", want);
+    // 先落在关闭按钮上：iframe 加载完再把焦点交给场景（load 里已有）
+    var closeBtn = sceneModal.querySelector("#scene-close");
+    if (closeBtn) closeBtn.focus();
     writeHash();
+  }
+
+  // file:// 下的场景闸门：只建一次，切换场景时换文案即可（P1-02）。
+  function showSceneFileGate() {
+    var frame = sceneFrame || (sceneModal && sceneModal.querySelector(".scene-frame"));
+    if (!frame) return;
+    if (sceneIframe) {
+      sceneIframe.setAttribute("src", "about:blank");
+      // 降级时这块 iframe 里只有 about:blank，没有任何可交互内容。
+      // 它默认仍然可聚焦，于是「关闭」之后的一下 Tab 会掉进空白 iframe（第 90 轮复验）。
+      // 让它彻底退出 Tab 顺序，键盘只在两个按钮之间循环。
+      sceneIframe.setAttribute("tabindex", "-1");
+      sceneIframe.setAttribute("aria-hidden", "true");
+    }
+    var gate = frame.querySelector(".scene-gate");
+    if (!gate) {
+      gate = document.createElement("div");
+      gate.className = "scene-gate";
+      gate.innerHTML = '<div class="sg-card"><h2 class="sg-title">双击打开看不到纸模</h2>' +
+        '<p class="sg-body">你是直接双击打开的。浏览器会把页面里的 ES Module 请求当成跨域请求拦掉，' +
+        '纸模模块一个都执行不了——所以这一块只剩底纸。</p>' +
+        '<pre class="sg-cmd">python -m http.server 8123 --bind 127.0.0.1</pre>' +
+        '<p class="sg-tip">起好服务后，用 <code>http://127.0.0.1:8123/index.html</code> 重新打开主站，' +
+        '再点这一站；主站本身双击就能看，只有纸模场景需要服务与 WebGL。</p>' +
+        '<p class="sg-back"><button type="button" class="sg-back-btn">返回舆图</button></p></div>';
+      gate.querySelector(".sg-back-btn").addEventListener("click", function () { closeScene(); });
+      frame.appendChild(gate);
+    }
+    var label = SCENE_LABEL[S.scene] || "纸模";
+    var body = gate.querySelector(".sg-body");
+    if (body) body.setAttribute("data-scene", label);
+    gate.hidden = false;
+  }
+  // 嵌在主站里的场景自检失败时，闸门上的「关闭场景」会 postMessage 过来（第 70 轮 P1-02 返工）：
+  // 子页不能跳 404，也不能把主站导航走，只能让这一层卡片收起。
+  function initSceneGateChannel() {
+    window.addEventListener("message", function (ev) {
+      if (ev.origin !== location.origin) return;
+      var d = ev.data;
+      if (!d || d.type !== "xy-scene-close") return;
+      if (!sceneIframe || ev.source !== sceneIframe.contentWindow) return;
+      if (sceneModal && !sceneModal.hidden) closeScene();
+    });
+  }
+
+  // 焦点陷阱（P2-03b）：场景开着时 focusin 只要落在弹窗与 iframe 之外就拉回来。
+  // iframe 内部有自己的 Tab 序，跨出 iframe 时焦点会回到主文档，这里正好接住。
+  function trapSceneFocus(ev) {
+    if (!S.scene || !sceneModal || sceneModal.hidden) return;
+    var t = ev.target;
+    if (!t) return;
+    if (sceneModal.contains(t) || t === sceneIframe) return;
+    var closeBtn = sceneModal.querySelector("#scene-close");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  // 焦点兜底（第 90 轮返工）：从 iframe 里按 Tab 走到子文档末尾时，浏览器会把焦点交回
+  // 主文档的 body —— 这一下既不进 iframe 也不进弹窗，focusin 也接不住（body 不触发）。
+  // 兜住它，别让 Tab 落到弹窗背后的工具栏。
+  function sceneFocusGuard() {
+    if (!S.scene || !sceneModal || sceneModal.hidden) return;
+    var a = document.activeElement;
+    // 只兜 body / html：iframe 元素本身是正常的「键盘交给场景」状态，
+    // 把它也算跑出去会把「关闭按钮 → 场景」这一跳立刻弹回来（第 90 轮实测）。
+    // 用轮询而不是 focusout：焦点从 iframe 落回主文档 body 时不会触发焦点事件，
+    // 只有轮询能看见（Chromium 实测）。
+    if (a === document.body || a === document.documentElement) {
+      var cb = sceneModal.querySelector("#scene-close");
+      if (cb) cb.focus();
+    }
+  }
+
+  var sceneFocusTimer = null;
+  function startSceneFocusGuard() {
+    stopSceneFocusGuard();
+    sceneFocusTimer = window.setInterval(sceneFocusGuard, 250);
+  }
+  function stopSceneFocusGuard() {
+    if (sceneFocusTimer) { window.clearInterval(sceneFocusTimer); sceneFocusTimer = null; }
   }
 
   function closeScene() {
     if (!S.scene) return;
+    var goneId = S.scene;
     S.scene = null;
+    stopSceneFocusGuard();
     if (sceneModal) sceneModal.hidden = true;
     document.body.classList.remove("scene-open");
     // 卸掉 src：WebGL 上下文和渲染循环一起停，回舆图不留一个后台在跑的页面
     if (sceneIframe) sceneIframe.setAttribute("src", "about:blank");
-    if (sceneReturn && sceneReturn.focus) sceneReturn.focus();
+    // 回焦：优先回到打开时那枚按钮；详情卡可能重渲染过，元素已经不在文档里，
+    // 这时按场景 id 重新找同一枚按钮，再退到当前站图钉（P2-03b）。
+    var back = sceneReturn;
+    if (!back || back === document.body || back === document.documentElement || !document.contains(back)) {
+      back = document.querySelector('.d-scene-btn[data-scene="' + goneId + '"]') || document.querySelector(".pin.active");
+    }
+    if (back && back.focus) back.focus();
     sceneReturn = null;
     writeHash();
   }
@@ -1223,9 +1469,18 @@
     var box = $("#nan-detail");
     if (!hit) return;
     var station = nodes.filter(function (s) { return s.id === hit.station; })[0];
+    var anchor = hit.anchor ? nodes.filter(function (s) { return s.id === hit.anchor; })[0] : null;
+    var tripLine = hit.returnTrip
+      ? '<div class="r">取经归途 · 事发通天河（去程第 47–49 回）· 地图锚点' + (anchor ? anchor.name : "灵山") + "（第 " + hit.ch + " 回）</div>"
+      : "";
+    document.querySelectorAll(".nan-cell").forEach(function (el) {
+      var on = parseInt(el.getAttribute("data-nan"), 10) === hit.n;
+      el.classList.toggle("cur", on);
+    });
     box.innerHTML = '<div class="t">第 ' + hit.n + " 难 · " + hit.name + "</div>" +
-      '<div class="m">' + "第 " + hit.ch + " 回" + (station ? " · " + station.name : "") + "</div>" +
-      '<div class="b">' + (station ? station.summary.slice(0, 70) + "…" : "") + "</div>";
+      '<div class="m">' + "第 " + hit.ch + " 回" + (hit.returnTrip ? " · 取经归途" : "") + (station ? " · " + station.name : "") + "</div>" +
+      tripLine +
+      '<div class="b">' + (hit.note ? hit.note : (station ? station.summary.slice(0, 70) + "…" : "")) + "</div>";
   }
 
   function openNanDrawer(active) {
@@ -1314,14 +1569,18 @@
         }
         if (idx < 0) return "";
         var pct = n === 1 ? 0 : (idx / (n - 1)) * 100;
-        return '<button class="tl-key" style="left:' + pct + '%" data-order="' + idx +
-          '" title="' + k.name + '">' + k.name + "</button>";
+        var kind = SCENE_STATIONS[k.id] ? "scene" : "chapter";
+        var action = kind === "scene" ? "打开纸模" : "查看回目";
+        return '<button type="button" class="tl-key" style="left:' + pct + '%" data-order="' + idx +
+          '" data-kind="' + kind + '" title="' + k.name + ' · ' + action +
+          '" aria-label="' + k.name + '，' + action + '">' + k.name + "</button>";
       }).join("");
 
       // 真假美猴王（第 56–58 回）和大闹火焰山（第 59–61 回）挨得很近，字会压住。
       // 排两行道：装不下的往第二行错开，不靠改字号硬挤。
       var btns = keyEl.children;
       var lanes = [-1e9, -1e9];
+      var gap = W <= 620 ? 1 : 4;
       for (var bi = 0; bi < btns.length; bi++) {
         var btn = btns[bi];
         var cx = (parseFloat(btn.style.left) / 100) * keyEl.clientWidth;
@@ -1329,9 +1588,14 @@
         var left = cx - half;
         var lane = -1;
         for (var li = 0; li < 2; li++) {
-          if (lanes[li] + 4 <= left) { lane = li; break; }
+          if (lanes[li] + gap <= left) { lane = li; break; }
         }
         if (lane < 0) lane = lanes[0] <= lanes[1] ? 0 : 1;
+        if (W <= 620 && lanes[lane] + gap > left) {
+          var shift = lanes[lane] + gap - left;
+          btn.style.marginLeft = shift + "px";
+          left += shift;
+        }
         lanes[lane] = left + btn.offsetWidth;
         btn.style.top = lane * 15 + "px";
       }
@@ -1350,6 +1614,10 @@
       keyBtns[ki].classList.toggle("active", +keyBtns[ki].getAttribute("data-order") === S.idx);
     }
 
+    // 时间轴把手是 role="slider"：值随站更新，读屏能听到「第几站 · 站名」
+    h.setAttribute("aria-valuenow", String(Math.round(pct)));
+    h.setAttribute("aria-valuetext", "第 " + (S.idx + 1) + " 站 · " + nodes[S.idx].short);
+
     var node = nodes[S.idx];
     $("#r1").textContent = node.act === "prologue" ? "前传 · 第 " + node.chapter[0] + " 回" : chapterLabel(node);
     $("#r2").textContent = chapterTitle(node.chapter[0]).replace(/[　\s]+/g, " · ");
@@ -1365,13 +1633,16 @@
     opts = opts || {};
     i = Math.max(0, Math.min(nodes.length - 1, i));
     if (i === S.idx && !opts.force) {
+      if (opts.expand) S.detailExpanded = true;
       renderDetail();
       // 已经站在这一站上再点一次（图钉/行程表）：详情不必重画，但纸模世界该摊开。
       if (opts.enter) enterSceneFor(nodes[i]);
       return;
     }
+    var from = S.idx;
     S.idx = i;
-    S.detailExpanded = false; // 换站回到「只露站名」，别把上一站的展开状态带过去
+    if (partyLayer) moveParty(from, i, !opts.force && opts.pan !== false);
+    S.detailExpanded = !!opts.expand;
     updateRoute();
     updatePins();
     renderDetail();
@@ -1437,10 +1708,12 @@
     S.playing = true;
     $(".tl-play").textContent = "❚❚";
     $(".tl-play").classList.add("playing");
-    S.timer = setInterval(function () {
+    function advance() {
       if (S.idx >= nodes.length - 1) { stop(); return; }
       select(S.idx + 1);
-    }, 2500);
+    }
+    S.timer = setInterval(advance, 2500);
+    advance();
   }
 
   function stop() {
@@ -1482,9 +1755,17 @@
   function doSearch(q) {
     var box = $("#qres");
     q = q.trim();
-    if (!q) { box.classList.remove("open"); box.innerHTML = ""; return; }
+    if (!q) {
+      box.classList.remove("open");
+      box.innerHTML = "";
+      if (S.searchOrders) { S.searchOrders = null; declutter(); }
+      return;
+    }
 
     /* 回目直达：数字或汉字回目号优先于关键字匹配 */
+    // 切到回目分支时必须就地重绘：只把 searchOrders 置空不会摘掉上一支留下的 .hit，
+    // 再清空输入时又因为 searchOrders 已是空而跳过 declutter，高亮就留在图上（第 90 轮返工）。
+    if (S.searchOrders) { S.searchOrders = null; declutter(); }
     var chq = parseChapterQuery(q);
     if (chq != null) {
       if (isNaN(chq)) {
@@ -1529,6 +1810,12 @@
       }
     });
     hits = hits.slice(0, 8);
+    S.searchOrders = null;
+    if (hits.length) {
+      S.searchOrders = {};
+      hits.forEach(function (n) { S.searchOrders[n.order] = true; });
+    }
+    declutter();
     box.innerHTML = hits.length
       ? hits.map(function (n) {
           return '<button data-order="' + n.order + '"><b>' + n.name + "</b><span>" + chapterLabel(n) + (n.demon && n.demon !== "—" ? " · " + n.demon : "") + "</span></button>";
@@ -1590,6 +1877,8 @@
     U = Math.max(0.82, Math.min(1.9, Math.min(W / 1340, H / 800)));
     document.documentElement.style.setProperty("--u", U);
 
+    cancelAnimationFrame(partyFrame);
+    partyPoint = null;
     d3.select("#map").selectAll("*").remove();
     svg = d3.select("#map").attr("viewBox", null).attr("width", W).attr("height", H);
 
@@ -1604,8 +1893,11 @@
 
     drawBase();
     drawRoutes();
+    routeSections = routeEls.base.attr("d").match(/[CL][^CL]+/g) || [];
     drawPins();
     drawLabels();
+    partyLayer = gRoot.append("g").attr("class", "party map-party").attr("aria-hidden", "true");
+    partyRow = partyLayer.append("g");
 
     zoom = d3.zoom()
       .scaleExtent([1, 7])
@@ -1690,7 +1982,8 @@
         var b = ev.target.closest ? ev.target.closest(".tl-key") : null;
         if (!b) return;
         ev.stopPropagation();
-        select(parseInt(b.getAttribute("data-order"), 10), { dive: true, enter: true });
+        var scene = b.getAttribute("data-kind") === "scene";
+        select(parseInt(b.getAttribute("data-order"), 10), { dive: true, enter: scene, expand: !scene });
       });
     }
 
@@ -1715,6 +2008,25 @@
       select(pick(ev), { pan: false });
     });
     track.addEventListener("pointerup", function () { dragging = false; });
+
+    /* 滑块语义（P2-03a）：方向键一站、PageUp/Down 十站、Home/End 首末站。
+       全局 ← → 也换站，这里 stopPropagation 保证只换一次。 */
+    var handle = $("#tl-handle");
+    handle.addEventListener("keydown", function (ev) {
+      var last = nodes.length - 1;
+      var to = null;
+      if (ev.key === "ArrowRight" || ev.key === "ArrowUp") to = S.idx + 1;
+      else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") to = S.idx - 1;
+      else if (ev.key === "PageUp") to = S.idx + 10;
+      else if (ev.key === "PageDown") to = S.idx - 10;
+      else if (ev.key === "Home") to = 0;
+      else if (ev.key === "End") to = last;
+      if (to === null) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      stop();
+      select(Math.max(0, Math.min(last, to)));
+    });
     track.addEventListener("pointercancel", function () { dragging = false; });
 
     document.querySelectorAll(".tbtn").forEach(function (b) {
@@ -1770,11 +2082,53 @@
       }
     });
 
+    document.addEventListener("focusin", trapSceneFocus, true);
+
     document.addEventListener("keydown", function (ev) {
       var tag = (ev.target.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea") return;
       // 纸模场景开着：键盘归它，主站只留 Esc 出路（其余键别在背后换站/播放）
-      if (S.scene) { if (ev.key === "Escape") closeScene(); return; }
+      if (S.scene) {
+        if (ev.key === "Escape") {
+          if (Date.now() - sceneEscAt < 500) return;
+          // 两层 Esc 的第一层由场景自己收：焦点未必在 iframe 里（点过画布、Tab 出来过都可能），
+          // 主站先问一句「纸片对话开着吗」，开着就让这一下只关对话，别把整幕一起关掉（第 84 轮）。
+          var apiIn = null;
+          try { apiIn = sceneIframe && sceneIframe.contentWindow[SCENE_API[S.scene] || "__huoyan"]; } catch (e) { apiIn = null; }
+          if (apiIn && typeof apiIn.dialogOpen === "function" && apiIn.dialogOpen()) {
+            // 焦点在主站（多半是「关闭场景」按钮）时，子文档收不到这一下：主站替它把对话收了。
+            // 原来这里只 return，结果是「既不收对话，也不关场景」（第 90 轮返工）。
+            ev.preventDefault();
+            try { apiIn.closeDialog(); } catch (e) { /* 场景没暴露就不管 */ }
+            return;
+          }
+          closeScene();
+        } else if (ev.key === "Tab") {
+          // 跨 iframe 的焦点循环：关闭按钮 ↔ 场景。原生 Tab 从关闭按钮会走到弹窗外，
+          // 落到浏览器界面时 focusin 接不住，所以这里把这一跳自己接住（第 90 轮返工）。
+          var cb = sceneModal && sceneModal.querySelector("#scene-close");
+          var gate = sceneModal && sceneModal.querySelector(".scene-gate");
+          var backBtn = gate && !gate.hidden ? gate.querySelector(".sg-back-btn") : null;
+          var onIframe = document.activeElement === sceneIframe;
+          if (backBtn) {
+            // file:// 降级时闭环只有两个落点：返回舆图 ⇄ 关闭。
+            // 这里不交给原生 Tab —— 空白 iframe 曾经是第三个落点（第 90 轮复验）。
+            ev.preventDefault();
+            var cur = document.activeElement;
+            if (cur === backBtn) { if (cb) cb.focus(); }
+            else { backBtn.focus(); }   // 关闭按钮、空白 iframe、body 一律回到「返回舆图」
+            return;
+          }
+          if (!onIframe && cb && document.activeElement === cb) {
+            ev.preventDefault();
+            try { sceneIframe.contentWindow.focus(); } catch (e) { /* 忽略 */ }
+          } else if (onIframe && ev.shiftKey && cb) {
+            ev.preventDefault();
+            cb.focus();
+          }
+        }
+        return;
+      }
       if (ev.key === "ArrowRight" || ev.key === "ArrowDown") { ev.preventDefault(); stop(); select(S.idx + 1); }
       if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") { ev.preventDefault(); stop(); select(S.idx - 1); }
       if (ev.key === " ") { ev.preventDefault(); play(); }
@@ -1833,13 +2187,158 @@
     });
   }
 
+
+  /* ────────────────────────────────────────────── 首次使用引导（P2-02） */
+
+  var TOUR_KEY = "xy-tour-1";
+  // 载入时就带深链的访问不算「首次」，也不弹引导（init 之后 writeHash 会补上 #s=，所以要在文件头记）
+  var DEEP_AT_LOAD = !!(window.location.hash && /s=|scene=/.test(window.location.hash));
+  var tourMemSeen = false;
+  var tourIdx = 0;
+  var tourEl = null;
+  var tourSpotEl = null;
+
+  var TOUR_STEPS = [
+    {
+      title: "拖动时间轴看西行",
+      body: "下方这条轴按回目排，不按年月。拖滑块，图上的队伍就一路向西；空格让它自己走，← → 一站一站挪。",
+      spot: function () { return $(".timeline"); }
+    },
+    {
+      title: "点击站点，读回目与难号",
+      body: "点任意一枚图钉：右侧（窄屏是底部卡）给出回目、第几难、这一站在场的人，以及书中原句。",
+      spot: function () { return $(".pin.active") || $(".pin"); }
+    },
+    {
+      title: "进一个纸模场景看看",
+      body: "地图上有九座纸模场景，包括两界山心猿归正。时间轴上朱红签打开纸模，蓝灰签查看回目。纸模内可点 ✦ 互动，需本地 HTTP 服务与 WebGL 2。",
+      spot: function () { return $(".pin.active"); }
+    }
+  ];
+
+  function tourSeen() {
+    if (tourMemSeen) return true;
+    try {
+      return window.localStorage && localStorage.getItem(TOUR_KEY) === "1";
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function tourMarkSeen() {
+    tourMemSeen = true;
+    try {
+      if (window.localStorage) localStorage.setItem(TOUR_KEY, "1");
+    } catch (err) {
+      /* 存储不可用就只在本页记住，功能不受影响 */
+    }
+  }
+
+  function tourClearSpot() {
+    if (tourSpotEl) {
+      tourSpotEl.classList.remove("tour-spot");
+      tourSpotEl = null;
+    }
+  }
+
+  function tourPaint() {
+    if (!tourEl) tourEl = $("#tour");
+    if (!tourEl) return;
+    var st = TOUR_STEPS[tourIdx];
+    $("#tour-num").textContent = (tourIdx + 1) + " / " + TOUR_STEPS.length;
+    $("#tour-title").textContent = st.title;
+    $("#tour-body").textContent = st.body;
+    $("[data-tour='prev']").disabled = tourIdx === 0;
+    $("[data-tour='next']").textContent = tourIdx === TOUR_STEPS.length - 1 ? "知道了" : "下一步";
+    tourClearSpot();
+    var spot = st.spot();
+    if (spot) {
+      spot.classList.add("tour-spot");
+      tourSpotEl = spot;
+    }
+  }
+
+  function tourClose() {
+    if (!tourEl) return;
+    tourEl.hidden = true;
+    tourClearSpot();
+    tourMarkSeen();
+    var tl = $(".timeline");
+    if (tl) tl.focus && tl.focus();
+  }
+
+  function tourStart() {
+    if (!tourEl) tourEl = $("#tour");
+    if (!tourEl) return;
+    toggleAbout(false);
+    closeDrawers();
+    if (!$("#drawer-trip").hidden) { $("#drawer-trip").hidden = true; }
+    if (!$("#drawer-nan").hidden) { $("#drawer-nan").hidden = true; }
+    if (sceneModal && !sceneModal.hidden) closeScene();
+    tourIdx = 0;
+    tourPaint();
+    tourEl.hidden = false;
+    var next = $("[data-tour='next']");
+    if (next) next.focus();
+  }
+
+  function tourStep(d) {
+    tourIdx = Math.max(0, Math.min(TOUR_STEPS.length - 1, tourIdx + d));
+    tourPaint();
+    var btn = $("[data-tour='next']");
+    if (btn) btn.focus();
+  }
+
+  function bindTour() {
+    var box = $("#tour");
+    if (!box) return;
+    box.addEventListener("click", function (ev) {
+      var btn = ev.target.closest("[data-tour]");
+      if (!btn) return;
+      var act = btn.getAttribute("data-tour");
+      if (act === "skip") tourClose();
+      else if (act === "prev") tourStep(-1);
+      else if (act === "next") {
+        if (tourIdx === TOUR_STEPS.length - 1) tourClose();
+        else tourStep(1);
+      }
+    });
+    box.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") { ev.preventDefault(); tourClose(); }
+      if (ev.key === "Tab") {
+        var items = [].slice.call(box.querySelectorAll("button:not([disabled])"));
+        if (!items.length) return;
+        var first = items[0], last = items[items.length - 1];
+        if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+      }
+    });
+    var replay = $("#tour-replay");
+    if (replay) {
+      replay.addEventListener("click", function () {
+        toggleAbout(false);
+        tourStart();
+      });
+    }
+  }
+
+  function maybeStartTour() {
+    if (tourSeen()) return;
+    if (S.scene) return;
+    if (/[?&]s=\d/.test(location.search)) return;
+    if (DEEP_AT_LOAD) return;
+    tourStart();
+  }
+
   function init() {
     readHash();
     buildTimeline();
     buildTripDrawer();
-    buildNanDrawer();
+    initSceneGateChannel();
+  buildNanDrawer();
     buildChars();
     bind();
+    bindTour();
 
     loadGeodata().then(function () {
       build();
@@ -1850,6 +2349,7 @@
         S.sceneWant = null;
         openScene(wantScene);
       }
+      setTimeout(maybeStartTour, 700);
     });
   }
 

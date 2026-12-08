@@ -2,6 +2,12 @@
 
 ![西游时序 · 取经路线交互舆图 横屏宣传图](<pic/西游时序：取经互动舆图 横屏宣传图.png>)
 
+<p align="center">
+  <a href="https://liudengxing.github.io/xiyou-map/"><img src="https://img.shields.io/badge/%E2%96%B6_%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-%E8%A5%BF%E6%B8%B8%E6%97%B6%E5%BA%8F%C2%B7%E5%8F%96%E7%BB%8F%E8%88%86%E5%9B%BE-D4A017?style=for-the-badge&labelColor=8C2F1F" alt="在线体验" height="44"></a>
+</p>
+
+不用下载、不用起服务，点上面的按钮直接打开在线版；九座纸模场景在线上同样是 HTTP 页面，点进站点即开。
+
 把《西游记》一百回读成一条时间线：拖动底部的回目刻度，地图上的朱砂路线就会随取经队伍推进；点任一站点，右侧展开这一站的回目、难数、妖怪与情节。
 
 纯静态站点，无依赖、无构建、无后端。**双击 `index.html` 即可打开**：底图的两份地理数据
@@ -17,6 +23,25 @@ python -m http.server 8123
 
 两种打开方式底图等价：`http://` 下 `app.js` 同样直接用内联包，只有内联包缺失（例如只单独引用了 `app.js`）时才回退到 `fetch`。
 （第 57 轮 Q10 把第 35 轮的「必须起服务器」改回双击即开；`geo-inline.js` 是生成的，改了那两份 json 就重跑一次脚本。）
+
+### 在线版（GitHub Pages）
+
+<https://liudengxing.github.io/xiyou-map/> 由仓库的 `gh-pages` 分支发布，Pages 的 Source 设为 `gh-pages / (root)`。
+
+- **内容取自 `main`**，不是哪个开发分支：`gh-pages` 由 `node scripts/build-pages.mjs`（默认 `origin/main`）生成，只放 `index.html`、`assets/`、`pic/` 三样，`docs/` 与 `角色详设/` 不上线。
+- **纸模场景在站点里仍是 `scenes/<id>/index.html`**，和本地路径一致。线上站点带一个 `.nojekyll`：Jekyll 默认不发布以 `_` 开头的目录（`scenes/_template/` 就在被忽略之列），关掉 Jekyll 之后场景目录原样上线，`scenes/index.html` 之类无主页面也不会被 Jekyll 另渲染一遍。
+- **`scenes/shared/boot.js` 是补进去的**：`main` 上 `scenes/shared/` 只有 `dialog.js` 和 `paper-ui.css`，而各场景页写着 `boot.js` 的引用（静态闸门，模块被拦或没有 WebGL 2 时给提示）。脚本发现 ref 上缺这一个文件就从工作区补，免得线上场景页 404 后只剩一张底纸。
+- **更新流程**：`main` 有新提交或发了新版之后，在本机跑
+
+  ```bash
+  node scripts/build-pages.mjs          # 产出 _pages/，脚本自己会把运行时引用的文件逐个核一遍
+  ```
+
+  然后把这个目录的内容覆盖到 `gh-pages` 分支的工作树里提交推送即可（Pages 会自动重新构建）。`_pages/` 已在 `.gitignore` 里。
+
+**九座纸模场景要 HTTP + WebGL 2**。主站双击就能看，但场景是 ES Module + three.js：`file://` 下浏览器会把模块请求当跨域拦掉，
+所以点进场景会先给你一段提示（命令行、访问地址、返回舆图），而不是一块空白。要进场景就用上面的本地服务，
+地址写成 `http://127.0.0.1:8123/index.html`；浏览器没有 WebGL 2 时也会看到对应的说明。
 
 ## 「西游记有地图吗」
 
@@ -48,15 +73,15 @@ python -m http.server 8123
 | 「纪年」 | 时间轴上方标两处可考年月（贞观十三年·长安出关 / 历十四年·五千零四十八日·抵灵山），并在右侧平行列出史实玄奘的一程；小说写「贞观二十七年」而太宗崩于二十三年，两轨不可互算，所以中间年份一律不画刻度。默认开，深链 `&era=0` 可关 |
 | 「今图」/「古图」 | 换底图的信息层：今图用现代城市点与境线、陆地换色，并收起古图的山形与海纹；路线本身仍是小说示意，古今切换只换「信息层」 |
 | 当前站下的一排小纸人 | **只站在你行进到的那一站**，显示此刻队伍里有几个人：长安 1 → 两界山 2 → 鹰愁涧 3 → 高老庄 4 → 流沙河起 5；悟空被逐的那几回（第二十七至三十回、第五十六至五十七回）会少一个 |
-| 点进五座纸模站 | **火焰山 · 三调芭蕉扇、黑风山 · 袈裟失窃、白虎岭 · 三打白骨精、盘丝洞 · 濯垢泉、狮驼岭 · 八百里骷髅**——点进这几站会自动摊开纸模场景（一张宣纸从上铺开再化开），详情卡里也有对应的「进入…纸模场景」按钮。场景内走近 NPC 会自动弹纸片对话，NPC 与悟空头顶有纸签名牌，`Esc` 先收对话、再收场景 |
+| 点进纸模站 | **花果山 · 水帘洞、天庭 · 大闹天宫、通天河 · 落水、火焰山 · 三调芭蕉扇、黑风山 · 袈裟失窃、白虎岭 · 三打白骨精、盘丝洞 · 濯垢泉、狮驼岭 · 八百里骷髅**——点进这几站会自动摊开纸模场景（一张宣纸从上铺开再化开），详情卡里也有对应的「进入…纸模场景」按钮。场景内走近 NPC 会自动弹纸片对话，NPC 与悟空头顶有纸签名牌，`Esc` 先收对话、再收场景 |
 | 窄屏（≤900 px）点图钉 | 详情卡改成横铺的底部条并默认只露「回目 + 站名」，点卡内「展开」（或键盘 Enter）才展开全文，让地图留出更大一块 |
 | 手机横屏（高 ≤480 px）| 时间轴压到 84 px、详情卡抬到距底 96 px、「随行」条挪到搜索框上方，让地图留出一条连续可看的带 |
 
-深链可直接分享某一站：`#s=5` 是长安（索引 0 为花果山，5 起为西行），`&real=1` 同时打开玄奘实路，`&pro=0` 关掉前传图层，`&c=wukong` 直接进入悟空的行迹（可选 `tang` / `wukong` / `bailong` / `bajie` / `shaseng`），`&base=modern` 直接落在今图，`&scene=huoyan`（或 `heifeng` / `baihu` / `pansi` / `shituo`）打开对应的纸模场景，`&era=0` 收起纪年层。
+深链可直接分享某一站：`#s=5` 是长安（索引 0 为花果山，5 起为西行），`&real=1` 同时打开玄奘实路，`&pro=0` 关掉前传图层，`&c=wukong` 直接进入悟空的行迹（可选 `tang` / `wukong` / `bailong` / `bajie` / `shaseng`），`&base=modern` 直接落在今图，`&scene=huoyan`（或 `heifeng` / `baihu` / `pansi` / `shituo` / `huaguo` / `tianting` / `tongtian`）打开对应的纸模场景，`&era=0` 收起纪年层。
 
 ## 数据从哪来
 
-- **一次跑完**：`node scripts/check-all.mjs` 会把下面三条校验依次跑一遍，末尾给一张汇总表，任一失败就非零退出（改完数据/样式跑这一条即可）。
+- **一次跑完**：`node scripts/check-all.mjs` 会把下面五条校验依次跑一遍，末尾给一张汇总表，任一失败就非零退出（改完数据/样式跑这一条即可）。
 
 - **回目一百回**：取自中文维基文库《西游记》目录，繁转简后录入 `assets/js/data.js` 的 `chapters`。
 - **八十一难名目**：第九十九回难簿原文，按次序录入 `nan`；其中第八十难「凌云渡脱胎」在难簿内，第八十一难「通天河遇鼋」是菩萨临时补入的，原文如此，未作改动。
@@ -68,6 +93,8 @@ python -m http.server 8123
 - **海面水纹**：32 簇波浪线，坐标必须落在开阔水域——改点后跑 `node scripts/check-seamarks.mjs` 校验（脚本用同一份 `land-110m.json` 与 `d3.geoContains` 逐点判陆地，有点落陆就非零退出）。
 - **边界数据**：改 `assets/vendor/china-provinces.json` 或底图代码后跑 `node scripts/check-china.mjs`——它校验 34 个省级轮廓（含台港澳）、唯一一条九段线要素、以及代码里不再出现被删的国界数据集。
 - **对比度**：① 收起态「第 47 – 49 难」那枚小徽标，文字与边框必须对底色达标（文字 ≥ 4.5:1、边框 ≥ 3:1）；② 八十一难抽屉里 81 个格子的数字分「未行 / 已行 / 当前」三态，都要 ≥ 4.5:1。改样式后跑 `node scripts/check-contrast.mjs` —— 它从 `style.css` 现读色值与 alpha，把纸底、卡顶/卡底渐变、吸顶卡头、抽屉渐变两端都算一遍取最差，不达标非零退出。
+
+- **交付包**：`西游记时序图-小米 vibeCoding 大赛/` 是本地打出来的交付产物（不进仓库）。改过任何运行时文件后跑 `node scripts/check-pack.mjs`——它逐文件比 `dist/` 与仓库的 SHA-256、再解开 zip 每个条目比 CRC-32 与 SHA-256；交付包不存在就输出 SKIP 并以 0 退出。重打用 `python scripts/pack-delivery.py`；负向用例（等长改动、条目替换、归档损坏、CRC 不符）用 `python scripts/check-pack-negative.py`。
 
 ## 文件结构
 
@@ -81,7 +108,14 @@ scripts/fetch.sh        取底图用的原始下载脚本
 scripts/check-seamarks.mjs  海纹坐标的水面校验（node，无第三方依赖）
 scripts/check-stations.mjs  站点/回目/难号与「关于」分类数字的一致性校验（node，无第三方依赖）
 scripts/check-contrast.mjs  徽标 + 81 难格子三态的 WCAG 对比度校验（node，无第三方依赖）
-scripts/check-all.mjs        一次跑完上面三条校验（node，无第三方依赖）
+scripts/check-china.mjs     省界与九段线、国界数据集不再加载（node）
+scripts/check-pack.mjs      交付包 dist/zip 与仓库文件逐条对 SHA-256 与 CRC-32（无包则 SKIP）
+scripts/check-all.mjs        一次跑完上面五条校验（node，无第三方依赖）
+scripts/build-pages.mjs      从 main 生成 gh-pages 站点内容到 _pages/，并自检运行时引用的文件（node）
+scripts/pack-delivery.py     重打小米交付包（dist + zip + 校验摘要；需要 Python）
+scenes/                 九座纸模场景（huaguo / tianting / liangjie / tongtian / huoyan / heifeng / baihu / pansi / shituo + shared + vendor）
+docs/                   迭代记录、状态、路线图、调研（ITERATIONS/ 逐轮），不上线
+pic/                    宣传图（横屏 / 竖屏 / 压缩版）；README 顶部那张用其中的横屏原图，会随站点发布
 .tmp/                   调试图（iframe 预览页），可删
 ```
 

@@ -154,6 +154,10 @@
 .pd-tag.near::after { border-color: rgba(176, 58, 46, 0.75); }
 /* 对话开着：别人退成淡淡的影，主角的名牌也收起来（是主角在说话，不必标） */
 .pd-tag.off { opacity: 0.18; }
+
+/* 远景名牌不挂：白底小牌在远处比纸人更亮，先被看到的就成了牌子（第 70 轮 P1-03a 返工） */
+.pd-tag { transition: opacity .28s ease; }
+.pd-tag.far { opacity: 0; }
 /* 主角的名牌不藏起来：纸人身上全是赭红，站在赭红戈壁上分不出来，
    头顶留一张常亮的小纸签，是第一眼找到人的唯一线索。 */
 .pd-tag.hero {
@@ -168,4 +172,103 @@
   border-right: 1px solid rgba(140, 43, 34, 0.62);
   border-bottom: 1px solid rgba(140, 43, 34, 0.62);
   display: block;
+}
+
+.pd-hotspots {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+.pd-hotspot {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fdf3df;
+  font: 12px/1.3 var(--pd-serif);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.pd-hotspot[hidden] { display: none; }
+.pd-hotspot::before {
+  content: '✦';
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #fdf3df;
+  border-radius: 50%;
+  background: #8c2b22;
+  box-shadow: 0 0 0 1px #8c2b22;
+}
+.pd-hotspot span {
+  position: absolute;
+  left: 37px;
+  padding: 4px 6px;
+  border: 1px solid #8c2b22;
+  background: #fdf3df;
+  color: #2a241c;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.pd-hotspot.right span { left: auto; right: 37px; }
+.pd-hotspot:hover span, .pd-hotspot:focus-visible span { opacity: 1; }
+.pd-hotspot:focus-visible { outline: none; }
+.pd-hotspot:focus-visible::before { outline: 2px solid #8c2b22; outline-offset: 3px; }
+.dialog-open .pd-hotspot { opacity: .16; pointer-events: none; }
+.dialog-open .pd-hotspot span { opacity: 0; }
+
+/* 启动闸门（P1-02）：模块没跑起来时也看得见的一段提示。 */
+.scene-gate[hidden] { display: none; }
+.scene-gate { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: rgba(243, 231, 205, 0.96); }
+.scene-gate .sg-card { max-width: 520px; padding: 22px 24px; border: 1px solid rgba(42, 36, 28, 0.55);
+  background: #f3e7cd; color: #2a241c; font: 14px/1.8 var(--pd-serif, serif); }
+.scene-gate .sg-title { margin: 0 0 8px; font: 600 17px/1.4 var(--pd-serif, serif); letter-spacing: .04em; }
+.scene-gate .sg-body { margin: 0 0 10px; color: rgba(42, 36, 28, 0.88); }
+.scene-gate .sg-cmd { margin: 0 0 10px; padding: 9px 11px; overflow-x: auto; background: rgba(42, 36, 28, 0.06);
+  border-left: 2px solid rgba(176, 58, 46, 0.6); font: 12.5px/1.6 ui-monospace, Consolas, monospace; }
+.scene-gate .sg-tip { margin: 0 0 10px; font-size: 12.5px; color: rgba(42, 36, 28, 0.72); }
+.scene-gate code { padding: 0 3px; background: rgba(42, 36, 28, 0.06); font: 12px ui-monospace, Consolas, monospace; }
+.scene-gate .sg-back { margin: 14px 0 0; font-size: 13px; }
+.scene-gate .sg-back a { color: rgba(140, 43, 34, 0.95); text-underline-offset: 3px; }
+
+.scene-gate .sg-back button { padding: 6px 14px; border: 1px solid rgba(42, 36, 28, 0.55);
+  background: rgba(243, 231, 205, 0.85); font: 13px/1 var(--pd-serif, serif); letter-spacing: .06em;
+  color: rgba(42, 36, 28, 0.92); cursor: pointer; }
+.scene-gate .sg-back button:hover { border-color: rgba(140, 43, 34, 0.75); color: rgba(140, 43, 34, 0.95); }
+
+/* P3-01 探索目标条：左上角一张小纸签，写着本场目标与已读进度；读满转石青色并改文案。
+   与对话框同族：纸底、双细墨框、衬线字，不圆角、不投影（只有一道纸厚般的硬阴影）。 */
+.pd-quest {
+  position: fixed;
+  left: 14px;
+  top: 14px;
+  z-index: 40;
+  max-width: min(360px, calc(100vw - 28px));
+  padding: 7px 12px 7px 10px;
+  font-family: var(--pd-serif);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--pd-ink);
+  background: var(--pd-page);
+  background-image: var(--pd-fibre);
+  border: 1px solid var(--pd-ink-soft);
+  border-left: 3px solid var(--pd-accent);
+  box-shadow: 2px 2px 0 rgba(42, 36, 28, .14);
+  pointer-events: none;   /* 只报进度，不挡场景点击 */
+}
+.pd-quest.done {
+  border-left-color: #3f6b8a;
+}
+@media (max-width: 480px) {
+  .pd-quest { font-size: 12px; top: 10px; left: 10px; padding: 6px 9px 6px 8px; }
 }

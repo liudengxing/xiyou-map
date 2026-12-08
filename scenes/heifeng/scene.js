@@ -14,6 +14,8 @@ import { createHarness } from 'papercraft/harness.js';
 import { withPrint } from '../huoyan/print.js?v=5';
 import { buildWukong } from '../huoyan/wukong.js?v=13';
 import { createDialog } from '../shared/dialog.js?v=2';
+import { addHotspots } from '../shared/hotspots.js?v=1';
+import { createQuest } from '../shared/quest.js?v=1';
 
 const C = {
   page: '#f3e7cd', deep: '#ead8b6', ochre: '#d7bd93', ochreD: '#bfa072',
@@ -38,7 +40,12 @@ try {
     ground: C.page,
     heroHeight: 3.6,
     view: { pitch: 44, dist: 62, target: [0, 1.6, -8] },
-    lens: { fov: 28 },
+    // 入场帧的第一要件是看清主角：createHarness 的 focus 会把清晰面对准地标，
+    // 站在 z=3 的悟空离它十几步，恰好落进 PaperPost 的虚化带（第 90 轮返工）。
+    // 不给 focus，镜头从第一帧就跟着他；中景地标靠 target 与 haze 兜住。
+    // 清晰带（focusBand）放宽到 0.9、过渡拉到 0.55：主角在焦平面（零虚化），
+    // 十几步外的洞口只吃到九分之一，远景丘峦仍虚。只压 maxBlur 不够（洞口的边缘能量只有原来的四分之一）。
+    lens: { fov: 28, focusBand: 0.9, ramp: 0.55, maxBlur: 12 },
     bounds: { x0: -52, x1: 52, z0: -44, z1: 32 },
     walkArea: { x0: -13, x1: 13, z0: -14, z1: 8 },
     camBox: { x0: -2, x1: 2, z0: -6, z1: -2 },
@@ -129,11 +136,12 @@ try {
   const CAVE_X = 0, CAVE_Z = -21;
 
   // 洞里：袈裟供台（先立，会被立面挡住一半，只从洞里露出来）
-  H.popup([[-2.2, 0], [2.2, 0], [2.2, 0.5], [-2.2, 0.5]], withPrint((P) => {
+  H.popup([[-1.95, 0], [1.95, 0], [1.95, 0.46], [-1.95, 0.46]], withPrint((P) => {
     P.fill(C.ochreD);
     P.innerShade(C.ink, { alpha: 0.34, blurPx: 8 });
-  }, C, 'wall'), { x: CAVE_X, z: CAVE_Z - 3.4, scale: 1, res: 0.7, order: 6, solid: 0 });
-  H.popup([[-1.1, 0.5], [1.1, 0.5], [0.9, 3.3], [-0.9, 3.3]], withPrint((P) => {
+    P.outline(C.gold, { widthPx: 1.8, misregPx: [0.5, -0.6], alpha: 0.4 });
+  }, C, 'wall'), { x: CAVE_X, z: CAVE_Z - 0.74, scale: 1, res: 0.9, order: 15, solid: 0 });
+  const cashaHinge = H.popup([[-0.95, 0.46], [0.95, 0.46], [0.78, 3.05], [-0.78, 3.05]], withPrint((P) => {
     P.fill(C.gold);
     P.g.globalAlpha = 0.5;
     P.g.strokeStyle = C.ember;
@@ -146,7 +154,8 @@ try {
     }
     P.g.globalAlpha = 1;
     P.innerShade(C.burnt, { alpha: 0.28, blurPx: 6 });
-  }, C, 'cloth'), { x: CAVE_X, z: CAVE_Z - 3.2, scale: 1, res: 0.8, order: 7, solid: 0 });
+  }, C, 'cloth'), { x: CAVE_X, z: CAVE_Z - 0.66, scale: 1, res: 0.9, order: 16, solid: 0 });
+  cashaHinge.group.name = 'casha';
 
   // 洞里收口：hole 传空数组会让 makeCard 的 Path 崩（Path.setFromPoints 读 undefined.x），
   // 所以「实心那块」走 noHoles 分支。
@@ -186,6 +195,21 @@ try {
     }, C, 'wall'), {
       x: CAVE_X + side * (4.2 + d), z: CAVE_Z - (i % 3) * 0.7, scale: s, res: 0.6, order: 8,
     });
+  }
+
+  // 近树把视线向洞口收拢，洞前中心留给袈裟、熊罴怪和走动路线。
+  const pineScreen = [[-0.90, 0], [-0.50, 1.65], [-0.63, 2.65], [-2.42, 3.22],
+    [-1.02, 3.63], [-2.68, 4.48], [-0.85, 4.58], [-1.34, 5.50], [-0.10, 5.28],
+    [0.48, 6.18], [0.69, 4.88], [2.50, 4.55], [1.25, 4.18], [2.65, 3.72],
+    [0.75, 3.28], [0.55, 1.9], [0.65, 0]];
+  for (const [x, z, scale, yaw, fill] of [[-8.7, -1.4, 1.42, 0.32, '#263e36'],
+    [9.1, -2.55, 1.56, -0.24, '#2c4438'], [-11.0, -9.2, 1.33, -0.14, '#385044'],
+    [10.5, -11.0, 1.20, 0.16, '#3a5042']]) {
+    H.popup(pineScreen, (P) => {
+      P.fill(fill);
+      P.innerShade(C.ink, { alpha: 0.43, blurPx: 7 });
+      P.outline('#647663', { widthPx: 0.11, alpha: 0.55 });
+    }, { x, z, yaw, scale, res: 0.9, order: 45 });
   }
 
   // ---- 山上的枯树与乱石（近中景，站在清晰带里） ----------------------------------
@@ -377,6 +401,7 @@ try {
 
   // ---- 主角 ------------------------------------------------------------------
   const wk = buildWukong(H, { x: 0, z: 3 });
+  H.scene.add(wk.handle.pivot);      // 少了这行纸偶只是画在画布外，屏幕上只剩名牌
   H.setHero(wk.handle, { stride: wk.stride });
   wk.handle.pivot.scale.setScalar(1.12);   // 同火焰山：纸偶略放大，远看才认得出
 
@@ -390,6 +415,50 @@ try {
     dialog.open(BEAR);
     return BEAR;
   };
+
+  // ---- P3-02：供台上的袈裟（本场探索线索） ---------------------------------------
+  // 文案按第 16–17 回改写，不是原文；badge 与另外四景同一口径。
+  const CASHA = {
+    name: '袈裟',
+    role: '黑风洞 · 供台',
+    badge: '据第16–17回改写，非原文',
+    lines: [
+      '那领袈裟是观音院的宝贝，老院主怕留不住，夜里竟自己放起火来。',
+      '黑熊精看见火光，不救火，趁乱把那领袈裟收了，回洞供在石台上。（第16回）',
+      '后来孙悟空请来观音，才把这位黑风洞主收作守山大神，袈裟原样还了回来。（第17回）',
+      '现在它就在洞里石台上：一块金线绣的方布，边角还带着烟痕。',
+    ],
+  };
+  const quest = createQuest('看清黑风洞里的袈裟');
+
+  const openCasha = () => {
+    if (frozen) return null;
+    frozen = true;
+    quest.read();
+    dialog.open(CASHA);
+    return CASHA;
+  };
+
+  // 点到石台上的袈裟就开对话：射线只打袈裟那一组卡，不误伤人。
+  const pickCasha = (ev) => {
+    const canvas = H.scene.userData.canvas || document.querySelector('canvas');
+    if (!canvas || !cashaHinge) return false;
+    const r = canvas.getBoundingClientRect();
+    const p = new THREE.Vector2(
+      ((ev.clientX - r.left) / r.width) * 2 - 1,
+      -((ev.clientY - r.top) / r.height) * 2 + 1
+    );
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(p, H.camera);
+    return ray.intersectObjects([cashaHinge.group], true).length > 0;
+  };
+  document.addEventListener('pointerdown', (ev) => {
+    if (dialog.isOpen()) return;
+    if (pickCasha(ev)) {
+      ev.preventDefault();
+      openCasha();
+    }
+  }, true);
 
   const pickPerson = (ev) => {
     const canvas = H.scene.userData.canvas || document.querySelector('canvas');
@@ -413,9 +482,16 @@ try {
   document.addEventListener('keydown', (ev) => {
     if ((ev.key === 'e' || ev.key === 'E') && !dialog.isOpen()) {
       const at = wk.handle.group.position;
-      if (Math.hypot(BEAR.x - at.x, BEAR.z - at.z) < 6) {
+      const dBear = Math.hypot(BEAR.x - at.x, BEAR.z - at.z);
+      // 熊罴怪就在洞口边上：贴到他身上时 E 先说话；站在洞门正中（x 在洞口宽度内）时 E 看袈裟。
+      const caveAhead = Math.abs(at.x - CAVE_X) < 3.2 && at.z < -11 &&
+        Math.hypot(CAVE_X - at.x, CAVE_Z + 1.5 - at.z) < 9;
+      if (dBear < 3.2) {
         ev.preventDefault();
         openBear();
+      } else if (caveAhead) {
+        ev.preventDefault();
+        openCasha();
       }
     }
   });
@@ -436,6 +512,10 @@ try {
   const tagV = new THREE.Vector3();
   const HEAD_Y = 2.62 * BEAR.scale;
 
+  addHotspots(H, dialog, [
+    { name: CASHA.name, position: [CAVE_X, 3.6, CAVE_Z - 0.66], open: openCasha },
+    { name: BEAR.name, position: [BEAR.x, HEAD_Y + 0.8, BEAR.z], open: openBear, talk: true },
+  ]);
   H.start();
 
   const clock = () => {
@@ -444,12 +524,19 @@ try {
     const sx = (tagV.x * 0.5 + 0.5) * window.innerWidth;
     const sy = (-tagV.y * 0.5 + 0.5) * window.innerHeight;
     const inFront = tagV.z < 1;
-    tag.style.transform = 'translate(-50%,-100%) translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
     const heroAt = wk.handle.group.position;
+    const dBear = Math.hypot(BEAR.x - heroAt.x, BEAR.z - heroAt.z);
+    const farNpc = dBear > 8;
+    tag.classList.toggle('far', farNpc);
+    tag.style.transform = 'translate(-50%,-100%) translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
     tagV.set(heroAt.x, heroAt.y + 4.7, heroAt.z).project(H.camera);
     const hx = (tagV.x * 0.5 + 0.5) * window.innerWidth;
     const hy = (-tagV.y * 0.5 + 0.5) * window.innerHeight;
-    heroTag.style.transform = 'translate(-50%,-100%) translate(' + hx.toFixed(1) + 'px,' + hy.toFixed(1) + 'px)';
+    // 走到熊罴怪身边时两张名牌会挤在一起：主角名往右挪开、并抬高一行，两块字互不压边
+    const near = !farNpc && dBear < 4.6;
+    const dx = near ? 60 : 0;
+    const dy = near ? -16 : 0;
+    heroTag.style.transform = 'translate(-50%,-100%) translate(' + (hx + dx).toFixed(1) + 'px,' + (hy + dy).toFixed(1) + 'px)';
     heroTag.classList.toggle('off', tagV.z >= 1);
     requestAnimationFrame(clock);
   };
@@ -463,6 +550,10 @@ try {
     api.dialog = dialog;
     api.isFrozen = () => frozen;
     api.pickAt = pickPerson;
+    api.casha = { name: CASHA.name, x: CAVE_X, z: CAVE_Z - 0.66 };
+    api.openCasha = openCasha;
+    api.questCount = () => quest.count;
+    api.questDone = () => quest.done;
   }
   window.__heifengshan = api;
 } catch (err) {

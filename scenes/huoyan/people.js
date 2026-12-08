@@ -277,6 +277,13 @@ function bajieCards() {
   ];
 }
 
+// 裁切亮边（P1-03a）：三位 NPC 的卡面主色与戈壁/火墙同属暖红族，近看会跟地面糊在一起。
+// 沿卡面轮廓走一圈浅纸色，等于给每张纸想象中「裁得更亮」的那道边；主角在 wukong.js 里已经这么做了。
+const litCard = (paint) => (P) => {
+  paint(P);
+  P.outline(C.face, { widthPx: 2.2, misregPx: [0.6, -0.8], alpha: 0.5 });
+};
+
 const BUILDERS = { luocha: luochaCards, niujia: niujiaCards, bajie: bajieCards };
 
 /**
@@ -289,7 +296,7 @@ export function buildPeople(H) {
     const hinges = cards.map((c, i) => {
       // 印纹样式：罗刹女/牛魔王/八戒的衣裳与甲用 cloth，金箍棒与钉钯之外的硬件用 metal。
       const style = c.style || 'cloth';
-      const h = H.popup(c.pts, withPrint(c.paint, C, style), {
+      const h = H.popup(c.pts, withPrint(litCard(c.paint), C, style), {
         x: p.x,
         z: p.z + c.dz,           // 同一人的卡只差一点点深度，像一叠纸
         scale: p.scale,

@@ -4,10 +4,11 @@
 // P5-4 T 型悟空与走动寻路、P5-5 三名人物与纸片对话。占位立牌在 P5-4 会被真正的纸模替掉。
 import { createHarness } from '../vendor/papercraft/harness.js';
 import { buildWukong, HERO_H } from './wukong.js?v=13';
-import { buildPeople } from './people.js?v=4';
+import { buildPeople } from './people.js?v=5';
 import { buildProps } from './props.js?v=2';
 import { withPrint } from './print.js?v=5';
 import { createDialog } from '../shared/dialog.js?v=2';
+import { addHotspots } from '../shared/hotspots.js?v=1';
 import * as THREE from 'three';
 
 // 调色板从主站宣纸色推导（实现文档 §5 PALETTE）：宣纸底、赭石、朱砂，阴影用暖赭，禁灰黑纯白
@@ -36,8 +37,8 @@ try {
   const H = createHarness({
     ground: C.page,
     heroHeight: 3.6,
-    view: { pitch: 44, dist: 56, target: [0, 1.2, -4.5] },
-    lens: { fov: 28 },
+    view: { pitch: 44, dist: 50, target: [0, 1.2, -4.5] },
+    lens: { fov: 28, focusBand: 0.66, ramp: 0.50, maxBlur: 13 },
     bounds: { x0: -56, x1: 56, z0: -46, z1: 34 },
     walkArea: { x0: -14, x1: 14, z0: -16, z1: 8 },
     camBox: { x0: -2, x1: 2, z0: -6, z1: -2 },
@@ -275,7 +276,11 @@ try {
     if (ev.key === 'e' || ev.key === 'E') {
       if (dialog.isOpen()) return;
       const id = nearestPerson();
-      if (id) { ev.preventDefault(); openPerson(id); }
+      if (id) { ev.preventDefault(); openPerson(id); return; }
+      const at = wk.handle.group.position;
+      if (fanHinge && Math.hypot(fanHinge.x - at.x, fanHinge.z - at.z) < 3.6) {
+        ev.preventDefault(); openFan();
+      }
     }
   });
 
@@ -296,6 +301,7 @@ try {
   };
   people.forEach((p) => addTag(p.id, p.name, 'npc'));
   const heroTag = addTag('hero', '孙悟空', 'hero');
+  const fanTag = addTag('fan', '芭蕉扇', 'npc');
 
   const tagV = new THREE.Vector3();
   // 人物头顶高度：纸人总高约 6 个 scale 单位，名牌挂在 5.8 处再留一点缝。
@@ -321,6 +327,7 @@ try {
       if (el) {
         placeTag(p.x, 5.8 * p.scale, p.z + 0.15, el);
         el.classList.toggle('near', d < 3.2);
+        el.classList.toggle('far', d > 8);     // 远景里先亮的永远是白底小牌，故远处干脆不挂
         el.classList.toggle('off', frozen);
       }
       if (!armed.has(p.id) && d > 3.2) armed.add(p.id);
@@ -329,6 +336,13 @@ try {
         openPerson(p.id);
       }
     });
+    if (fanHinge) {
+      const fd = Math.hypot(fanHinge.x - at.x, fanHinge.z - at.z);
+      placeTag(fanHinge.x, 2.75, fanHinge.z + 0.12, fanTag);
+      fanTag.classList.toggle('near', fd < 3.4);
+      fanTag.classList.toggle('far', fd > 9);
+      fanTag.classList.toggle('off', frozen);
+    }
   });
 
   // ---- P5-4 点击地面寻路 ---------------------------------------------------------
@@ -355,6 +369,7 @@ try {
     if (frozen) return;                       // 对话开着：点击只用来翻页（由 dialog 自己处理）
     const who = pickPerson(ev);
     if (who) { openPerson(who); return; }     // 点到人 → 说话，不走路
+    if (pickFan(ev)) { openFan(); return; }   // 点到芭蕉扇 → 读一段三调
     const r = canvas.getBoundingClientRect();
     pointer.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(pointer, H.camera);
@@ -411,30 +426,132 @@ try {
   // 深一号），加上最后一张实心的暗纸，四层落差把「洞的深度」立起来；立面切口内缘另加一圈
   // 0.12 宽的深墨环（同样是挖洞做出来的：外圈 arch × 1.09 挖掉 arch），纸才有裁切的厚度。
   const arch = [[-1.45, 0], [-1.45, 2.05], [-0.95, 2.85], [0, 3.25], [0.95, 2.85], [1.45, 2.05], [1.45, 0]];
-  const caveFace = [[-2.6, 0], [2.6, 0], [2.6, 4.3], [-2.6, 4.3]];
+  const caveFace = [[-3.0, 0], [3.0, 0], [3.0, 4.6], [-3.0, 4.6]];
   const scaleArch = (k) => arch.map(([ax, ay]) => [ax * k, ay * k]);
 
-  // ① 洞底：一张实心暗纸（最远的一层，退到 z -19.9）
+  // 洞体摆在中景偏右：z -3.4…-2.0、离相机约 49 单位，落在景深清晰带里
+  const NARROW = window.innerWidth < 700;
+  const CAVE_X = NARROW ? 4.8 : 9.6;
+  const CAVE_S = 1.35;
+  // ① 洞底：一张实心暗纸（最远的一层，退到 z -3.4）
   H.popup(scaleArch(0.66), withPrint((P) => { P.fill(C.ink); P.innerShade('#000000', { alpha: 0.5, blurPx: 6 }); }, C, 'wall'),
-    { x: 22, z: -19.9, yaw: 0, scale: 1.0 });
+    { x: CAVE_X, z: -3.4, yaw: 0, scale: CAVE_S, solid: 1.2 });
   // ②③ 洞颈两层：每层自己挖一个更小的洞，让后一层露出来（箱折的「收口」）
   H.popup(scaleArch(0.84), withPrint((P) => { P.fill('#2a1b13'); P.innerShade(C.ink, { alpha: 0.45, blurPx: 8 }); }, C, 'wall'),
-    { x: 22, z: -19.45, yaw: 0, scale: 1.0, holes: [scaleArch(0.66)] });
+    { x: CAVE_X, z: -2.95, yaw: 0, scale: CAVE_S, holes: [scaleArch(0.66)] });
   H.popup(scaleArch(0.98), withPrint((P) => { P.fill('#40291c'); P.innerShade(C.burnt, { alpha: 0.35, blurPx: 9 }); }, C, 'wall'),
-    { x: 22, z: -19.05, yaw: 0, scale: 1.0, holes: [scaleArch(0.84)] });
+    { x: CAVE_X, z: -2.55, yaw: 0, scale: CAVE_S, holes: [scaleArch(0.84)] });
   // ④ 立面：赭石卡纸，门洞挖穿（最前一层）
   H.popup(caveFace, withPrint((P) => { P.fill(C.ochre); P.innerShade(C.ochreD, { alpha: 0.4, blurPx: 10 }); }, C, 'wall'),
-    { x: 22, z: -18.6, yaw: 0, scale: 1.0, holes: [arch] });
-  // ⑤ 切口内缘的一圈描边：外圈 1.09 倍挖掉 1.0 倍，剩下的就是 0.12 宽的深墨环
-  H.popup(scaleArch(1.09), (P) => { P.fill(C.ink); },
-    { x: 22, z: -18.63, yaw: 0, scale: 1.0, holes: [arch] });
+    { x: CAVE_X, z: -2.1, yaw: 0, scale: CAVE_S, solid: 1.6, holes: [arch] });
+  // ⑤ 切口内缘的一圈描边：外圈 1.16 倍挖掉 1.0 倍，剩下的就是一圈深墨环
+  H.popup(scaleArch(1.16), (P) => { P.fill(C.ink); },
+    { x: CAVE_X, z: -2.13, yaw: 0, scale: CAVE_S, holes: [arch] });
   // 洞顶两道赭深压边：让洞口有厚度，不像一张平贴纸
-  H.popup([[-2.6, 4.3], [2.6, 4.3], [2.6, 4.62], [-2.6, 4.62]], (P) => { P.fill(C.ochreD); },
-    { x: 22, z: -18.6, yaw: 0, scale: 1.0 });
+  H.popup([[-3.0, 4.6], [3.0, 4.6], [3.0, 5.05], [-3.0, 5.05]], (P) => { P.fill(C.ochreD); },
+    { x: CAVE_X, z: -2.06, yaw: 0, scale: CAVE_S, solid: 1.4 });
+  // 洞口两侧的岩肩：给洞体一个「不是一张纸」的轮廓，斜边接在立面上
+  H.popup([[-3.7, 0], [-3.0, 0], [-3.0, 4.35], [-3.62, 3.1]], (P) => { P.fill(C.ochreD); P.innerShade(C.burnt, { alpha: 0.34, blurPx: 7 }); },
+    { x: CAVE_X, z: -2.0, yaw: 0, scale: CAVE_S, solid: 1.4 });
+  H.popup([[3.0, 0], [3.7, 0], [3.62, 3.1], [3.0, 4.35]], (P) => { P.fill(C.ochre); P.innerShade(C.ochreD, { alpha: 0.38, blurPx: 7 }); },
+    { x: CAVE_X, z: -2.0, yaw: 0, scale: CAVE_S, solid: 1.4 });
   // ---- P5-9 前景纸件 ---------------------------------------------------------------
   // 十组小件（纸石簇 4 片 / 枯草束 5 片 / 断旗杆 3 片 / 骨片干柴堆 4 片）+ 十粒碎纸砾，
   // 全摆在 sharp band（z -16…8）里，组间留空。它们只填空地，不挡走道，故不设 solid。
   const props = buildProps(H, C);
+
+  // ---- P3-01 芭蕉扇线索：找到扇子，读完三调 ----------------------------------------
+  // 一柄立在洞口的芭蕉扇。点它（或走到跟前按 E）读第一段，再点读第二段、第三段；读满三段给完成反馈。
+  // 文案是据第 59–61 回改写的摘要，不是原文，所以对话框抬头写明「据第 59–61 回改写」。
+  // 完成状态只活在本页：reload 就回 0 / 3，不写 localStorage —— 探索是「这一场」的事。
+  const fanPts = [[-1.55, 0.06], [-1.44, 1.02], [-1.10, 1.68], [-0.58, 2.02], [0, 2.12],
+    [0.58, 2.02], [1.10, 1.68], [1.44, 1.02], [1.55, 0.06], [0.86, 0.30], [0, 0.40], [-0.86, 0.30]];
+  const fanHinge = H.popup(fanPts, (P) => {
+    P.fill(C.ochre);
+    P.innerShade(C.ochreD, { alpha: 0.34, blurPx: 9 });
+    // 扇骨：从扇柄散到扇缘的七根细线，上缘再压一道深色的包边
+    const { g } = P;
+    g.strokeStyle = 'rgba(96,64,34,0.55)';
+    g.lineWidth = 0.055;
+    g.lineCap = 'round';
+    [[-1.44, 1.02], [-1.10, 1.68], [-0.58, 2.02], [0, 2.12], [0.58, 2.02], [1.10, 1.68], [1.44, 1.02]].forEach(([rx, ry]) => {
+      g.beginPath(); g.moveTo(0, 0.42); g.lineTo(rx * 0.97, ry - 0.05); g.stroke();
+    });
+    g.strokeStyle = 'rgba(96,64,34,0.7)';
+    g.lineWidth = 0.08;
+    g.beginPath(); g.moveTo(-0.86, 0.30); g.lineTo(0.86, 0.30); g.stroke();
+  }, { x: CAVE_X - 2.6, z: -0.9, yaw: -0.28, scale: 1.35, order: 18, res: 1.4 });
+  fanHinge.group.name = 'bajiaoshan';
+  fanHinge.group.userData.fan = true;
+
+  // 从扇子的方向看过去，近层火焰向两侧倒伏，中间露出一段赭色通路。
+  const fireBreak = CAVE_X - 4.1;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 5; i++) {
+      const distance = 2.6 + i * 1.22;
+      const leaningFlame = flamePts.map(([x, y]) => [x + side * y * (0.52 - i * 0.047), y]);
+      H.popup(leaningFlame, flamePaint, {
+        x: fireBreak + side * distance, z: -7.0 - i * 1.05,
+        yaw: side * 0.13, scale: 1.12 + i * 0.21, res: 0.86, order: 11 + i,
+      });
+    }
+  }
+  for (const [shift, depth, scale] of [[-0.54, -5.7, 1], [0.7, -6.9, 0.83]]) {
+    H.popup([[-1.9, 0.05], [-0.8, 0.68], [0.2, 0.84], [1.82, 0.54],
+      [0.45, 0.62], [-0.65, 0.47]], (P) => { P.fill('#edbf81'); }, {
+      x: fireBreak + shift, z: depth, yaw: -0.37, scale, res: 0.8, order: 16,
+    });
+  }
+
+  const pickFan = (ev) => {
+    if (!canvas) return false;
+    const r = canvas.getBoundingClientRect();
+    pointer.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(pointer, H.camera);
+    return ray.intersectObject(fanHinge.group, true).length > 0;
+  };
+
+  const FAN_STEPS = [
+    { badge: '据第 59 回改写，非原文',
+      lines: ['悟空到翠云山芭蕉洞借扇。罗刹女记着红孩儿的仇，二话不说一扇把他扇出五万余里，落在小须弥山。',
+        '灵吉菩萨送了他一粒定风丹——就是这一粒，让他第二回能站住脚。'] },
+    { badge: '据第 59–60 回改写，非原文',
+      lines: ['二调：他含了定风丹，变作小虫钻进茶沫里，被罗刹女吞进腹中，折腾得她只好把扇子拿出来。',
+        '可这一把是假的：越扇火越旺，八百里火焰山差点把他也烧了。'] },
+    { badge: '据第 60–61 回改写，非原文',
+      lines: ['三调：牛魔王赴宴未归，悟空变作他的模样，从罗刹女手里骗到了真扇。',
+        '牛魔王回来又变作八戒，把扇子骗了回去；最后还是众神围住，罗刹女献出真扇，火才灭了。'] },
+  ];
+  let fanStep = 0;
+  const quest = document.createElement('div');
+  quest.className = 'pd-quest';
+  document.body.appendChild(quest);
+  const paintQuest = () => {
+    const done = fanStep >= FAN_STEPS.length;
+    quest.classList.toggle('done', done);
+    quest.textContent = done
+      ? '完成 · 三调芭蕉扇已读完（3 / 3）'
+      : '本场目标：找到洞口的芭蕉扇 · 已读 ' + fanStep + ' / 3';
+  };
+  paintQuest();
+  const openFan = () => {
+    if (frozen) return null;
+    const done = fanStep >= FAN_STEPS.length;
+    const idx = done ? FAN_STEPS.length - 1 : fanStep;
+    if (!done) { fanStep += 1; paintQuest(); }
+    frozen = true;
+    steeringTo = null;
+    steer(0, 0);
+    dialog.open({
+      name: '芭蕉扇',
+      role: '翠云山 · 芭蕉洞',
+      badge: FAN_STEPS[idx].badge,
+      lines: done
+        ? FAN_STEPS[idx].lines.concat(['三调已经读完：一调被扇飞、二调骗来假扇、三调才得真扇。火焰山这一段，扇子比棒子更要紧。'])
+        : FAN_STEPS[idx].lines,
+    });
+    return idx + 1;
+  };
 
   // ---- P5-2 测试卡（只在 ?test 下印）------------------------------------------------
   // 三张并排的小方卡（放在 ?test 取景中心 target [3,1.5,-6] 与主角之间），用来在近景里判四件事：厚度（0.08 的侧面是否有纸边）、裁切边（切口白线）、
@@ -472,9 +589,18 @@ try {
       dialog,
       isFrozen: () => frozen,
       props,
+      openFan,
+      fanStep: () => fanStep,
+      questText: () => quest.textContent,
     });
   }
 
+  addHotspots(H, dialog, [
+    ...people.map((p) => ({
+      name: p.name, position: [p.x, 5.8 * p.scale + 0.8, p.z], open: () => openPerson(p.id), talk: true,
+    })),
+    { name: '芭蕉扇', position: [fanHinge.x, 3.5, fanHinge.z], open: openFan },
+  ]);
   H.start();
 } catch (err) {
   // WebGL 不可用或运行时缺失：给出说明文字，不把控制台错误抛给用户

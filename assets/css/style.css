@@ -299,6 +299,20 @@ body::before {
   stroke: rgba(249, 242, 227, 0.99);
 }
 
+/* 标签密度三档（P2-01）：当前站与搜索命中用朱砂压住，行迹相关站换成石青下的深墨绿，
+   抽样出来的普通站保持原色 —— 一眼能分出「必须读的」和「顺带看的」。 */
+.pinlabel.cur .pin-label,
+.pinlabel.hit .pin-label {
+  fill: var(--cinnabar);
+  font-weight: 700;
+}
+.pinlabel.cur .pin-label { stroke-width: calc(4.2px * var(--u, 1)); }
+.pinlabel.hit .pin-label {
+  text-decoration: underline;
+  text-decoration-color: rgba(176, 58, 46, 0.72);
+}
+.pinlabel.route .pin-label { fill: rgba(45, 74, 58, 0.95); }
+
 .pin.past .ring { fill: var(--cinnabar); stroke: var(--cinnabar-deep); }
 .pin.past .dot { fill: var(--paper-light); }
 .pin.past .tick-no { fill: #fdf3df; }
@@ -793,10 +807,17 @@ body::before {
   top: 12px;
   width: 2px;
   height: 28px;
+  padding: 0;
+  border: 0;
   background: var(--cinnabar);
   transform: translateX(-1px);
   transition: left 0.32s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 0 0 3px rgba(176, 58, 46, 0.1);
+  cursor: pointer;
+}
+.tl-handle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(176, 58, 46, 0.45), 0 0 0 7px rgba(176, 58, 46, 0.14);
 }
 .tl-handle::after {
   content: "";
@@ -1215,7 +1236,7 @@ body::before {
 @media (max-height: 480px) {
   /* 手机横屏 640×360 的地图带只有两百来像素高：字号缩一档，标签才挤得下。
      JS 的盒模型读的是同一个计算字号（第 56 轮 Q9）。 */
-  :root { --label-fs: 9.6px; }
+  :root { --label-fs: 9.6px; }
   /* 详情卡在横屏里改成左下角一块窄面板：原先是 616×108 横铺，把地图带从中截断，
      图钉全被挤进 75px 高的一条（第 56 轮实测 y 144–219）。改成 292px 宽后，
      地图右半边从上到下都能落标签。 */
@@ -1438,10 +1459,43 @@ body.scene-open #detail, body.scene-open .timeline { pointer-events: none; }
   .scene-modal.opening .scene-sheet { animation: none; }
 }
 
-/* 站上小人只在「当前这一站」出现（用户 2026-11-27 明确：不是每站都摆，
-   而是行进到哪儿就在哪儿显示此刻队伍里有几个人）。 */
-.pin .party { display: none; }
-.pin.active .party { display: inline; }
+.map-party {
+  pointer-events: none;
+  --stride-angle: 9deg;
+  --stride-time: 1.18s;
+}
+.map-party.walking { --stride-angle: 19deg; --stride-time: .85s; }
+.map-party .fig { stroke-width: .65; stroke-linecap: round; stroke-linejoin: round; }
+.map-party .paper-feet { fill: #56392a; opacity: .21; }
+.map-party .paper-leg {
+  --leg-angle: var(--stride-angle);
+  transform-origin: 14px 28px;
+  animation: map-paper-step var(--stride-time) ease-in-out infinite;
+  animation-delay: var(--step-delay);
+}
+.map-party .paper-leg-back { --leg-angle: calc(0deg - var(--stride-angle)); }
+.map-party .fig-bailong .paper-leg { transform-origin: 9px 26px; }
+.map-party .fig-bailong .paper-hind-leg { transform-origin: 24px 26px; }
+.map-party .paper-body {
+  animation: map-paper-bob calc(var(--stride-time) / 2) ease-in-out infinite;
+  animation-delay: var(--step-delay);
+}
+.map-party .fig-away { opacity: .38; }
+.map-party .fig-away path { stroke-dasharray: 1.1 .9; }
+.map-party .fig-away .paper-leg, .map-party .fig-away .paper-body { animation: none; }
+.map-party .fig-part { opacity: .62; }
+.map-party .fig-part path { stroke-dasharray: 2 1.4; }
+@keyframes map-paper-step {
+  0%, 100% { transform: rotate(calc(0deg - var(--leg-angle))); }
+  50% { transform: rotate(var(--leg-angle)); }
+}
+@keyframes map-paper-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.05px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-party .paper-leg, .map-party .paper-body { animation: none; }
+}
 
 /* ── 纪年层（U-038）────────────────────────────────────────────
    全书只有出关与抵灵山两处年月可考，所以这里只标这两枚；
@@ -1570,6 +1624,8 @@ body.scene-open #detail, body.scene-open .timeline { pointer-events: none; }
   background: rgba(176, 58, 46, .55);
 }
 .tl-key:hover { background: #8c2b22; }
+.tl-key[data-kind="chapter"] { background: #465b62; box-shadow: 0 1px 0 #465b62; }
+.tl-key[data-kind="chapter"]:hover { background: #34484e; }
 .tl-key:focus-visible { outline: 2px solid rgba(176, 58, 46, .65); outline-offset: 2px; }
 /* 当前站那枚改成空心，和轴上的游标呼应 */
 .tl-key.active {
@@ -1577,17 +1633,44 @@ body.scene-open #detail, body.scene-open .timeline { pointer-events: none; }
   color: var(--cinnabar);
   box-shadow: inset 0 0 0 1px rgba(176, 58, 46, .8);
 }
+.tl-key[data-kind="chapter"].active {
+  background: transparent;
+  color: #34484e;
+  box-shadow: inset 0 0 0 1px #465b62;
+}
 /* 窄屏：轴只有一条窄带，字会互相压住，只留朱砂小方点 */
 @media (max-width: 620px) {
+  .tl-keys { z-index: 1; }
   .tl-key {
-    width: 6px; height: 6px;
+    width: 18px; height: 14px;
     padding: 0;
     font-size: 0;
+    transform: translateX(-50%);
+  }
+  .tl-key, .tl-key:hover, .tl-key.active,
+  .tl-key[data-kind="chapter"], .tl-key[data-kind="chapter"]:hover, .tl-key[data-kind="chapter"].active {
+    background: transparent;
+    box-shadow: none;
+  }
+  .tl-key::after {
+    content: "";
+    display: block;
+    width: 7px;
+    height: 7px;
+    margin: auto;
+    transform: rotate(45deg);
     background: var(--cinnabar);
-    transform: translateX(-50%) rotate(45deg);
+  }
+  .tl-key[data-kind="chapter"]::after { background: #465b62; }
+  .tl-key.active::after {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--cinnabar);
+  }
+  .tl-key[data-kind="chapter"].active::after {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px #465b62;
   }
   .tl-key::before { display: none; }
-  .tl-key.active { background: transparent; box-shadow: inset 0 0 0 1px var(--cinnabar); }
 }
 
 /* 纪年层（A+C）：时间轴上的双轨对照一行 + 详情卡里的「史无此年」注 */
@@ -1615,8 +1698,94 @@ body.scene-open #detail, body.scene-open .timeline { pointer-events: none; }
   margin: 0 0 8px;
 }
 @media (max-width: 900px) { .tl-era-cap { display: none; } }
-/* 这一回单独行动的人：人还在队伍里，画淡、描虚线 —— 一眼能看出「他不在这儿」 */.pin .party .fig-away { opacity: .38; }.pin .party .fig-away path,
-.pin .party .fig-away circle { stroke-dasharray: 1.1 .9; }
-.pin .party .fig-part { opacity: .62 }
-.pin .party .fig-part path, .pin .party .fig-part circle { stroke-dasharray: 2 1.4 }
 .d-away-part b { color: rgba(63,107,138,.95) }
+
+/* 归途事件：站点只是锚点，事件在第 99 回的通天河。用石青区别于朱砂的「分期」。 */
+.d-return {
+  display: flex; align-items: baseline; gap: 6px; margin: 5px 0 0; padding-left: 7px;
+  border-left: 1px solid rgba(63, 107, 138, 0.55);
+  font-size: calc(10px * var(--u, 1)); line-height: 1.5;
+}
+.d-return b { color: rgba(47, 84, 112, 0.92); font-weight: 600; white-space: nowrap; }
+.d-return span { color: rgba(42, 36, 28, 0.78); }
+#nan-detail .r { margin-top: 3px; font-size: 10.5px; color: rgba(47, 84, 112, 0.9); line-height: 1.5; }
+
+/* 场景闸门（P1-02）：双击打开时主站这一层先说明，不让用户对着一块底纸猜。 */
+.scene-frame .scene-gate[hidden] { display: none; }
+.scene-frame .scene-gate { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 18px; background: rgba(243, 231, 205, 0.97); }
+.scene-frame .sg-card { max-width: 460px; padding: 20px 22px; border: 1px solid rgba(42, 36, 28, 0.55);
+  background: #f3e7cd; color: #2a241c; font: 13.5px/1.8 var(--serif, serif); }
+.scene-frame .sg-title { margin: 0 0 8px; font: 600 16.5px/1.4 var(--serif, serif); letter-spacing: .04em; }
+.scene-frame .sg-body { margin: 0 0 10px; color: rgba(42, 36, 28, 0.88); }
+.scene-frame .sg-cmd { margin: 0 0 10px; padding: 9px 11px; overflow-x: auto; background: rgba(42, 36, 28, 0.06);
+  border-left: 2px solid rgba(176, 58, 46, 0.6); font: 12.5px/1.6 ui-monospace, Consolas, monospace; }
+.scene-frame .sg-tip { margin: 0 0 12px; font-size: 12px; color: rgba(42, 36, 28, 0.72); }
+.scene-frame .sg-cmd code, .scene-frame .sg-tip code { padding: 0 3px; background: rgba(42, 36, 28, 0.06);
+  font: 12px ui-monospace, Consolas, monospace; }
+.scene-frame .sg-back { margin: 0; }
+.scene-frame .sg-back-btn { padding: 6px 14px; border: 1px solid rgba(42, 36, 28, 0.45); background: transparent;
+  color: #2a241c; font: 12.5px/1.4 var(--serif, serif); letter-spacing: .04em; cursor: pointer; }
+.scene-frame .sg-back-btn:hover { background: rgba(42, 36, 28, 0.06); }
+
+/* P2-02 首次使用三步引导 */
+.tour {
+  position: fixed;
+  left: 50%;
+  bottom: calc(150px * var(--u, 1));
+  transform: translateX(-50%);
+  z-index: 58;
+  width: min(400px, calc(100vw - 24px));
+}
+.tour-card {
+  background: var(--paper, #f3e7cd);
+  border: 1px solid rgba(42, 36, 28, .62);
+  box-shadow: 0 6px 24px rgba(42, 36, 28, .22);
+  padding: 14px 16px 12px;
+}
+.tour-num {
+  font-size: calc(10px * var(--u, 1));
+  letter-spacing: .18em;
+  color: rgba(140, 43, 34, .8);
+}
+.tour-title {
+  margin: 4px 0 6px;
+  font-size: calc(14px * var(--u, 1));
+  font-weight: 700;
+  color: var(--ink, #2a241c);
+}
+.tour-body {
+  margin: 0;
+  font-size: calc(11.5px * var(--u, 1));
+  line-height: 1.85;
+  color: rgba(42, 36, 28, .86);
+}
+.tour-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.tour-btn {
+  font: inherit;
+  font-size: calc(11px * var(--u, 1));
+  padding: 5px 12px;
+  border: 1px solid rgba(42, 36, 28, .42);
+  background: transparent;
+  color: var(--ink, #2a241c);
+  cursor: pointer;
+}
+.tour-btn.ghost { border-color: transparent; color: rgba(42, 36, 28, .62) }
+.tour-btn.primary { border-color: rgba(140, 43, 34, .72); color: rgba(140, 43, 34, .95) }
+.tour-btn:focus-visible { outline: 2px solid rgba(176, 58, 46, .78); outline-offset: 2px }
+.tour-spot { outline: 2px dashed rgba(176, 58, 46, .62); outline-offset: 4px }
+.btn-line {
+  font: inherit;
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border: 1px solid rgba(42, 36, 28, .42);
+  background: transparent;
+  color: rgba(140, 43, 34, .92);
+  cursor: pointer;
+}
+@media (max-height: 480px) { .tour { bottom: calc(96px * var(--u, 1)); width: min(360px, calc(100vw - 16px)) } }
