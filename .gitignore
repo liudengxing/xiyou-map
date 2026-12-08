@@ -11,3 +11,6 @@
 node_modules/
 .DS_Store
 Thumbs.db
+
+# GitHub Pages 站点内容由 scripts/build-pages.mjs 生成到 _pages/，发布在 gh-pages 分支（见 README）
+_pages/

@@ -1,6 +1,8 @@
 # 西游时序 · 取经路线交互舆图
 
-![西游时序 · 取经路线交互舆图 横屏宣传图](<pic/西游时序：取经互动舆图 横屏宣传图.png>)
+**在线版：[liudengxing.github.io/xiyou-map](https://liudengxing.github.io/xiyou-map/)** —— 不用下载、不用起服务，点开就是舆图；九座纸模场景在线上同样是 HTTP 页面，点进站点即开。
+
+![西游时序 · 取经路线交互舆图 横屏宣传图](<pic/宣传图/西游时序：取经互动舆图 横屏宣传图.png>)
 
 把《西游记》一百回读成一条时间线：拖动底部的回目刻度，地图上的朱砂路线就会随取经队伍推进；点任一站点，右侧展开这一站的回目、难数、妖怪与情节。
 
@@ -17,6 +19,21 @@ python -m http.server 8123
 
 两种打开方式底图等价：`http://` 下 `app.js` 同样直接用内联包，只有内联包缺失（例如只单独引用了 `app.js`）时才回退到 `fetch`。
 （第 57 轮 Q10 把第 35 轮的「必须起服务器」改回双击即开；`geo-inline.js` 是生成的，改了那两份 json 就重跑一次脚本。）
+
+### 在线版（GitHub Pages）
+
+<https://liudengxing.github.io/xiyou-map/> 由仓库的 `gh-pages` 分支发布，Pages 的 Source 设为 `gh-pages / (root)`。
+
+- **内容取自 `main`**，不是哪个开发分支：`gh-pages` 由 `node scripts/build-pages.mjs`（默认 `origin/main`）生成，只放 `index.html`、`assets/`、`pic/` 三样，`docs/` 与 `角色详设/` 不上线。
+- **纸模场景在站点里仍是 `scenes/<id>/index.html`**，和本地路径一致。线上站点带一个 `.nojekyll`：Jekyll 默认不发布以 `_` 开头的目录（`scenes/_template/` 就在被忽略之列），关掉 Jekyll 之后场景目录原样上线，`scenes/index.html` 之类无主页面也不会被 Jekyll 另渲染一遍。
+- **`scenes/shared/boot.js` 是补进去的**：`main` 上 `scenes/shared/` 只有 `dialog.js` 和 `paper-ui.css`，而各场景页写着 `boot.js` 的引用（静态闸门，模块被拦或没有 WebGL 2 时给提示）。脚本发现 ref 上缺这一个文件就从工作区补，免得线上场景页 404 后只剩一张底纸。
+- **更新流程**：`main` 有新提交或发了新版之后，在本机跑
+
+  ```bash
+  node scripts/build-pages.mjs          # 产出 _pages/，脚本自己会把运行时引用的文件逐个核一遍
+  ```
+
+  然后把这个目录的内容覆盖到 `gh-pages` 分支的工作树里提交推送即可（Pages 会自动重新构建）。`_pages/` 已在 `.gitignore` 里。
 
 **九座纸模场景要 HTTP + WebGL 2**。主站双击就能看，但场景是 ES Module + three.js：`file://` 下浏览器会把模块请求当跨域拦掉，
 所以点进场景会先给你一段提示（命令行、访问地址、返回舆图），而不是一块空白。要进场景就用上面的本地服务，
@@ -90,10 +107,11 @@ scripts/check-contrast.mjs  徽标 + 81 难格子三态的 WCAG 对比度校验�
 scripts/check-china.mjs     省界与九段线、国界数据集不再加载（node）
 scripts/check-pack.mjs      交付包 dist/zip 与仓库文件逐条对 SHA-256 与 CRC-32（无包则 SKIP）
 scripts/check-all.mjs        一次跑完上面五条校验（node，无第三方依赖）
+scripts/build-pages.mjs      从 main 生成 gh-pages 站点内容到 _pages/，并自检运行时引用的文件（node）
 scripts/pack-delivery.py     重打小米交付包（dist + zip + 校验摘要；需要 Python）
 scenes/                 九座纸模场景（huaguo / tianting / liangjie / tongtian / huoyan / heifeng / baihu / pansi / shituo + shared + vendor）
-docs/                   迭代记录、状态、路线图、调研（ITERATIONS/ 逐轮）
-pic/                    宣传图（横屏 / 竖屏 / 压缩版）
+docs/                   迭代记录、状态、路线图、调研（ITERATIONS/ 逐轮），不上线
+pic/                    宣传图（参考图/ 与 宣传图/ 两个子目录；README 顶部那张用 宣传图/ 里的横屏原图，会随站点发布）
 .tmp/                   调试图（iframe 预览页），可删
 ```
 

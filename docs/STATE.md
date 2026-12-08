@@ -4,6 +4,46 @@
 
 ## 迭代记录
 
+### 第 100 轮（GitHub Pages 上线 + README 在线入口）
+
+- 站点已上线：<https://liudengxing.github.io/xiyou-map/>，Pages Source = `gh-pages` 分支根目录（`build_type: legacy`），仓库 Homepage 也指到这个地址。
+- 发布范围按用户选择走 **main**（不是 `optimization/roadmap`）：`index.html`、`assets/`、`pic/`、`scenes/`、`README.md`；`docs/` 与 `角色详设/` 不上线，站点子集体积 4.25 MB（main）。
+- 踩到的坑：**Pages 的 Jekyll 产出不发布以 `_` 开头的目录**。实测把场景改名 `_scenes/`、甚至另建一个 `_smoke/` 都是 404，而 `scenes/` 正常；加上空的 `.nojekyll` 之后 `_scenes/` 也立刻 200。最终保留 `scenes/` 原名（`app.js` 不用改路径，`scenes/_template/` 也能访问），发布根目录带 `.nojekyll`。
+- 新增 `scripts/build-pages.mjs`：从 `origin/main` 的 git 对象生成 `_pages/`（已 gitignore），只取运行所需文件，逐个核对主站与各场景页引用的资源；`scenes/shared/boot.js` 在 main 上缺失（来自后续分支）时从工作区补齐。`_pages/` 与线上 `gh-pages` 逐文件一致（`.gitignore`、`README.md` 因工作区改动暂停不同步）。
+- README：标题下加在线入口与一句话说明；新增「在线版（GitHub Pages）」一节（发布来源、`.nojekyll`、`boot.js` 补齐、更新流程）；文件结构补 `scripts/build-pages.mjs` 与 `pic/` 子目录；顶部宣传图改指 `pic/宣传图/…`（`pic/` 拆子目录后原路径已 404）。
+- 已知不足：线上是 main（第 66 轮）；`scenes/shared/boot.js` 是补进去的，等它进 main 后脚本自动不再补。详见 `docs/ITERATIONS/100-github-pages.md`。
+
+### 第 99 轮（首页进场动画修复 + 引导直达大闹天宫）
+
+- 用户报「从首页进去只看到披风」。实测根因：第 98 轮「披风一边落一边等构建」的前提在 iframe 里不成立 —— 17 秒的构建只把 `document.timeline.currentTime` 推进 1.8 秒，动画时间线基本冻住；叠加 `sessionStorage` 同源共享（直接打开过一次，首页再进就走短版）与首页 `.scene-veil` 盖住开头 0.58 秒。
+- 改法：幕布改为「先播完、再构建」—— 披风盖满后才放行场景模块（`window.__curtainHold` + `__curtain.whenReleased`），`boot.js` 的 12 秒超时也等放行；短版判定改为仅 `navigation.type === 'reload'`；开场向父页发 `xy-curtain-start`，父页立刻撤掉宣纸遮罩。
+- 新手指引加第 4 步「先看大闹天宫」，末步右下角主按钮直接就是入口「进入大闹天宫纸模」（点了收引导并开天庭）；`TOUR_KEY` 升 `xy-tour-2`（老用户会重看一次）；「重看三步引导」改为「重看新手指引」。
+- 验收：首页 iframe 三个动画全部播完（walk 950 / look 2130 / drop 2900），`veil false`，终态 `state off` / 幕布移除 / 中心 `CANVAS` / `cards 102` / `clips []`；直接打开 `cards 100 clips []`；`?test` 立刻放行 `cards 92 clips []`；窄屏 390×844 正常；引导 4/4、末步主按钮在卡内不折行、上一步后文案回「下一步」、Esc 收起、重看回 `1 / 4`；重打包后 `check-all` 五项全通过。详见 `docs/ITERATIONS/099-curtain-embed-and-tour.md`。
+- 已知不足：披风展开时是一块圆角矩形红板，边缘是直的（`clip-path` 形状动画不走合成器）。
+
+### 第 98 轮（天庭入场幕布）
+
+- 新增 `scenes/shared/curtain.js`：一层独立 DOM 幕布，不动 `harness.js`、不动各景 `scene.js`。悟空从画面下方走上来（背身、红披风、两根翎子）→ 纸卡翻面回头看屏幕一眼 → 红披风从肩头抖开落下盖满全屏 → hold 到 `__papercraft.ready` → 披风整块下滑出画面，落到纸模。
+- 能成立的关键：印花是同步阻塞主线程的，而 `transform` / `opacity` 动画走合成器线程，所以披风在构建期间照常下落，顺带把「空白 + 卡片一张张立起来」遮在幕后。
+- 只接了天庭（`scenes/tianting/index.html` 在 `boot.js` 前挂一行）。其余九景各加一行即可，但号山先别接——它印花 58 秒，幕布会让人对着红屏等一分钟。
+- 开关：点任意处 / Esc / 空格 / 回车跳过；`?curtain=0` 与 `?test` 不播；`file://` 不播；「减少动态效果」整层不显示；同一次会话二次进入走短版；闸门报错立刻让路，另有 20 秒兜底自撤；`?curtain=毫秒` 定帧调试。
+- 验收：关键帧四张（进场 / 回头 / 披风长大 / 盖满）+ 揭开中途一张；揭开后 `state off`、DOM 移除、画面中心回到 `CANVAS`、`cards 100`、`clips 0`、✦ 提示 4 个；390×844 正常；重打包后 `check-all` 五项全通过。详见 `docs/ITERATIONS/098-curtain.md`。
+
+### 第 97 轮（天庭「一人对十万」构图）
+
+- 按两张参考图重做天庭主画面：悟空背对镜头立在云岩上，红披风与两根翎子迎风，对面是旗阵与一排金甲天将。殿前两翼各一层朱红旗阵，前景八名金甲天将、中军十名亲兵，殿后三层青灰旗阵在殿顶两侧一直顶到画面上缘。
+- 机位压低到 26°、距离 52、FOV 30，出生点挪到近侧；仍可在 `walkArea` 内走动，兵阵全部在可走范围外且不挡线索。四处 ✦ 提示、对话、3/3 进度照旧。
+- `buildWukong` 新增可选 `cape`（双面印披风、后脑、翎子），默认关闭，其余八景不受影响。
+- 修蟠桃树冠印花缺陷（轮廓半截埋地、桃子半径写成 7 个形状单位）。验收：pieces 82 / cards 100 / clips 0 / printMs 1082；窄屏 390×844 cards 65 clips 0；重打交付包后 `check-all` 五项全通过。
+- 验收取帧改用 `__papercraft.restart()` + `step(秒)` 定帧：直接等真实时间会取到升起途中的帧（`step()` 的 dt 夹在 50 ms，软件渲染下升起被拉长几十倍），本轮第一次验收就因此写错了构图结论，已在迭代文档里更正。详见 `docs/ITERATIONS/097-tianting-army.md`。
+
+### 第 96 轮（号山纸模场景 · 补记）
+
+- 新增 `scenes/haoshan`（第 40–42 回「大战红孩儿」：焦红山 + 枯松 + 火云洞红土路，三处可看点为枯松上的孩童、三昧真火、落伽山莲台；红孩儿站洞口，走近自动开口），主站 `SCENE_STATIONS`/`SCENE_LABEL`/`SCENE_API` 已注册，清单增至 48 项。
+- 本轮当时只更新了 `西游记时序图-小米 vibeCoding 大赛/校验摘要.md`，没有写迭代文档，也没有登记 CHANGELOG 与本文件；第 97 轮核账时发现并在此补齐。`scenes/haoshan/` 至今未提交 git。
+- 该场景第 97 轮补验（无头 Edge，1280×800）：`ready true`、`pieces 162`、`cards() 216`、`clips 0`、✦ 提示 4 个，画面正常渲染。
+- **未解决的真缺陷：印花极慢。** `printMs 58291`、`buildMs 64522`（项目预算是构建 < 5 s）。`printStats` 指到 `ridge scene.js:182`：4 张印花共 56 s、单张 14 s，而像素量只有 2.09 Mpx——不是画布大，是慢在别处。该处用了 `P.innerShade(..., { blurPx: 10 })` 加 `P.marks('dot', { density: 0.5 })`，怀疑 `blurPx` 按形状单位算、在 100 单位宽的山脊卡上等于上百像素的模糊；控制台同时报 `getImageData` 多次回读。修法待定，先记在这里。
+
 ### 第 95 轮（舆图取经队伍行走动画）
 
 - 主舆图队伍改为五款分层侧身纸偶。人物交替迈步，白龙马四蹄分别转动。画面只出现一队，队伍沿现有西行曲线移动，地图缩放时保留屏幕尺寸。
@@ -46,7 +86,7 @@
 - ⑤ WebGL 2 文案（README 两处 + 包内模板）、`data.js?v=57`、`app.js?v=96`；重打 37 文件 / 4,380,914 B / ZIP 1,208,952 B / SHA `6cedb05d34fd436d49cbf278957b2d7832e80154a212d5f417ff17bc330e4731`。
 - 复验：包内 HTTP 五景 ready（190/129/126/118/200，clips 0）、`file://` 双击 48 钉 81 格、引导自动出现、`check-all` 5 项。
 - 未覆盖：中景地标只量化未人眼看、Safari 焦点、真机与旧 WebView。
-_（新的在上；第 95 轮为最新）_
+_（新的在上；第 99 轮为最新）_
 ### 第 89 轮（最终发布复验）
 
 - 重打交付包：37 文件 / 解压 4,376,188 B / ZIP 1,207,130 B / SHA-256 `881e3391…`；解压到 `.tmp/release-check2/` 复验。

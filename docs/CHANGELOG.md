@@ -5,6 +5,11 @@
 
 | 轮次 | 时间 | 做了什么 | 涉及文件 | 改动单元 |
 | --- | --- | --- | --- | --- |
+| 100 | 2026-12-08 | GitHub Pages 上线：`gh-pages` 分支（内容取自 main，只放 index.html/assets/pic/scenes）+ `.nojekyll`（Jekyll 产出不发布 `_` 开头目录，实测 `scenes/` 不加也是 404）；新增 `scripts/build-pages.mjs` 生成并自检发布树；README 加在线入口与「在线版」一节，顶部宣传图改指 `pic/宣传图/` | `scripts/build-pages.mjs`（新增）、`README.md`、`.gitignore`、`docs/ITERATIONS/100-github-pages.md` | U-100-01…U-100-04 |
+| 099 | 2026-12-08 | 修首页 iframe 进天庭只看到披风：实测构建期间动画时间线冻结（17 秒构建只推进 1.8 秒），改为「先播完再构建」，短版判定从 sessionStorage 改为仅刷新当前页，首页宣纸遮罩收到消息即撤；新手指引加第 4 步，末步右下角主按钮直接改为「进入大闹天宫纸模」入口 | `scenes/shared/{curtain.js,boot.js}`、`scenes/tianting/index.html`、`assets/js/app.js`、`assets/css/style.css`、`index.html`、`docs/ITERATIONS/099-curtain-embed-and-tour.md` | U-099-01…U-099-06 |
+| 098 | 2026-12-08 | 天庭入场幕布：悟空进场 → 回头看屏幕 → 红披风落下盖满全屏 → 揭开落到纸模；幕布是独立 DOM 层，不动 harness 与 scene.js，顺带遮住构建与卡片升起；可跳过、可关、减少动态效果不播、二次进入走短版 | `scenes/shared/curtain.js`（新增）、`scenes/tianting/index.html`、`scripts/pack-manifest.json`、`docs/ITERATIONS/098-curtain.md` | U-098-01…U-098-03 |
+| 097 | 2026-12-08 | 天庭按参考图重做「一人对十万」构图：悟空背身披风翎子立于云岩，殿前两翼朱红旗阵、前景八天将与中军十人、殿后三层青灰旗阵漫过殿顶；机位压到 26° 仍可走动；悟空新增可选披风；修蟠桃树冠印花半径 | `scenes/tianting/{army.js,scene.js,index.html}`、`scenes/huoyan/wukong.js`、`scripts/pack-manifest.json`、`docs/ITERATIONS/097-tianting-army.md` | U-097-01…U-097-05 |
+| 096 | 2026-12-08 | 补记：新增号山纸模场景（第 40–42 回「大战红孩儿」，枯松 + 三昧真火 + 落伽山莲台 3/3），主站四表注册，清单增至 48 项并重打交付包。本轮当时只写了 `校验摘要.md`，未写迭代文档、未登记 CHANGELOG/STATE，此处补齐 | `scenes/haoshan/`、`assets/js/app.js`、`index.html`、`scripts/pack-manifest.json`、`西游记时序图-小米 vibeCoding 大赛/校验摘要.md` | U-096-01…U-096-02（补记） |
 | 095 | 2026-11-30 | 舆图取经队伍换分层纸偶，按既有西行曲线走动并随回目更新成员 | `assets/js/{app,paper-party}.js`、`assets/css/style.css`、`index.html`、交付清单、`docs/ITERATIONS/095-paper-party-walk.md` | U-095-01…U-095-02 |
 | 094 | 2026-11-30 | 九景增加 ✦ 互动提示，新建两界山「心猿归正」，时间轴区分开纸模和看回目，修窄屏书签遮挡 | `scenes/`、`assets/js/app.js`、`assets/css/style.css`、`index.html`、交付清单、`docs/ITERATIONS/094-scene-hotspots-timeline.md` | U-094-01…U-094-03 |
 | 093 | 2026-11-30 17:23 | 八景重构主画面，天庭增加雷将合围与王灵官，修复殿前键盘读线索，首次引导改八景 | 八个场景的 `scene.js` / `index.html`、主站 `assets/js/app.js` / `index.html`、`docs/ITERATIONS/093-scene-visual-revision.md` | U-093-01…U-093-03 |
